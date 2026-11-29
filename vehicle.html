@@ -95,7 +95,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   title.textContent = record.fleet;
-  summary.textContent = record.detail || "No additional vehicle details have been provided for this record.";
+  summary.textContent = record.detail ? record.detail.replace(/^Auckland - [^,]+,\s*/, "") : "No additional vehicle details have been provided for this record.";
   document.getElementById("fleetValue").textContent = record.fleet;
   document.getElementById("categoryValue").textContent = record.category;
   document.getElementById("liveryValue").textContent = "AT Metro";
