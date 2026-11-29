@@ -1056,9 +1056,9 @@ a.fleet-link:focus-visible {
   outline-offset: 3px;
 }
 
-/* Operator fleet records: display each vehicle in its own column */
+/* Operator fleet records: display vehicles in a single vertical list */
 .operator-page .results {
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
 }
 
@@ -1066,10 +1066,6 @@ a.fleet-link:focus-visible {
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 10px;
-}
-
-.operator-page .record .fleet {
-  justify-self: start;
 }
 
 .operator-page .record-main {
