@@ -1056,6 +1056,66 @@ a.fleet-link:focus-visible {
   outline-offset: 3px;
 }
 
+/* Find a Vehicle results: match the operator-page row layout */
+.database .results {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+}
+
+.database .record {
+  grid-template-columns: 105px minmax(0, 1fr) auto;
+  align-items: center;
+  align-content: center;
+  gap: 16px;
+  padding: 13px 17px;
+  border-radius: 10px;
+  min-height: 76px;
+}
+
+.database .fleet {
+  font-size: 1.08rem;
+  white-space: nowrap;
+}
+
+.database .record-main {
+  min-width: 0;
+}
+
+.database .record-main h3 {
+  font-size: .92rem;
+  line-height: 1.3;
+}
+
+.database .record-main p {
+  display: inline;
+  font-size: .8rem;
+  line-height: 1.4;
+  margin: 0 11px 0 0;
+}
+
+.database .record-actions {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 700px) {
+  .database .record {
+    grid-template-columns: 82px minmax(0, 1fr);
+    gap: 8px 12px;
+    padding: 12px 14px;
+    min-height: 0;
+  }
+
+  .database .record-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}
+
 /* Operator fleet records: comfortable-height horizontal rows */
 .operator-page .results {
   grid-template-columns: minmax(0, 1fr);
