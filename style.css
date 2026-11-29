@@ -1055,3 +1055,66 @@ a.fleet-link:focus-visible {
   outline: 3px solid #10a0a7;
   outline-offset: 3px;
 }
+
+
+/* Full vehicle information is contained inside each fleet button */
+.record {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+a.record-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 14px 16px;
+  text-align: left;
+  white-space: normal;
+}
+
+a.record-button .record-number {
+  font-size: 1.12rem;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+a.record-button .record-category {
+  font-size: .96rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+a.record-button .record-detail {
+  font-size: .84rem;
+  font-weight: 500;
+  line-height: 1.45;
+  opacity: .92;
+  overflow-wrap: anywhere;
+}
+
+a.record-button .tag {
+  margin-top: 3px;
+  color: #fff;
+  border-color: rgba(255,255,255,.4);
+  background: rgba(255,255,255,.14);
+}
+
+.record-actions {
+  align-items: flex-end;
+}
+
+@media (max-width: 700px) {
+  .record {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .record-actions {
+    grid-column: auto;
+    grid-row: auto;
+    justify-content: flex-end;
+  }
+}
