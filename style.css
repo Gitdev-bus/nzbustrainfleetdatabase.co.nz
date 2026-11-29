@@ -1055,3 +1055,31 @@ a.fleet-link:focus-visible {
   outline: 3px solid #10a0a7;
   outline-offset: 3px;
 }
+
+/* Operator fleet records: display each vehicle in its own column */
+.operator-page .results {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  align-items: stretch;
+}
+
+.operator-page .record {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 10px;
+}
+
+.operator-page .record .fleet {
+  justify-self: start;
+}
+
+.operator-page .record-main {
+  min-width: 0;
+}
+
+.operator-page .record-actions {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
