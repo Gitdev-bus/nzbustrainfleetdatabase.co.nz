@@ -337,6 +337,8 @@ document.addEventListener("DOMContentLoaded", async function () {
   const submitButton = document.getElementById("submitButton");
   const status = document.getElementById("verificationStatus");
   const backLink = document.getElementById("backToDatabase");
+  const messageInput = document.getElementById("message");
+  let vehicleVerified = false;
 
   const requestedFleet = (params.get("fleet") || "").trim();
   const requestedCategory = (params.get("category") || "").trim();
@@ -352,11 +354,21 @@ document.addEventListener("DOMContentLoaded", async function () {
     status.dataset.state = state;
   }
 
+  function updateSubmitButton() {
+    const hasMessage = messageInput.value.trim().length > 0;
+    submitButton.disabled = !vehicleVerified || !hasMessage;
+    submitButton.textContent = vehicleVerified
+      ? (hasMessage ? "Submit Change Request" : "Enter a Message to Continue")
+      : "Checking Vehicle...";
+  }
+
   function blockSubmission(message) {
-    submitButton.disabled = true;
-    submitButton.textContent = "Vehicle could not be verified";
+    vehicleVerified = false;
+    updateSubmitButton();
     setStatus(message, "error");
   }
+
+  messageInput.addEventListener("input", updateSubmitButton);
 
   // Require both URL parameters.
   if (!requestedFleet || !requestedCategory) {
@@ -413,13 +425,12 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     // Verification successful.
+    vehicleVerified = true;
     setStatus(
-      "Vehicle details match the published fleet database.",
+      "Vehicle details match the published fleet database. Enter a message before submitting.",
       "success"
     );
-
-    submitButton.disabled = false;
-    submitButton.textContent = "Submit Change Request";
+    updateSubmitButton();
 
   } catch (error) {
     console.error("Vehicle verification failed:", error);
@@ -434,9 +445,18 @@ document.addEventListener("DOMContentLoaded", async function () {
     if (
       fleetInput.value.trim() !== requestedFleet ||
       categoryInput.value.trim() !== requestedCategory ||
-      submitButton.disabled
+      !vehicleVerified ||
+      !messageInput.value.trim()
     ) {
       event.preventDefault();
+
+      if (!messageInput.value.trim()) {
+        event.preventDefault();
+        setStatus("Please enter a message before submitting your change request.", "error");
+        messageInput.focus();
+        updateSubmitButton();
+        return;
+      }
 
       blockSubmission(
         "The selected vehicle details have changed. Please reopen the form from the fleet database."
