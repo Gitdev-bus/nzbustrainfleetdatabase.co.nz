@@ -1062,12 +1062,7 @@ a.fleet-link:focus-visible {
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
-a.record {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.record-button {
-  box-sizing: border-box;
+a.record-button {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
