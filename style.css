@@ -1056,25 +1056,25 @@ a.fleet-link:focus-visible {
   outline-offset: 3px;
 }
 
-/* Operator fleet records: compact, thin horizontal rows */
+/* Operator fleet records: comfortable-height horizontal rows */
 .operator-page .results {
   grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
-  gap: 6px;
+  gap: 8px;
 }
 
 .operator-page .record {
-  grid-template-columns: 88px minmax(0, 1fr) auto;
+  grid-template-columns: 105px minmax(0, 1fr) auto;
   align-items: center;
   align-content: center;
-  gap: 12px;
-  padding: 7px 12px;
-  border-radius: 8px;
-  min-height: 0;
+  gap: 16px;
+  padding: 13px 17px;
+  border-radius: 10px;
+  min-height: 76px;
 }
 
 .operator-page .fleet {
-  font-size: .98rem;
+  font-size: 1.08rem;
   white-space: nowrap;
 }
 
@@ -1083,30 +1083,31 @@ a.fleet-link:focus-visible {
 }
 
 .operator-page .record-main h3 {
-  font-size: .84rem;
-  line-height: 1.2;
+  font-size: .92rem;
+  line-height: 1.3;
 }
 
 .operator-page .record-main p {
   display: inline;
-  font-size: .74rem;
-  line-height: 1.25;
-  margin: 0 9px 0 0;
+  font-size: .8rem;
+  line-height: 1.4;
+  margin: 0 11px 0 0;
 }
 
 .operator-page .record-actions {
   flex-direction: row;
   align-items: center;
   justify-content: flex-end;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
 @media (max-width: 700px) {
   .operator-page .record {
-    grid-template-columns: 72px minmax(0, 1fr);
-    gap: 5px 9px;
-    padding: 8px 10px;
+    grid-template-columns: 82px minmax(0, 1fr);
+    gap: 8px 12px;
+    padding: 12px 14px;
+    min-height: 0;
   }
 
   .operator-page .record-actions {
