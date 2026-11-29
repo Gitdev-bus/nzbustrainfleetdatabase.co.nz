@@ -157,13 +157,15 @@ function render() {
 
     return `
       <article class="record">
-        <a class="fleet fleet-link" href="../vehicle.html?fleet=${encodeURIComponent(r.fleet)}&category=${encodeURIComponent(r.category)}">${r.fleet}</a>
-        <div class="record-main">
-          <h3>${r.category}</h3>
-          ${r.detail ? `<p>${r.detail}</p>` : ""}
-        </div>
-        <div class="record-actions">
+        <a class="fleet fleet-link record-button" href="../vehicle.html?fleet=${encodeURIComponent(r.fleet)}&category=${encodeURIComponent(r.category)}">
+          <span class="record-number">${r.fleet}</span>
+          <span class="record-category">${r.category}</span>
+          ${r.detail ? `<span class="record-detail">${r.detail}</span>` : ""}
+          ${r.rego ? `<span class="record-detail">Registration: ${r.rego}</span>` : ""}
+          ${r.livery ? `<span class="record-detail">Livery: ${r.livery}</span>` : ""}
           <span class="tag">${type}</span>
+        </a>
+        <div class="record-actions">
           <a class="change-request" href="../request.html?fleet=${encodeURIComponent(r.fleet)}&category=${encodeURIComponent(r.category)}">Submit Change Request</a>
         </div>
       </article>
