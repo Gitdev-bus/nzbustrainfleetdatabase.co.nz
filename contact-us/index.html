@@ -288,6 +288,7 @@
     </p>
 
     <form
+      id="contactForm"
       class="contact-form"
       action="https://formspree.io/f/xkjobkwg"
       method="POST"
@@ -358,7 +359,7 @@
       </label>
 
       <div class="contact-actions">
-        <button class="button" type="submit">
+        <button class="button" id="contactSubmitButton" type="submit" disabled>
           Submit Message
         </button>
       </div>
@@ -382,6 +383,33 @@
 </footer>
 
 
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const form = document.getElementById("contactForm");
+  const message = document.getElementById("message");
+  const submitButton = document.getElementById("contactSubmitButton");
+
+  function updateSubmitButton() {
+    submitButton.disabled = message.value.trim().length === 0;
+  }
+
+  message.addEventListener("input", updateSubmitButton);
+  updateSubmitButton();
+
+  form.addEventListener("submit", function (event) {
+    if (!message.value.trim()) {
+      event.preventDefault();
+      message.setCustomValidity("Please enter a message before submitting.");
+      message.reportValidity();
+      message.focus();
+      updateSubmitButton();
+      return;
+    }
+    message.setCustomValidity("");
+  });
+});
+</script>
 
 </body>
 </html>
