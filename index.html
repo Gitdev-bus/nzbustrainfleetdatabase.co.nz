@@ -772,7 +772,7 @@ function render() {
       r.category === categoryNames[Number(cat)];
 
     const text =
-      `${r.fleet} ${r.category} ${r.detail}`.toLowerCase();
+      `${r.fleet} ${r.category} ${r.detail} ${r.rego || ""}`.toLowerCase();
 
     return matchesCategory && (!q || text.includes(q));
   });
@@ -798,7 +798,7 @@ function render() {
         <div class="record-main">
           <h3>${r.category}</h3>
           ${r.detail ? `<p>${r.detail}</p>` : ""}
-          ${r.rego ? `<p>Rego: ${r.rego}</p>` : ""}
+          <p class="record-rego"><strong>Rego:</strong> ${r.rego || "Not recorded"}</p>
         </div>
 
         <div class="record-actions">
