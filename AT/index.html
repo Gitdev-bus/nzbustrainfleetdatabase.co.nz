@@ -51,8 +51,8 @@
 
 <script>
 const records = [
-  {"fleet":"AM144","category":"Shore Blue Livery - AM EMU Trains","detail":"2014 CAF AM Class - CAF"},
-  {"fleet":"AM864","category":"Shore Blue Livery - AM EMU Trains","detail":"2019 CAF AM Class - CAF"},
+  {"fleet":"AM144","category":"Shore Blue Livery - AM EMU Trains","detail":"2014 CAF AM Class - CAF","livery":"AT Shore Blue"},
+  {"fleet":"AM864","category":"Shore Blue Livery - AM EMU Trains","detail":"2019 CAF AM Class - CAF","livery":"AT Shore Blue"},
   {"fleet":"AM198","category":"Refurbished AM EMU Trains In Auckland","detail":"2014 CAF AM Class - CAF"}
 ];
 
@@ -83,6 +83,8 @@ function render() {
         <div class="record-main">
           <h3>${r.category}</h3>
           ${r.detail ? `<p>${r.detail}</p>` : ""}
+          ${r.rego ? `<p>Registration: ${r.rego}</p>` : ""}
+          ${r.livery ? `<p>Livery: ${r.livery}</p>` : ""}
         </div>
         <div class="record-actions">
           <span class="tag">${type}</span>
