@@ -51,7 +51,7 @@
 
 <script>
 const records = [
-  {"fleet":"BA167","category":"Non Functional Audio","detail":"2022 Zemtec E-City - Zemtec"},
+  {"fleet":"BA167","category":"Non Functional Audio","detail":"2022 Zemtec E-City - Zemtec","rego":"PML748","livery":"AT eBus Blue"},
   {"fleet":"BA193","category":"Non Functional Audio","detail":"2008 Scania K270UB6 - Designline"},
 ];
 
@@ -82,6 +82,8 @@ function render() {
         <div class="record-main">
           <h3>${r.category}</h3>
           ${r.detail ? `<p>${r.detail}</p>` : ""}
+          ${r.rego ? `<p>Registration: ${r.rego}</p>` : ""}
+          ${r.livery ? `<p>Livery: ${r.livery}</p>` : ""}
         </div>
         <div class="record-actions">
           <span class="tag">${type}</span>
