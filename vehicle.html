@@ -500,7 +500,7 @@ document.addEventListener("DOMContentLoaded", function () {
   summary.textContent = record.detail ? record.detail.replace(/^Auckland - [^,]+,\s*/, "") : "No additional vehicle details have been provided for this record.";
   document.getElementById("fleetValue").textContent = record.fleet;
   document.getElementById("categoryValue").textContent = record.category;
-  document.getElementById("regoValue").textContent = record.rego || "-";
+  document.getElementById("regoValue").textContent = record.rego || "Not recorded";
   document.title = record.fleet + " | NZ Bus & Train Fleet Database";
   document.getElementById("changeLink").href =
     "./request.html?fleet=" + encodeURIComponent(record.fleet) +
