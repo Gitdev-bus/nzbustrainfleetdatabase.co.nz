@@ -1176,3 +1176,44 @@ a.fleet-link:focus-visible {
   }
 }
 
+
+
+/* Definitive fleet-number layout fix: keep the complete fleet button
+   in its own grid column so it cannot cover the vehicle information. */
+.database .record,
+.operator-page .record {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content !important;
+  column-gap: 16px;
+  align-items: center;
+}
+
+.database .record > a.fleet-link,
+.operator-page .record > a.fleet-link {
+  display: inline-flex;
+  position: relative;
+  z-index: 1;
+  justify-self: start;
+  flex: none;
+  width: max-content;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+}
+
+.database .record > .record-main,
+.operator-page .record > .record-main {
+  min-width: 0;
+  position: relative;
+  z-index: 0;
+}
+
+@media (max-width: 700px) {
+  .database .record,
+  .operator-page .record {
+    grid-template-columns: max-content minmax(0, 1fr) !important;
+    column-gap: 12px;
+    row-gap: 8px;
+  }
+}
