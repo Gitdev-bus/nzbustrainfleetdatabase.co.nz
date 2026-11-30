@@ -16,7 +16,7 @@
     .vehicle-back { display:inline-block; margin-bottom:24px; color:var(--accent-dark); font-weight:800; text-decoration:none; }
     .vehicle-card { background:#fff; border:1px solid var(--line); border-radius:18px; padding:clamp(22px,4vw,40px); box-shadow:0 12px 35px rgba(9,51,62,.07); }
     .vehicle-eyebrow { margin:0 0 10px; color:var(--accent); font-size:.75rem; font-weight:900; letter-spacing:.13em; text-transform:uppercase; }
-    .vehicle-card h1 { color:var(--ink); font-size:clamp(2.6rem,7vw,4.6rem); margin:0 0 12px; }
+    .vehicle-card h1 { display:block; position:static; width:100%; max-width:none; color:var(--ink); background:transparent; padding:0; border:0; border-radius:0; font-size:clamp(2rem,5vw,3rem); line-height:1.15; letter-spacing:-.04em; overflow-wrap:anywhere; margin:0 0 12px; }
     .vehicle-summary { color:var(--muted); font-size:1.08rem; margin:0 0 28px; }
     .vehicle-details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:28px 0; }
     .vehicle-detail { min-width:0; background:#f3f7f8; border:1px solid var(--line); border-radius:12px; padding:16px; }
@@ -405,18 +405,18 @@ document.addEventListener("DOMContentLoaded", function () {
   {"fleet":"HE607","category":"Non Functional Audio","detail":"2023 Yutong ZK6135BEVG (E13) - Yutong","rego":"PTC815","livery":"AT Metro"},
   {"fleet":"N4050","category":"Non Functional Audio","detail":"2011 Alexander Dennis Enviro200 - Kiwi Bus / ADL","rego":"GCD502" ,"livery":"AT Metro"},
   {"fleet":"NB2146","category":"Non Functional Audio","detail":"2008 Scania K270UB6 - Designline","rego":"EPN257" ,"livery":"AT Metro"},
-  {"fleet":"NB4305","category":"Non Functional Audio","detail":"2013 Alexander Dennis Enviro200 - Kiwi Bus / ADL","rego":"HEB247" ,"livery":"AT Metro"},
-  {"fleet":"NB4315","category":"Non Functional Audio","detail":"2013 Alexander Dennis Enviro200 - Kiwi Bus / ADL","rego":"HFD234" ,"livery":"AT Metro"},
+  {"fleet":"NB4305","category":"Non Functional Audio","detail":"2013 Alexander Dennis Enviro200 - Kiwi Bus / ADL","rego":"HEB247" },
+  {"fleet":"NB4315","category":"Non Functional Audio","detail":"2013 Alexander Dennis Enviro200 - Kiwi Bus / ADL","rego":"HFD234" },
   {"fleet":"NB4335","category":"Non Functional Audio","detail":"2014 Alexander Dennis Enviro200 - Kiwi Bus / ADL","rego":"HGL555" ,"livery":"AT Metro"},
   {"fleet":"NB5010","category":"Non Functional Audio","detail":"2016 Alexander Dennis Enviro500 MMC - Kiwi Bus / ADL","rego":"JTR196" ,"livery":"AT Metro"},
-  {"fleet":"NB5910","category":"Non Functional Audio","detail":"2024 Geely C13ENZ - Geely","rego":"QQA222" ,"livery":"AT Metro"},
+  {"fleet":"NB5910","category":"Non Functional Audio","detail":"2024 Geely C13ENZ - Geely","rego":"QQA222" },
   {"fleet":"NB6001","category":"Non Functional Audio","detail":"2020 CRRC CSR6113GLEV4 (eS12 MAX) - CRRC","rego":"NFA267"},
-  {"fleet":"NB6120","category":"Non Functional Audio","detail":"2025 Geely C10ENZ - Geely","rego":"RNS875" ,"livery":"AT Metro"},
+  {"fleet":"NB6120","category":"Non Functional Audio","detail":"2025 Geely C10ENZ - Geely","rego":"RNS875" },
   {"fleet":"RT0571","category":"Non Functional Audio","detail":"2008 Scania K270UB6 - Kiwi Bus Builders","rego":"QJQ776" ,"livery":"AT Metro"},
   {"fleet":"RT0583","category":"Non Functional Audio","detail":"2010 MAN 16.240 - Designline Enviroline","rego":"FJQ538" ,"livery":"AT Metro"},
   {"fleet":"RT0706","category":"Non Functional Audio","detail":"2005 Scania L94UB4 - Designline","rego":"CUL912" ,"livery":"AT Metro"},
   {"fleet":"RT0804","category":"Non Functional Audio","detail":"2011 MAN 18.280 - Designline Enviroline","rego":"GDK243" ,"livery":"AT Metro"},
-  {"fleet":"RT1057","category":"Non Functional Audio","detail":"2016 BCI FBC6123 Citirider - BCI","rego":"JNW20" ,"livery":"AT Metro"},
+  {"fleet":"RT1057","category":"Non Functional Audio","detail":"2016 BCI FBC6123 Citirider - BCI","rego":"JNW20" },
   {"fleet":"RT1251","category":"Non Functional Audio","detail":"2010 Scania K280UB6 - Kiwi Bus Builders","rego":"FQZ366" ,"livery":"AT Metro"},
   {"fleet":"RT1303","category":"Non Functional Audio","detail":"2018 Enviro200 XLB - Alexander Dennis","rego":"LKS300"},
   {"fleet":"RT1319","category":"Non Functional Audio","detail":"2018 Enviro200 XLB - Alexander Dennis","rego":"LMW399"},
@@ -466,23 +466,23 @@ document.addEventListener("DOMContentLoaded", function () {
   {"fleet":"TR3354","category":"Non Functional Audio","detail":"2018 Scania K320UB6 - Kiwi Bus Builders","rego":"LRP145" ,"livery":"AT Metro"},
   {"fleet":"TR3356","category":"Non Functional Audio","detail":"2018 Scania K320UB6 - Kiwi Bus Builders","rego":"LRP156" ,"livery":"AT Metro"},
   {"fleet":"TR3358","category":"Non Functional Audio","detail":"2018 Scania K320UB6 - Kiwi Bus Builders","rego":"LSL157" ,"livery":"AT Metro"},
-  {"fleet":"TR3506","category":"Non Functional Audio","detail":"2018 BCI FBC6123 Citirider Double Decker - BCI","rego":"LME482" ,"livery":"AT Metro"},
-  {"fleet":"TR3520","category":"Non Functional Audio","detail":"2018 BCI FBC6123 Citirider Double Decker - BCI","rego":"LME532" ,"livery":"AT Metro"},
+  {"fleet":"TR3506","category":"Non Functional Audio","detail":"2018 BCI FBC6123 Citirider Double Decker - BCI","rego":"LME482" },
+  {"fleet":"TR3520","category":"Non Functional Audio","detail":"2018 BCI FBC6123 Citirider Double Decker - BCI","rego":"LME532" },
   {"fleet":"TR3553","category":"Non Functional Audio","detail":"2018 BCI FBC6123 Citirider Double Decker - BCI","rego":"LQF478" ,"livery":"AT Metro"},
   {"fleet":"TR3562","category":"Non Functional Audio","detail":"2018 BCI FBC6123 Citirider Double Decker - BCI","rego":"LQF486" ,"livery":"AT Metro"},
   {"fleet":"TR3563","category":"Non Functional Audio","detail":"2018 BCI FBC6123 Citirider Double Decker - BCI","rego":"LQF485" ,"livery":"AT Metro"},
-  {"fleet":"TR3860","category":"Non Functional Audio","detail":"2024 CRRC CSR6120GLEVD1 (eD12 MAX) - Gemilang","rego":"QYA487" ,"livery":"AT Metro"},
-  {"fleet":"TR3861","category":"Non Functional Audio","detail":"2025 CRRC CSR6120GLEVD1 (eD12 MAX) - Gemilang","rego":"RBE808" ,"livery":"AT Metro"},
-  {"fleet":"9339","category":"Buses On Loan In New Zealand","detail":"NB2439 - On loan to Uzabus in Paraparaumu, 2005 MAN 17.223 - Designline","rego":"CML344" ,"livery":"AT Metro"},
-  {"fleet":"9344","category":"Buses On Loan In New Zealand","detail":"NB2444 - On loan to Uzabus in Paraparaumu, 2005 MAN 17.223 - Designline","rego":"CNR591" ,"livery":"AT Metro"},
+  {"fleet":"TR3860","category":"Non Functional Audio","detail":"2024 CRRC CSR6120GLEVD1 (eD12 MAX) - Gemilang","rego":"QYA487" },
+  {"fleet":"TR3861","category":"Non Functional Audio","detail":"2025 CRRC CSR6120GLEVD1 (eD12 MAX) - Gemilang","rego":"RBE808" },
+  {"fleet":"9339","category":"Buses On Loan In New Zealand","detail":"NB2439 - On loan to Uzabus in Paraparaumu, 2005 MAN 17.223 - Designline","rego":"CML344" },
+  {"fleet":"9344","category":"Buses On Loan In New Zealand","detail":"NB2444 - On loan to Uzabus in Paraparaumu, 2005 MAN 17.223 - Designline","rego":"CNR591" },
   {"fleet":"GB8936 / N8936","category":"Demonstrator Buses In New Zealand","detail":"2019 Yutong ZK6131HG1 (E12) - Yutong","rego":"LYY893" ,"livery":"AT Metro"},
   {"fleet":"HE612","category":"Demonstrator Buses In New Zealand","detail":"2022 Foton BJ6123 - Foton","rego":"EFOTON","livery":"eBus Blue"},
   {"fleet":"HE648","category":"Demonstrator Buses In New Zealand","detail":"2026 CRRC CSR6127GLEV3 (eT12 MAX) - CRRC","rego":"SCJ648","livery":"AT Ocean Blue"},
-  {"fleet":"RT3014","category":"Demonstrator Buses In New Zealand","detail":"2018 BYD D9UR / ADL Enviro200EV MMC - Alexander Dennis","rego":"LFT274" ,"livery":"AT Metro"},
-  {"fleet":"RT3015","category":"Demonstrator Buses In New Zealand","detail":"2020 Yutong ZK6135BEVG (E13) - Yutong","rego":"NCY340" ,"livery":"AT Metro"},
-  {"fleet":"RT4023","category":"Demonstrator Buses In New Zealand","detail":"2021 Global Bus Ventures G2-FC - GBV NZ", "rego":"NFC408" ,"livery":"AT Metro"},
-  {"fleet":"RT5601","category":"Demonstrator Buses In New Zealand","detail":"2021 BYD D9UR / ADL Enviro200EV XLB - Alexander Dennis", "rego":"NQZ928" ,"livery":"AT Metro"},
-  {"fleet":"RT5602","category":"Demonstrator Buses In New Zealand","detail":"2018 BYD D9UR / ADL Enviro200EV MMC - Alexander Dennis", "rego":"LFT275" ,"livery":"AT Metro"},
+  {"fleet":"RT3014","category":"Demonstrator Buses In New Zealand","detail":"2018 BYD D9UR / ADL Enviro200EV MMC - Alexander Dennis","rego":"LFT274" },
+  {"fleet":"RT3015","category":"Demonstrator Buses In New Zealand","detail":"2020 Yutong ZK6135BEVG (E13) - Yutong","rego":"NCY340" },
+  {"fleet":"RT4023","category":"Demonstrator Buses In New Zealand","detail":"2021 Global Bus Ventures G2-FC - GBV NZ", "rego":"NFC408" },
+  {"fleet":"RT5601","category":"Demonstrator Buses In New Zealand","detail":"2021 BYD D9UR / ADL Enviro200EV XLB - Alexander Dennis", "rego":"NQZ928" },
+  {"fleet":"RT5602","category":"Demonstrator Buses In New Zealand","detail":"2018 BYD D9UR / ADL Enviro200EV MMC - Alexander Dennis", "rego":"LFT275" },
   {"fleet":"3849","category":"Demonstrator Buses In New Zealand","detail":"2023 Foton BJ6133EVCA-R1 - Foton","rego":"SAF216"}
 ];
   const record = records.find(item =>
