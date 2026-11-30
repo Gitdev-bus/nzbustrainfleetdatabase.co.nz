@@ -502,6 +502,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   title.textContent = record.fleet;
+  const source = params.get("source") || "";
   const fleetPrefix = String(record.fleet).match(/^[A-Z]+/)?.[0] || "";
   const operatorLabels = {
     HE: "Auckland - Howick & Eastern",
@@ -518,7 +519,7 @@ document.addEventListener("DOMContentLoaded", function () {
   };
   const operatorLabel = operatorLabels[fleetPrefix];
   summary.textContent = record.detail
-    ? (operatorLabel ? operatorLabel + " - " : "") + record.detail
+    ? (source === "find" && operatorLabel ? operatorLabel + " - " : "") + record.detail
     : "No additional vehicle details have been provided for this record.";
   document.getElementById("fleetValue").textContent = record.fleet;
   document.getElementById("categoryValue").textContent = record.category;
