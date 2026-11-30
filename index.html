@@ -793,7 +793,7 @@ function render() {
 
     return `
       <article class="record">
-        <a class="fleet fleet-link" href="./vehicle.html?fleet=${encodeURIComponent(r.fleet)}&category=${encodeURIComponent(r.category)}">${r.fleet}</a>
+        <a class="fleet fleet-link" href="./vehicle.html?fleet=${encodeURIComponent(r.fleet)}&category=${encodeURIComponent(r.category)}">${(() => { const fleetPrefix = r.fleet.match(/^[A-Z]+/)?.[0] || ""; const operatorLabels = { HE: "Auckland - Howick & Eastern", GB: "Auckland - Kinetic (Go Bus)", NB: "Auckland - Kinetic (NZ Bus)", RT: "New Zealand - Ritchies Transport", TR: "Auckland - Tranzurban", UZ: "New Zealand - Uzabus", BA: "Auckland - Bayes Coachlines", CW: "New Zealand - Coachways", WB: "Auckland - Waiheke Bus Company", AT: "Auckland - Auckland Transport", AM: "Auckland - Auckland Transport" }; const label = operatorLabels[fleetPrefix]; return label ? `${label} - ${r.fleet}` : r.fleet; })()}</a>
 
         <div class="record-main">
           <h3>${r.category}</h3>
