@@ -193,10 +193,23 @@
       transition: transform .2s ease, box-shadow .2s ease;
     }
 
-    .contact-form .button:hover {
+    .contact-form .button:hover:not(:disabled) {
       opacity: 1;
       transform: translateY(-2px);
       box-shadow: 0 9px 24px rgba(0,0,0,.18);
+    }
+
+    .contact-form .button:disabled {
+      opacity: .48;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .message-required {
+      margin: -8px 0 0;
+      font-size: .85rem;
+      color: var(--muted);
     }
 
     .back-link {
@@ -345,8 +358,11 @@
           name="Message"
           required
           placeholder="Explain your correction, new information, question or suggestion..."
+          aria-describedby="messageRequired"
+          required
         ></textarea>
       </label>
+      <p class="message-required" id="messageRequired">A message is required before you can submit this form.</p>
 
       <label for="evidence">
         Evidence or Source Link (optional)
@@ -391,23 +407,23 @@ document.addEventListener("DOMContentLoaded", function () {
   const submitButton = document.getElementById("contactSubmitButton");
 
   function updateSubmitButton() {
-    submitButton.disabled = message.value.trim().length === 0;
+    const hasMessage = message.value.trim().length > 0;
+    submitButton.disabled = !hasMessage;
+    message.setCustomValidity(hasMessage ? "" : "Please enter a message before submitting.");
   }
 
   message.addEventListener("input", updateSubmitButton);
-  updateSubmitButton();
-
+  message.addEventListener("change", updateSubmitButton);
   form.addEventListener("submit", function (event) {
-    if (!message.value.trim()) {
+    updateSubmitButton();
+    if (submitButton.disabled) {
       event.preventDefault();
-      message.setCustomValidity("Please enter a message before submitting.");
       message.reportValidity();
       message.focus();
-      updateSubmitButton();
-      return;
     }
-    message.setCustomValidity("");
   });
+
+  updateSubmitButton();
 });
 </script>
 
