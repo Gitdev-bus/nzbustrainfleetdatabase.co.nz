@@ -1064,7 +1064,7 @@ a.fleet-link:focus-visible {
 }
 
 .database .record {
-  grid-template-columns: 105px minmax(0, 1fr) auto;
+  grid-template-columns: max-content minmax(0, 1fr) auto;
   align-items: center;
   align-content: center;
   gap: 16px;
@@ -1104,7 +1104,7 @@ a.fleet-link:focus-visible {
 
 @media (max-width: 700px) {
   .database .record {
-    grid-template-columns: 82px minmax(0, 1fr);
+    grid-template-columns: max-content minmax(0, 1fr);
     gap: 8px 12px;
     padding: 12px 14px;
     min-height: 0;
@@ -1124,7 +1124,7 @@ a.fleet-link:focus-visible {
 }
 
 .operator-page .record {
-  grid-template-columns: 105px minmax(0, 1fr) auto;
+  grid-template-columns: max-content minmax(0, 1fr) auto;
   align-items: center;
   align-content: center;
   gap: 16px;
@@ -1164,7 +1164,7 @@ a.fleet-link:focus-visible {
 
 @media (max-width: 700px) {
   .operator-page .record {
-    grid-template-columns: 82px minmax(0, 1fr);
+    grid-template-columns: max-content minmax(0, 1fr);
     gap: 8px 12px;
     padding: 12px 14px;
     min-height: 0;
