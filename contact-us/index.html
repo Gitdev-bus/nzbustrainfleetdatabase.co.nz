@@ -376,7 +376,7 @@
 
       <div class="contact-actions">
         <button class="button" id="contactSubmitButton" type="submit" disabled>
-          Submit Message
+          Enter a Message to Continue
         </button>
       </div>
 
@@ -409,6 +409,7 @@ document.addEventListener("DOMContentLoaded", function () {
   function updateSubmitButton() {
     const hasMessage = message.value.trim().length > 0;
     submitButton.disabled = !hasMessage;
+    submitButton.textContent = hasMessage ? "Submit Message" : "Enter a Message to Continue";
     message.setCustomValidity(hasMessage ? "" : "Please enter a message before submitting.");
   }
 
