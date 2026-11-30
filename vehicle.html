@@ -502,7 +502,24 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   title.textContent = record.fleet;
-  summary.textContent = record.detail ? record.detail.replace(/^Auckland - [^,]+,\s*/, "") : "No additional vehicle details have been provided for this record.";
+  const fleetPrefix = String(record.fleet).match(/^[A-Z]+/)?.[0] || "";
+  const operatorLabels = {
+    HE: "Auckland - Howick & Eastern",
+    GB: "Auckland - Kinetic (Go Bus)",
+    NB: "Auckland - Kinetic (NZ Bus)",
+    RT: "New Zealand - Ritchies Transport",
+    TR: "Auckland - Tranzurban",
+    UZ: "New Zealand - Uzabus",
+    BA: "Auckland - Bayes Coachlines",
+    CW: "New Zealand - Coachways",
+    WB: "Auckland - Waiheke Bus Company",
+    AT: "Auckland - Auckland Transport",
+    AM: "Auckland - Auckland Transport"
+  };
+  const operatorLabel = operatorLabels[fleetPrefix];
+  summary.textContent = record.detail
+    ? (operatorLabel ? operatorLabel + " - " : "") + record.detail
+    : "No additional vehicle details have been provided for this record.";
   document.getElementById("fleetValue").textContent = record.fleet;
   document.getElementById("categoryValue").textContent = record.category;
   document.getElementById("liveryValue").textContent = record.livery || "Not recorded";
