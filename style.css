@@ -1219,3 +1219,14 @@ a.fleet-link:focus-visible {
 }
 
 /* GitHub Pages rebuild */
+
+
+/* Bayes Coachlines and Uzabus: extend the teal footer/background to the page bottom */
+body:has(.operator-page) {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+body:has(.operator-page) .operator-page {
+  flex: 1 0 auto;
+}
