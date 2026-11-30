@@ -55,7 +55,7 @@
     </div>
     <div class="vehicle-actions" id="vehicleActions" hidden>
       <a class="vehicle-primary" id="changeLink" href="#">Submit a Change Request</a>
-      <a class="vehicle-secondary" href="./#database">Return to Fleet Database</a>
+      <a class="vehicle-secondary" id="returnLink" href="./#database">Return to Fleet Database</a>
     </div>
     <p class="vehicle-message" id="vehicleMessage" role="status">Please wait while this record is loaded.</p>
   </section>
@@ -69,6 +69,10 @@ document.addEventListener("DOMContentLoaded", function () {
   const params = new URLSearchParams(window.location.search);
   const fleet = (params.get("fleet") || "").trim();
   const category = (params.get("category") || "").trim();
+  const returnPage = (params.get("return") || "").trim();
+  if (returnPage === "HE/") {
+    document.getElementById("returnLink").href = "./HE/";
+  }
   const title = document.getElementById("vehicleFleet");
   const summary = document.getElementById("vehicleSummary");
   const message = document.getElementById("vehicleMessage");
