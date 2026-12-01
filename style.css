@@ -909,7 +909,7 @@ footer span {
   gap: 8px;
   margin-top: 13px;
 }
-.christmas-fleet-list span {
+.christmas-fleet-list .fleet {
   display: inline-flex;
   align-items: center;
   padding: 6px 11px;
@@ -919,6 +919,14 @@ footer span {
   color: #176b3b;
   font-size: .82rem;
   font-weight: 850;
+  text-decoration: none;
+  box-shadow: none;
+}
+.christmas-fleet-list .fleet:hover {
+  background: #d9efdf;
+  border-color: #a9d8b7;
+  color: #125b32;
+  transform: translateY(-1px);
 }
 .announcement-card .announcement-date {
   display: inline-flex;
