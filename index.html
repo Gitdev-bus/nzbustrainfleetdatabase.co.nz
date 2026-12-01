@@ -168,25 +168,26 @@
     </div>
   </div>
 
+  <h3 class="recent-additions-subheading">Buses</h3>
   <div class="recent-additions-table-wrap">
     <table class="recent-additions-table">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Chassis / Body</th>
-          <th>First Seen</th>
-        </tr>
-      </thead>
-      <tbody id="recentAdditionsBody">
-        <tr class="no-recent-additions">
-          <td colspan="3">–</td>
-        </tr>
-        <tr class="no-recent-additions-message">
-          <td colspan="3">No recent additions</td>
-        </tr>
-        <tr class="no-recent-additions">
-          <td colspan="3">–</td>
-        </tr>
+      <thead><tr><th>ID</th><th>Chassis / Body</th><th>First Seen</th></tr></thead>
+      <tbody id="recentBusAdditionsBody">
+        <tr class="no-recent-additions"><td colspan="3">–</td></tr>
+        <tr class="no-recent-additions-message"><td colspan="3">No recent additions</td></tr>
+        <tr class="no-recent-additions"><td colspan="3">–</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="recent-additions-subheading">Trains</h3>
+  <div class="recent-additions-table-wrap">
+    <table class="recent-additions-table">
+      <thead><tr><th>ID</th><th>Chassis / Body</th><th>First Seen</th></tr></thead>
+      <tbody id="recentTrainAdditionsBody">
+        <tr class="no-recent-additions"><td colspan="3">–</td></tr>
+        <tr class="no-recent-additions-message"><td colspan="3">No recent additions</td></tr>
+        <tr class="no-recent-additions"><td colspan="3">–</td></tr>
       </tbody>
     </table>
   </div>
@@ -199,25 +200,26 @@
     </div>
   </div>
 
+  <h3 class="recent-additions-subheading">Buses</h3>
   <div class="recent-additions-table-wrap">
     <table class="recent-additions-table">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Chassis / Body</th>
-          <th>Removed</th>
-        </tr>
-      </thead>
-      <tbody id="recentRemovalsBody">
-        <tr class="no-recent-additions">
-          <td colspan="3">–</td>
-        </tr>
-        <tr class="no-recent-additions-message">
-          <td colspan="3">No recent removals</td>
-        </tr>
-        <tr class="no-recent-additions">
-          <td colspan="3">–</td>
-        </tr>
+      <thead><tr><th>ID</th><th>Chassis / Body</th><th>Removed</th></tr></thead>
+      <tbody id="recentBusRemovalsBody">
+        <tr class="no-recent-additions"><td colspan="3">–</td></tr>
+        <tr class="no-recent-additions-message"><td colspan="3">No recent removals</td></tr>
+        <tr class="no-recent-additions"><td colspan="3">–</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="recent-additions-subheading">Trains</h3>
+  <div class="recent-additions-table-wrap">
+    <table class="recent-additions-table">
+      <thead><tr><th>ID</th><th>Chassis / Body</th><th>Removed</th></tr></thead>
+      <tbody id="recentTrainRemovalsBody">
+        <tr class="no-recent-additions"><td colspan="3">–</td></tr>
+        <tr class="no-recent-additions-message"><td colspan="3">No recent removals</td></tr>
+        <tr class="no-recent-additions"><td colspan="3">–</td></tr>
       </tbody>
     </table>
   </div>
@@ -813,46 +815,45 @@ const typeCards = [
 
 // Add new fleet records here; entries automatically expire after 7 days.
 const recentVehicleAdditions = [
-  // { id: "HE999", chassisBody: "Volvo B8RLE / Kiwi Bus Builders", firstSeen: "2026-12-02", addedAt: "2026-12-02T12:00:00+13:00" }
+  // { type: "bus", id: "HE999", chassisBody: "Volvo B8RLE / Kiwi Bus Builders", firstSeen: "2026-12-02", addedAt: "2026-12-02T12:00:00+13:00" }
 ];
 
 const recentVehicleRemovals = [
-  // { id: "HE999", chassisBody: "Volvo B8RLE / Kiwi Bus Builders", removed: "2026-12-02", removedAt: "2026-12-02T12:00:00+13:00" }
+  // { type: "train", id: "AM999", chassisBody: "Electric multiple unit", removed: "2026-12-02", removedAt: "2026-12-02T12:00:00+13:00" }
 ];
 
 const sevenDays = 7 * 24 * 60 * 60 * 1000;
 const now = Date.now();
-const activeRecentAdditions = recentVehicleAdditions.filter(vehicle => {
-  const addedAt = new Date(vehicle.addedAt).getTime();
-  return Number.isFinite(addedAt) && addedAt <= now && now - addedAt < sevenDays;
-});
 
-const recentAdditionsBody = document.getElementById("recentAdditionsBody");
-if (activeRecentAdditions.length > 0) {
-  recentAdditionsBody.innerHTML = activeRecentAdditions.map(vehicle => `
-    <tr>
-      <td>${vehicle.id}</td>
-      <td>${vehicle.chassisBody}</td>
-      <td>${vehicle.firstSeen}</td>
-    </tr>
-  `).join("");
+function getRecentRecords(records, dateField) {
+  return records.filter(vehicle => {
+    const date = new Date(vehicle[dateField]).getTime();
+    return Number.isFinite(date) && date <= now && now - date < sevenDays;
+  });
 }
 
-const activeRecentRemovals = recentVehicleRemovals.filter(vehicle => {
-  const removedAt = new Date(vehicle.removedAt).getTime();
-  return Number.isFinite(removedAt) && removedAt <= now && now - removedAt < sevenDays;
-});
+function renderRecentRecords(records, type, dateLabel, bodyId, dateField) {
+  const body = document.getElementById(bodyId);
+  const matchingRecords = records.filter(vehicle => (vehicle.type || "bus") === type);
 
-const recentRemovalsBody = document.getElementById("recentRemovalsBody");
-if (activeRecentRemovals.length > 0) {
-  recentRemovalsBody.innerHTML = activeRecentRemovals.map(vehicle => `
-    <tr>
-      <td>${vehicle.id}</td>
-      <td>${vehicle.chassisBody}</td>
-      <td>${vehicle.removed}</td>
-    </tr>
-  `).join("");
+  if (matchingRecords.length > 0) {
+    body.innerHTML = matchingRecords.map(vehicle => `
+      <tr>
+        <td>${vehicle.id}</td>
+        <td>${vehicle.chassisBody}</td>
+        <td>${vehicle[dateLabel]}</td>
+      </tr>
+    `).join("");
+  }
 }
+
+const activeRecentAdditions = getRecentRecords(recentVehicleAdditions, "addedAt");
+renderRecentRecords(activeRecentAdditions, "bus", "firstSeen", "recentBusAdditionsBody", "addedAt");
+renderRecentRecords(activeRecentAdditions, "train", "firstSeen", "recentTrainAdditionsBody", "addedAt");
+
+const activeRecentRemovals = getRecentRecords(recentVehicleRemovals, "removedAt");
+renderRecentRecords(activeRecentRemovals, "bus", "removed", "recentBusRemovalsBody", "removedAt");
+renderRecentRecords(activeRecentRemovals, "train", "removed", "recentTrainRemovalsBody", "removedAt");
 
 document.getElementById("vehicleCount").textContent = records.length;
 document.getElementById("categoryCount").textContent = categoryNames.length;
