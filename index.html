@@ -192,6 +192,37 @@
   </div>
 </section>
 
+<section class="latest-fleet-updates" id="latestFleetRemovals">
+  <div class="section-heading">
+    <div>
+      <h2>Recently Removed (Last 7 Days)</h2>
+    </div>
+  </div>
+
+  <div class="recent-additions-table-wrap">
+    <table class="recent-additions-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Chassis / Body</th>
+          <th>Removed</th>
+        </tr>
+      </thead>
+      <tbody id="recentRemovalsBody">
+        <tr class="no-recent-additions">
+          <td colspan="3">–</td>
+        </tr>
+        <tr class="no-recent-additions-message">
+          <td colspan="3">No recent removals</td>
+        </tr>
+        <tr class="no-recent-additions">
+          <td colspan="3">–</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
 <section class="operators">
   <div class="section-heading">
     <div>
@@ -785,6 +816,10 @@ const recentVehicleAdditions = [
   // { id: "HE999", chassisBody: "Volvo B8RLE / Kiwi Bus Builders", firstSeen: "2026-12-02", addedAt: "2026-12-02T12:00:00+13:00" }
 ];
 
+const recentVehicleRemovals = [
+  // { id: "HE999", chassisBody: "Volvo B8RLE / Kiwi Bus Builders", removed: "2026-12-02", removedAt: "2026-12-02T12:00:00+13:00" }
+];
+
 const sevenDays = 7 * 24 * 60 * 60 * 1000;
 const now = Date.now();
 const activeRecentAdditions = recentVehicleAdditions.filter(vehicle => {
@@ -799,6 +834,22 @@ if (activeRecentAdditions.length > 0) {
       <td>${vehicle.id}</td>
       <td>${vehicle.chassisBody}</td>
       <td>${vehicle.firstSeen}</td>
+    </tr>
+  `).join("");
+}
+
+const activeRecentRemovals = recentVehicleRemovals.filter(vehicle => {
+  const removedAt = new Date(vehicle.removedAt).getTime();
+  return Number.isFinite(removedAt) && removedAt <= now && now - removedAt < sevenDays;
+});
+
+const recentRemovalsBody = document.getElementById("recentRemovalsBody");
+if (activeRecentRemovals.length > 0) {
+  recentRemovalsBody.innerHTML = activeRecentRemovals.map(vehicle => `
+    <tr>
+      <td>${vehicle.id}</td>
+      <td>${vehicle.chassisBody}</td>
+      <td>${vehicle.removed}</td>
     </tr>
   `).join("");
 }
