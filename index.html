@@ -161,18 +161,35 @@
   </article>
 </section>
 
-<section class="latest-fleet-updates" id="latestFleetUpdates" hidden>
+<section class="latest-fleet-updates" id="latestFleetUpdates">
   <div class="section-heading">
     <div>
-      <h2>Latest Fleet Additions</h2>
+      <h2>Recently Added (Last 7 Days)</h2>
     </div>
-    <p class="muted">Recently added vehicles to the database.</p>
   </div>
 
-  <article class="latest-update-card">
-    <h3 id="recentAdditionCount"></h3>
-    <p>Added in the last 7 days.</p>
-  </article>
+  <div class="recent-additions-table-wrap">
+    <table class="recent-additions-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Chassis / Body</th>
+          <th>First Seen</th>
+        </tr>
+      </thead>
+      <tbody id="recentAdditionsBody">
+        <tr class="no-recent-additions">
+          <td colspan="3">–</td>
+        </tr>
+        <tr class="no-recent-additions-message">
+          <td colspan="3">No recent additions</td>
+        </tr>
+        <tr class="no-recent-additions">
+          <td colspan="3">–</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </section>
 
 <section class="operators">
@@ -763,10 +780,9 @@ const typeCards = [
 
 // Update statistics automatically.
 
-// Track newly added vehicles for the latest fleet additions notice.
+// Add new fleet records here; entries automatically expire after 7 days.
 const recentVehicleAdditions = [
-  // Add each new vehicle here with its date, e.g.
-  // { fleet: "HE999", addedAt: "2026-12-02T12:00:00+13:00" }
+  // { id: "HE999", chassisBody: "Volvo B8RLE / Kiwi Bus Builders", firstSeen: "2026-12-02", addedAt: "2026-12-02T12:00:00+13:00" }
 ];
 
 const sevenDays = 7 * 24 * 60 * 60 * 1000;
@@ -776,10 +792,16 @@ const activeRecentAdditions = recentVehicleAdditions.filter(vehicle => {
   return Number.isFinite(addedAt) && addedAt <= now && now - addedAt < sevenDays;
 });
 
-const latestFleetUpdates = document.getElementById("latestFleetUpdates");
-document.getElementById("recentAdditionCount").textContent =
-  `${activeRecentAdditions.length} ${activeRecentAdditions.length === 1 ? "vehicle" : "vehicles"} added in the last 7 days`;
-latestFleetUpdates.hidden = false;
+const recentAdditionsBody = document.getElementById("recentAdditionsBody");
+if (activeRecentAdditions.length > 0) {
+  recentAdditionsBody.innerHTML = activeRecentAdditions.map(vehicle => `
+    <tr>
+      <td>${vehicle.id}</td>
+      <td>${vehicle.chassisBody}</td>
+      <td>${vehicle.firstSeen}</td>
+    </tr>
+  `).join("");
+}
 
 document.getElementById("vehicleCount").textContent = records.length;
 document.getElementById("categoryCount").textContent = categoryNames.length;
