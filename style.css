@@ -891,6 +891,41 @@ footer span {
   color: var(--muted);
   font-size: .9rem;
 }
+.christmas-announcement {
+  border-left-color: #16834a;
+  background: linear-gradient(110deg, #ffffff 0%, #f4fbf5 100%);
+}
+.christmas-announcement .announcement-label {
+  color: #176b3b;
+  background: #e8f5eb;
+  border-color: #c5e5ce;
+}
+.christmas-announcement h3 {
+  color: #075467;
+}
+.christmas-fleet-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 13px;
+}
+.christmas-fleet-list span {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: #e8f5eb;
+  border: 1px solid #c5e5ce;
+  color: #176b3b;
+  font-size: .82rem;
+  font-weight: 850;
+}
+.announcement-card .announcement-date {
+  margin-top: 13px;
+  color: var(--muted);
+  font-size: .76rem;
+  font-weight: 750;
+}
 @media (max-width: 900px) {
   .announcements { padding: 0 24px 68px; }
 }
