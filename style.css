@@ -894,6 +894,13 @@ footer span {
 .christmas-announcement {
   border-left-color: #16834a;
   background: linear-gradient(110deg, #ffffff 0%, #f4fbf5 100%);
+  justify-content: flex-start;
+  text-align: left;
+}
+.christmas-announcement .announcement-content {
+  width: 100%;
+  align-items: flex-start;
+  text-align: left;
 }
 .christmas-announcement .announcement-label {
   color: #176b3b;
