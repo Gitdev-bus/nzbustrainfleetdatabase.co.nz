@@ -921,10 +921,20 @@ footer span {
   font-weight: 850;
 }
 .announcement-card .announcement-date {
-  margin-top: 13px;
-  color: var(--muted);
-  font-size: .76rem;
-  font-weight: 750;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin: 0 0 13px;
+  padding: 6px 11px;
+  border: 1px solid #c5e5ce;
+  border-radius: 8px;
+  background: #e8f5eb;
+  color: #176b3b;
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 850;
+  line-height: 1.2;
+  cursor: default;
 }
 @media (max-width: 900px) {
   .announcements { padding: 0 24px 68px; }
