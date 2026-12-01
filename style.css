@@ -1333,3 +1333,12 @@ body:has(.operator-page) {
 body:has(.operator-page) .operator-page {
   flex: 1 0 auto;
 }
+
+
+/* Keep the Christmas Update label compact around its text */
+.christmas-announcement .announcement-label {
+  display: inline-flex;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+}
