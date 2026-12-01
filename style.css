@@ -1380,3 +1380,58 @@ body:has(.operator-page) .operator-page {
 @media (max-width: 700px) {
   .latest-fleet-updates { padding: 0 20px 58px; }
 }
+
+
+/* Recently Added table inside a bordered rectangle card */
+.latest-fleet-updates .recent-additions-table-wrap {
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 14px;
+  box-shadow: 0 5px 18px rgba(9, 51, 62, .06);
+}
+.latest-fleet-updates .recent-additions-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+}
+.latest-fleet-updates .recent-additions-table th {
+  padding: 15px 20px;
+  background: #f2f7f8;
+  color: #075467;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--line);
+}
+.latest-fleet-updates .recent-additions-table td {
+  padding: 16px 20px;
+  color: var(--ink);
+  font-size: .9rem;
+  border-bottom: 1px solid var(--line);
+}
+.latest-fleet-updates .recent-additions-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.latest-fleet-updates .recent-additions-table .no-recent-additions td {
+  padding: 7px 20px;
+  color: #8a989e;
+  text-align: center;
+  font-size: .85rem;
+}
+.latest-fleet-updates .recent-additions-table .no-recent-additions-message td {
+  padding: 12px 20px 18px;
+  color: var(--muted);
+  text-align: center;
+  font-size: .9rem;
+}
+@media (max-width: 700px) {
+  .latest-fleet-updates .recent-additions-table th,
+  .latest-fleet-updates .recent-additions-table td {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
