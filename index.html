@@ -777,11 +777,9 @@ const activeRecentAdditions = recentVehicleAdditions.filter(vehicle => {
 });
 
 const latestFleetUpdates = document.getElementById("latestFleetUpdates");
-if (activeRecentAdditions.length > 0) {
-  document.getElementById("recentAdditionCount").textContent =
-    `${activeRecentAdditions.length} ${activeRecentAdditions.length === 1 ? "vehicle" : "vehicles"} added in the last 7 days`;
-  latestFleetUpdates.hidden = false;
-}
+document.getElementById("recentAdditionCount").textContent =
+  `${activeRecentAdditions.length} ${activeRecentAdditions.length === 1 ? "vehicle" : "vehicles"} added in the last 7 days`;
+latestFleetUpdates.hidden = false;
 
 document.getElementById("vehicleCount").textContent = records.length;
 document.getElementById("categoryCount").textContent = categoryNames.length;
