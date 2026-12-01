@@ -1437,9 +1437,9 @@ body:has(.operator-page) .operator-page {
 }
 
 
-/* Dividers between recent fleet sections */
-.recent-section-divider {
-  border: 0;
-  border-top: 1px solid var(--line);
-  margin: 28px 0;
+
+/* Vertical separators between columns in recent fleet tables */
+.latest-fleet-updates .recent-additions-table th:not(:last-child),
+.latest-fleet-updates .recent-additions-table td:not(:last-child) {
+  border-right: 1px solid var(--line);
 }
