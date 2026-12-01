@@ -1342,3 +1342,8 @@ body:has(.operator-page) .operator-page {
   width: fit-content;
   max-width: 100%;
 }
+
+
+.christmas-announcement .announcement-label {
+  margin-bottom: 8px;
+}
