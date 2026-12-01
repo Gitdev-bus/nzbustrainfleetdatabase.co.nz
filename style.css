@@ -922,10 +922,16 @@ footer span {
   text-decoration: none;
   box-shadow: none;
 }
-.christmas-fleet-list .fleet:hover {
-  background: #d9efdf;
-  border-color: #a9d8b7;
-  color: #125b32;
+.christmas-fleet-list a.fleet-link,
+.christmas-fleet-list a.fleet-link:visited {
+  background: #e8f5eb !important;
+  border-color: #c5e5ce !important;
+  color: #176b3b !important;
+}
+.christmas-fleet-list a.fleet-link:hover {
+  background: #d9efdf !important;
+  border-color: #a9d8b7 !important;
+  color: #125b32 !important;
   transform: translateY(-1px);
 }
 .announcement-card .announcement-date {
