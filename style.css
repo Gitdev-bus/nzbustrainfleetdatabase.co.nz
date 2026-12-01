@@ -935,20 +935,14 @@ footer span {
   transform: translateY(-1px);
 }
 .announcement-card .announcement-date {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
   margin: 0 0 13px;
-  padding: 6px 11px;
-  border: 1px solid #c5e5ce;
-  border-radius: 8px;
-  background: #e8f5eb;
-  color: #176b3b;
-  font: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
   font-size: .82rem;
-  font-weight: 850;
-  line-height: 1.2;
-  cursor: default;
+  font-weight: 750;
+  line-height: 1.4;
 }
 @media (max-width: 900px) {
   .announcements { padding: 0 24px 68px; }
