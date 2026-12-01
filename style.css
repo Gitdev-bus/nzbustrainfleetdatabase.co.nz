@@ -1443,3 +1443,20 @@ body:has(.operator-page) .operator-page {
 .latest-fleet-updates .recent-additions-table td:not(:last-child) {
   border-right: 1px solid var(--line);
 }
+
+
+/* Make the three table columns visibly distinct, including empty-state rows */
+.latest-fleet-updates .recent-additions-table {
+  table-layout: fixed;
+}
+.latest-fleet-updates .recent-additions-table th,
+.latest-fleet-updates .recent-additions-table td {
+  border-right: 1px solid #c7d3d8;
+}
+.latest-fleet-updates .recent-additions-table th:last-child,
+.latest-fleet-updates .recent-additions-table td:last-child {
+  border-right: 0;
+}
+.latest-fleet-updates .recent-additions-table .no-recent-additions-message td:nth-child(2) {
+  text-align: center;
+}
