@@ -1347,3 +1347,36 @@ body:has(.operator-page) .operator-page {
 .christmas-announcement .announcement-label {
   margin-bottom: 8px;
 }
+
+
+/* Latest Fleet Updates section */
+.latest-fleet-updates {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 40px 78px;
+}
+.latest-update-card {
+  padding: 20px 22px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 14px;
+  box-shadow: 0 5px 18px rgba(9, 51, 62, .045);
+}
+.latest-update-card h3 {
+  margin: 0 0 5px;
+  font-size: 1rem;
+  color: #075467;
+}
+.latest-update-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: .9rem;
+}
+@media (max-width: 900px) {
+  .latest-fleet-updates { padding: 0 24px 68px; }
+}
+@media (max-width: 700px) {
+  .latest-fleet-updates { padding: 0 20px 58px; }
+}
