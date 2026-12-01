@@ -940,9 +940,7 @@ footer span {
   border: 0;
   background: none;
   color: var(--muted);
-  font-size: .82rem;
-  font-weight: 750;
-  line-height: 1.4;
+  font: inherit;
 }
 @media (max-width: 900px) {
   .announcements { padding: 0 24px 68px; }
