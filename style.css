@@ -1652,3 +1652,14 @@ body:has(.settings-page) .settings-page {
   flex: 1 0 auto;
 }
 
+/* Keep the primary hero button clear and readable in dark mode */
+:root[data-theme="dark"] .hero .button:not(.secondary) {
+  background: #e7f0f2;
+  color: #064b59;
+  border: 1px solid rgba(255, 255, 255, .55);
+}
+:root[data-theme="dark"] .hero .button:not(.secondary):hover {
+  background: #ffffff;
+  color: #043b47;
+}
+
