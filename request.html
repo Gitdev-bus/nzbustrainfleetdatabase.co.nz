@@ -329,7 +329,9 @@
 
 
 
-<script>
+<script type="module">
+import { supabase } from "./supabase-client.js";
+
 document.addEventListener("DOMContentLoaded", async function () {
   const params = new URLSearchParams(window.location.search);
 
@@ -444,32 +446,68 @@ document.addEventListener("DOMContentLoaded", async function () {
     );
   }
 
-  form.addEventListener("submit", function (event) {
-    // Check the vehicle details before submitting.
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
     if (
       fleetInput.value.trim() !== requestedFleet ||
       categoryInput.value.trim() !== requestedCategory ||
       !vehicleVerified ||
       !messageInput.value.trim()
     ) {
-      event.preventDefault();
-
       if (!messageInput.value.trim()) {
-        event.preventDefault();
         setStatus("Please enter a message before submitting your change request.", "error");
         messageInput.focus();
         updateSubmitButton();
         return;
       }
-
-      blockSubmission(
-        "The selected vehicle details have changed. Please reopen the form from the fleet database."
-      );
-
+      blockSubmission("The selected vehicle details have changed. Please reopen the form from the fleet database.");
       return;
     }
 
     replyTo.value = senderEmail.value.trim();
+    submitButton.disabled = true;
+    submitButton.textContent = "Submitting…";
+
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        body: new FormData(form),
+        headers: { "Accept": "application/json" }
+      });
+      if (!response.ok) {
+        let details = "The request could not be submitted. Please try again.";
+        try {
+          const result = await response.json();
+          if (result.errors?.length) details = result.errors.map(item => item.message).join(" ");
+        } catch (_) {}
+        throw new Error(details);
+      }
+
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const { error: historyError } = await supabase.from("change_request_history").insert({
+          user_id: user.id,
+          fleet_number: requestedFleet,
+          category: requestedCategory,
+          change_type: document.getElementById("changeType").value,
+          request_message: messageInput.value.trim(),
+          source_url: document.getElementById("source").value.trim() || null
+        });
+        if (historyError) {
+          setStatus("Your request was submitted, but it couldn't be added to your account history: " + historyError.message, "error");
+        } else {
+          setStatus("Your change request has been submitted and saved to your account history.", "success");
+        }
+      } else {
+        setStatus("Your change request has been submitted. Sign in before submitting next time to save it in your account history.", "success");
+      }
+      submitButton.textContent = "Request Submitted";
+    } catch (error) {
+      setStatus(error.message || "The request could not be submitted. Please try again.", "error");
+      submitButton.disabled = false;
+      updateSubmitButton();
+    }
   });
 
   // Keep the normal back link unless the previous page is this site's homepage.
