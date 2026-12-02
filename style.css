@@ -1627,3 +1627,17 @@ body:has(.operator-page) .operator-page {
 .settings-page .back-link:hover {
   color: var(--accent);
 }
+
+
+/* Keep the Settings page header compact so its content starts near the top */
+body:has(.settings-page) .hero {
+  min-height: 0;
+  height: auto;
+  padding-bottom: 0;
+}
+body:has(.settings-page) .hero::after {
+  display: none;
+}
+.settings-page {
+  padding-top: 28px;
+}
