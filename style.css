@@ -1460,3 +1460,159 @@ body:has(.operator-page) .operator-page {
 .latest-fleet-updates .recent-additions-table .no-recent-additions-message td:nth-child(2) {
   text-align: center;
 }
+
+
+/* Settings and saved dark mode */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e7f0f2;
+  --muted: #a7b9bf;
+  --line: #30464e;
+  --paper: #101d22;
+  --card: #182a31;
+  --accent: #43c2c8;
+  --accent-dark: #69d2d5;
+}
+:root[data-theme="dark"] body {
+  background: var(--paper);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .stat,
+:root[data-theme="dark"] .type-card,
+:root[data-theme="dark"] .record,
+:root[data-theme="dark"] .no-results,
+:root[data-theme="dark"] .feature-grid > div,
+:root[data-theme="dark"] .announcement-card,
+:root[data-theme="dark"] .latest-update-card,
+:root[data-theme="dark"] .latest-fleet-updates .recent-additions-table-wrap,
+:root[data-theme="dark"] .search-wrap,
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] .settings-card,
+:root[data-theme="dark"] .contact-card {
+  background-color: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .search-wrap input {
+  background: transparent;
+  color: var(--ink);
+}
+:root[data-theme="dark"] .type-body h3,
+:root[data-theme="dark"] .record-main h3,
+:root[data-theme="dark"] .settings-card h2,
+:root[data-theme="dark"] .settings-card h3,
+:root[data-theme="dark"] .contact-card h1 {
+  color: var(--ink);
+}
+:root[data-theme="dark"] .latest-fleet-updates .recent-additions-table th {
+  background: #20343c;
+  color: #b9e9eb;
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .latest-fleet-updates .recent-additions-table td {
+  color: var(--ink);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .christmas-announcement {
+  background: linear-gradient(110deg, #182a25 0%, #1c3429 100%);
+}
+:root[data-theme="dark"] .christmas-announcement h3 {
+  color: #9ce1c0;
+}
+:root[data-theme="dark"] .change-request,
+:root[data-theme="dark"] .operator-page .operator-controls a {
+  background: #203b43;
+  border-color: #365b63;
+  color: #a9e7e8;
+}
+:root[data-theme="dark"] .operator-button {
+  background: var(--card);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .operator-button .operator-name {
+  color: #a9e7e8;
+}
+:root[data-theme="dark"] .operator-button .operator-prefix {
+  background: #203b43;
+  border-color: #365b63;
+  color: #a9e7e8;
+}
+:root[data-theme="dark"] .contact-shell {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .contact-card {
+  background: var(--card);
+}
+:root[data-theme="dark"] .notice {
+  background: #20343c;
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .contact-form input,
+:root[data-theme="dark"] .contact-form textarea,
+:root[data-theme="dark"] .contact-form select {
+  background: #101d22;
+  color: var(--ink);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .settings-choice {
+  background: #20343c;
+  border-color: var(--line);
+}
+.settings-page {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 54px 24px 84px;
+}
+.settings-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: clamp(22px, 4vw, 38px);
+  box-shadow: 0 16px 42px rgba(9, 51, 62, .08);
+}
+.settings-card h1 {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: clamp(2rem, 5vw, 3rem);
+  letter-spacing: -.05em;
+}
+.settings-card > p {
+  color: var(--muted);
+  margin: 0 0 28px;
+}
+.settings-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px;
+  background: #f3f7f8;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+.settings-choice strong,
+.settings-choice span {
+  display: block;
+}
+.settings-choice span {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: .9rem;
+}
+.theme-switch {
+  width: 54px;
+  height: 30px;
+  flex: 0 0 54px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.settings-note {
+  margin: 18px 0 0 !important;
+  font-size: .85rem;
+}
+@media (max-width: 600px) {
+  .settings-page { padding: 42px 16px 60px; }
+  .settings-choice { align-items: flex-start; }
+}
