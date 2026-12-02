@@ -116,6 +116,7 @@
         <label for="collectionSelect">Choose a collection</label>
         <select id="collectionSelect"><option value="">No collections yet</option></select>
       </div>
+      <button class="account-button danger" id="deleteCollectionButton" type="button" style="margin-top:10px">Delete Selected Collection</button>
       <form class="account-form" id="addToCollectionForm" style="margin-top:12px">
         <div class="account-field">
           <label for="collectionVehicleSelect">Saved vehicle</label>
@@ -342,6 +343,17 @@
   });
 
   $("collectionSelect").addEventListener("change", () => loadCollectionVehicles().catch(e => setMessage("collectionStatus", e.message, true)));
+
+  $("deleteCollectionButton").addEventListener("click", async () => {
+    const collectionId = $("collectionSelect").value;
+    if (!collectionId) return setMessage("collectionStatus", "Choose a collection first.", true);
+    const selected = collections.find(c => c.id === collectionId);
+    if (!selected || !window.confirm('Delete the collection "' + selected.name + '"? Saved vehicles themselves will not be deleted.')) return;
+    const { error } = await supabase.from("collections").delete().eq("id", collectionId);
+    if (error) return setMessage("collectionStatus", error.message, true);
+    setMessage("collectionStatus", "Collection deleted.");
+    await loadCollections();
+  });
 
   $("addToCollectionForm").addEventListener("submit", async event => {
     event.preventDefault(); setMessage("collectionStatus", "");
