@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account | NZ Bus &amp; Train Fleet Database</title>
+  <meta name="description" content="Manage your NZBTFD saved vehicles, collections and account preferences.">
+  <link rel="icon" type="image/png" sizes="512x512" href="../nzbustfd-logo-512.png?v=5">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../theme.js" defer></script>
+  <style>
+    body { background:#f3f7f8; color:#12232d; }
+    .hero { min-height:0 !important; height:auto; padding-bottom:0 !important; }
+    .hero::after { display:none; }
+    .account-shell { max-width:1120px; margin:0 auto; padding:38px 22px 72px; }
+    .account-heading { display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; margin-bottom:28px; }
+    .account-heading h1 { margin:0 0 6px; color:#075467; font-size:clamp(2rem,4vw,2.8rem); letter-spacing:-.04em; }
+    .account-heading p { margin:0; color:#657680; }
+    .account-user { color:#657680; font-size:14px; margin-top:5px; }
+    .account-button { border:0; border-radius:999px; padding:11px 18px; background:#087a8f; color:#fff; font:inherit; font-weight:750; cursor:pointer; }
+    .account-button.secondary { color:#075467; background:#e8f5f6; border:1px solid #c4e2e5; }
+    .account-button.danger { color:#a12c2c; background:#fff0f0; border:1px solid #f0caca; }
+    .account-button:disabled { opacity:.55; cursor:wait; }
+    .account-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; align-items:start; }
+    .account-panel { background:#fff; border:1px solid #dce7ea; border-radius:15px; padding:22px; box-shadow:0 7px 24px rgba(9,51,62,.045); min-width:0; }
+    .account-panel.full { grid-column:1/-1; }
+    .account-panel h2 { color:#075467; font-size:1.25rem; margin:0 0 7px; }
+    .panel-intro { color:#657680; font-size:13px; margin:0 0 18px; line-height:1.5; }
+    .account-form { display:flex; flex-wrap:wrap; gap:10px; align-items:end; }
+    .account-field { display:grid; gap:6px; flex:1 1 180px; }
+    .account-field label { font-size:13px; font-weight:750; color:#344b55; }
+    .account-field input,.account-field select { width:100%; box-sizing:border-box; border:1px solid #cbdadd; border-radius:9px; background:#fff; color:#12232d; padding:11px 12px; font:inherit; font-size:14px; min-height:43px; }
+    .account-field input:focus,.account-field select:focus { outline:2px solid rgba(8,122,143,.18); border-color:#087a8f; }
+    .account-list { display:grid; gap:9px; margin-top:16px; }
+    .account-item { display:flex; justify-content:space-between; align-items:center; gap:12px; border:1px solid #e2eaec; border-radius:10px; padding:12px; min-width:0; }
+    .account-item-main { min-width:0; }
+    .account-item strong { display:block; color:#19343e; overflow-wrap:anywhere; }
+    .account-item small { display:block; color:#71818a; margin-top:3px; overflow-wrap:anywhere; }
+    .account-item-actions { display:flex; flex-wrap:wrap; gap:7px; }
+    .small-button { border:1px solid #c4e2e5; border-radius:8px; padding:7px 10px; color:#075467; background:#f0f8f8; font:inherit; font-size:12px; font-weight:750; cursor:pointer; }
+    .small-button.remove { color:#9b3333; border-color:#efcccc; background:#fff6f6; }
+    .empty-state { color:#71818a; font-size:13px; padding:13px 0 2px; }
+    .toggle-row { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:12px 0; border-bottom:1px solid #edf1f2; }
+    .toggle-row:last-of-type { border-bottom:0; }
+    .toggle-row strong { display:block; font-size:14px; }
+    .toggle-row small { display:block; color:#71818a; margin-top:3px; font-size:12px; }
+    .toggle-row input { width:19px; height:19px; accent-color:#087a8f; }
+    .status-message { min-height:20px; color:#075467; font-size:13px; margin:14px 0 0; }
+    .status-message.error { color:#a12c2c; }
+    .history-wrap { overflow-x:auto; }
+    .history-table { width:100%; border-collapse:collapse; font-size:13px; }
+    .history-table th,.history-table td { padding:11px 10px; border-bottom:1px solid #e8eef0; text-align:left; vertical-align:top; }
+    .history-table th { color:#526871; font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+    .history-table td { color:#31464e; }
+    .status-pill { display:inline-block; border-radius:999px; padding:4px 9px; background:#e8f5f6; color:#075467; font-size:11px; font-weight:750; white-space:nowrap; }
+    .account-footer-links { margin-top:22px; display:flex; flex-wrap:wrap; gap:18px; }
+    .account-footer-links a { color:#087a8f; font-weight:700; text-decoration:none; }
+    @media(max-width:760px) { .account-grid { grid-template-columns:1fr; } .account-panel.full { grid-column:auto; } .account-shell { padding:30px 16px 55px; } .account-panel { padding:18px; } }
+  </style>
+</head>
+<body>
+<header class="hero">
+  <nav class="nav">
+    <a class="brand" href="../" aria-label="NZ Bus and Train Fleet Database homepage">
+      <img src="../nzbustfd-logo-512.png" alt="" class="brand-logo" width="44" height="44">
+      <span>NZ Bus &amp; Train Fleet Database</span>
+    </a>
+    <div class="navlinks">
+      <a href="../">Fleet Database</a>
+      <a href="../about-us/">About Us</a>
+      <a href="../contact-us/">Contact Us</a>
+      <a href="./" aria-current="page">My Account</a>
+    </div>
+  </nav>
+</header>
+<main class="account-shell">
+  <div class="account-heading">
+    <div>
+      <h1>My Account</h1>
+      <p>Manage your saved vehicles, collections and fleet preferences.</p>
+      <div class="account-user" id="accountIdentity">Loading account…</div>
+    </div>
+    <button class="account-button danger" id="signoutButton" type="button">Sign Out</button>
+  </div>
+
+  <div class="account-grid">
+    <section class="account-panel">
+      <h2>Saved Vehicles</h2>
+      <p class="panel-intro">Keep a personal list of buses and trains you want to follow.</p>
+      <form class="account-form" id="saveVehicleForm">
+        <div class="account-field">
+          <label for="savedFleet">Fleet number</label>
+          <input id="savedFleet" maxlength="30" placeholder="e.g. HE256 or AM144" required>
+        </div>
+        <div class="account-field">
+          <label for="savedCategory">Category (optional)</label>
+          <input id="savedCategory" maxlength="100" placeholder="e.g. Super X Hanover">
+        </div>
+        <button class="account-button" type="submit">Save Vehicle</button>
+      </form>
+      <div class="account-list" id="savedVehiclesList"><p class="empty-state">Loading saved vehicles…</p></div>
+      <p class="status-message" id="savedStatus" role="status"></p>
+    </section>
+
+    <section class="account-panel">
+      <h2>My Collections</h2>
+      <p class="panel-intro">Create collections to organise your saved vehicles.</p>
+      <form class="account-form" id="createCollectionForm">
+        <div class="account-field">
+          <label for="collectionName">Collection name</label>
+          <input id="collectionName" maxlength="40" placeholder="e.g. Favourite buses" required>
+        </div>
+        <button class="account-button" type="submit">Create</button>
+      </form>
+      <div class="account-field" style="margin-top:16px">
+        <label for="collectionSelect">Choose a collection</label>
+        <select id="collectionSelect"><option value="">No collections yet</option></select>
+      </div>
+      <form class="account-form" id="addToCollectionForm" style="margin-top:12px">
+        <div class="account-field">
+          <label for="collectionVehicleSelect">Saved vehicle</label>
+          <select id="collectionVehicleSelect"><option value="">Save a vehicle first</option></select>
+        </div>
+        <button class="account-button secondary" type="submit">Add to Collection</button>
+      </form>
+      <div class="account-list" id="collectionVehicleList"><p class="empty-state">Create a collection to get started.</p></div>
+      <p class="status-message" id="collectionStatus" role="status"></p>
+    </section>
+
+    <section class="account-panel">
+      <h2>Fleet Notifications</h2>
+      <p class="panel-intro">Choose the fleet changes you'd like NZBTFD to notify you about. These preferences are saved to your account; automatic email alerts are not active yet.</p>
+      <label class="toggle-row">
+        <span><strong>New fleet additions</strong><small>New bus and train records added to the database</small></span>
+        <input type="checkbox" id="notifyAdditions" checked>
+      </label>
+      <label class="toggle-row">
+        <span><strong>Fleet removals</strong><small>Vehicles removed from the database</small></span>
+        <input type="checkbox" id="notifyRemovals" checked>
+      </label>
+      <button class="account-button secondary" id="saveNotifications" type="button" style="margin-top:16px">Save Preferences</button>
+      <p class="status-message" id="notificationStatus" role="status"></p>
+    </section>
+
+    <section class="account-panel">
+      <h2>Account Settings</h2>
+      <p class="panel-intro">Your account details and security options.</p>
+      <div class="account-item"><div class="account-item-main"><strong>Email address</strong><small id="accountEmail">Loading…</small></div></div>
+      <div class="account-item"><div class="account-item-main"><strong>Username</strong><small id="accountUsername">Loading…</small></div></div>
+      <button class="account-button secondary" id="passwordResetButton" type="button" style="margin-top:14px">Send Password Reset Email</button>
+      <p class="status-message" id="settingsStatus" role="status"></p>
+    </section>
+
+    <section class="account-panel full">
+      <h2>Change Request History</h2>
+      <p class="panel-intro">Requests submitted while signed in will appear here. Requests made before this feature was enabled won't be imported automatically.</p>
+      <div class="history-wrap">
+        <table class="history-table">
+          <thead><tr><th>Date</th><th>Vehicle</th><th>Request</th><th>Status</th></tr></thead>
+          <tbody id="requestHistoryBody"><tr><td colspan="4">Loading request history…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <div class="account-footer-links">
+    <a href="../">← Back to Fleet Database</a>
+    <a href="../request.html">Submit a Change Request</a>
+  </div>
+</main>
+<footer class="site-footer">
+  <div><strong>nzbustrainfleetdatabase.co.nz</strong><span>NZ Bus &amp; Train Fleet Database</span></div>
+  <div class="footer-meta"><strong>Site Last Updated • 2/12/2026 (GMT+13)</strong><small>© 2026 NZ Bus &amp; Train Fleet Database. All rights reserved. Version 2.04</small></div>
+</footer>
+<script type="module">
+  import { supabase } from "../supabase-client.js";
+
+  const $ = (id) => document.getElementById(id);
+  let currentUser = null;
+  let savedVehicles = [];
+  let collections = [];
+
+  function setMessage(id, text, isError = false) {
+    const node = $(id);
+    node.textContent = text || "";
+    node.classList.toggle("error", isError);
+  }
+
+  function addText(parent, tag, text, className) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    if (className) node.className = className;
+    parent.appendChild(node);
+    return node;
+  }
+
+  function vehicleLabel(vehicle) {
+    return vehicle.fleet_number + (vehicle.category ? " — " + vehicle.category : "");
+  }
+
+  async function requireSession() {
+    const { data, error } = await supabase.auth.getSession();
+    if (error || !data.session) {
+      window.location.replace("../sign-in/");
+      return false;
+    }
+    currentUser = data.session.user;
+    return true;
+  }
+
+  async function loadProfile() {
+    $("accountEmail").textContent = currentUser.email || "Not available";
+    $("accountIdentity").textContent = currentUser.email || "Signed in";
+    const { data } = await supabase.from("profiles").select("username").eq("id", currentUser.id).maybeSingle();
+    const username = data?.username || currentUser.user_metadata?.username || "Member";
+    $("accountUsername").textContent = username;
+    $("accountIdentity").textContent = "Signed in as " + username;
+  }
+
+  async function loadSavedVehicles() {
+    const { data, error } = await supabase.from("saved_vehicles").select("*").order("created_at", { ascending:false });
+    if (error) throw error;
+    savedVehicles = data || [];
+    const list = $("savedVehiclesList");
+    list.replaceChildren();
+    if (!savedVehicles.length) addText(list, "p", "You haven't saved any vehicles yet.", "empty-state");
+    savedVehicles.forEach(vehicle => {
+      const item = document.createElement("div"); item.className = "account-item";
+      const main = document.createElement("div"); main.className = "account-item-main";
+      addText(main, "strong", vehicle.fleet_number);
+      addText(main, "small", vehicle.category || vehicle.vehicle_detail || "Saved vehicle");
+      const actions = document.createElement("div"); actions.className = "account-item-actions";
+      const remove = addText(actions, "button", "Remove", "small-button remove");
+      remove.type = "button";
+      remove.addEventListener("click", async () => {
+        const { error } = await supabase.from("saved_vehicles").delete().eq("id", vehicle.id);
+        if (error) return setMessage("savedStatus", error.message, true);
+        await loadAll();
+      });
+      item.append(main, actions); list.appendChild(item);
+    });
+    const select = $("collectionVehicleSelect");
+    select.replaceChildren();
+    if (!savedVehicles.length) select.add(new Option("Save a vehicle first", ""));
+    savedVehicles.forEach(v => select.add(new Option(vehicleLabel(v), v.id)));
+  }
+
+  async function loadCollections() {
+    const { data, error } = await supabase.from("collections").select("*").order("created_at", { ascending:true });
+    if (error) throw error;
+    collections = data || [];
+    const select = $("collectionSelect");
+    const oldValue = select.value;
+    select.replaceChildren();
+    if (!collections.length) select.add(new Option("No collections yet", ""));
+    collections.forEach(c => select.add(new Option(c.name, c.id)));
+    if (collections.some(c => c.id === oldValue)) select.value = oldValue;
+    await loadCollectionVehicles();
+  }
+
+  async function loadCollectionVehicles() {
+    const list = $("collectionVehicleList");
+    list.replaceChildren();
+    const collectionId = $("collectionSelect").value;
+    if (!collectionId) {
+      addText(list, "p", "Create a collection to get started.", "empty-state");
+      return;
+    }
+    const { data, error } = await supabase.from("collection_vehicles")
+      .select("id, saved_vehicles(id, fleet_number, category)")
+      .eq("collection_id", collectionId);
+    if (error) throw error;
+    if (!data?.length) addText(list, "p", "No vehicles in this collection yet.", "empty-state");
+    (data || []).forEach(row => {
+      const vehicle = row.saved_vehicles;
+      const item = document.createElement("div"); item.className = "account-item";
+      const main = document.createElement("div"); main.className = "account-item-main";
+      addText(main, "strong", vehicle?.fleet_number || "Vehicle");
+      addText(main, "small", vehicle?.category || "Saved vehicle");
+      const remove = addText(item, "button", "Remove", "small-button remove");
+      remove.type = "button";
+      remove.addEventListener("click", async () => {
+        const { error } = await supabase.from("collection_vehicles").delete().eq("id", row.id);
+        if (error) return setMessage("collectionStatus", error.message, true);
+        await loadCollectionVehicles();
+      });
+      item.prepend(main); list.appendChild(item);
+    });
+  }
+
+  async function loadPreferences() {
+    const { data, error } = await supabase.from("fleet_notification_preferences").select("*").eq("user_id", currentUser.id).maybeSingle();
+    if (error) throw error;
+    $("notifyAdditions").checked = data?.notify_additions ?? true;
+    $("notifyRemovals").checked = data?.notify_removals ?? true;
+  }
+
+  async function loadHistory() {
+    const { data, error } = await supabase.from("change_request_history")
+      .select("id, fleet_number, category, change_type, status, submitted_at")
+      .order("submitted_at", { ascending:false }).limit(50);
+    if (error) throw error;
+    const body = $("requestHistoryBody"); body.replaceChildren();
+    if (!data?.length) {
+      const row = body.insertRow(); const cell = row.insertCell(); cell.colSpan = 4; cell.textContent = "No change requests recorded yet.";
+      return;
+    }
+    data.forEach(request => {
+      const row = body.insertRow();
+      row.insertCell().textContent = new Date(request.submitted_at).toLocaleDateString();
+      row.insertCell().textContent = request.fleet_number + (request.category ? " — " + request.category : "");
+      row.insertCell().textContent = request.change_type;
+      const status = document.createElement("span"); status.className = "status-pill"; status.textContent = request.status;
+      row.insertCell().appendChild(status);
+    });
+  }
+
+  async function loadAll() {
+    await Promise.all([loadSavedVehicles(), loadCollections(), loadPreferences(), loadHistory()]);
+  }
+
+  $("saveVehicleForm").addEventListener("submit", async event => {
+    event.preventDefault(); setMessage("savedStatus", "");
+    const fleet = $("savedFleet").value.trim();
+    const category = $("savedCategory").value.trim();
+    if (!fleet) return;
+    const { error } = await supabase.from("saved_vehicles").upsert({
+      user_id: currentUser.id, fleet_number: fleet, category
+    }, { onConflict:"user_id,fleet_number,category", ignoreDuplicates:true });
+    if (error) return setMessage("savedStatus", error.message, true);
+    $("saveVehicleForm").reset(); setMessage("savedStatus", "Vehicle saved to your account.");
+    await loadSavedVehicles();
+  });
+
+  $("createCollectionForm").addEventListener("submit", async event => {
+    event.preventDefault(); setMessage("collectionStatus", "");
+    const name = $("collectionName").value.trim();
+    if (!name) return;
+    const { error } = await supabase.from("collections").insert({ user_id:currentUser.id, name });
+    if (error) return setMessage("collectionStatus", error.message, true);
+    $("createCollectionForm").reset(); setMessage("collectionStatus", "Collection created.");
+    await loadCollections();
+  });
+
+  $("collectionSelect").addEventListener("change", () => loadCollectionVehicles().catch(e => setMessage("collectionStatus", e.message, true)));
+
+  $("addToCollectionForm").addEventListener("submit", async event => {
+    event.preventDefault(); setMessage("collectionStatus", "");
+    const collectionId = $("collectionSelect").value;
+    const vehicleId = $("collectionVehicleSelect").value;
+    if (!collectionId || !vehicleId) return setMessage("collectionStatus", "Choose a collection and saved vehicle.", true);
+    const { error } = await supabase.from("collection_vehicles").insert({
+      user_id:currentUser.id, collection_id:collectionId, saved_vehicle_id:vehicleId
+    });
+    if (error) return setMessage("collectionStatus", error.message, true);
+    setMessage("collectionStatus", "Vehicle added to collection.");
+    await loadCollectionVehicles();
+  });
+
+  $("saveNotifications").addEventListener("click", async () => {
+    setMessage("notificationStatus", "");
+    const { error } = await supabase.from("fleet_notification_preferences").upsert({
+      user_id:currentUser.id,
+      notify_additions:$("notifyAdditions").checked,
+      notify_removals:$("notifyRemovals").checked,
+      updated_at:new Date().toISOString()
+    });
+    setMessage("notificationStatus", error ? error.message : "Your preferences have been saved.", !!error);
+  });
+
+  $("passwordResetButton").addEventListener("click", async () => {
+    setMessage("settingsStatus", "");
+    const { error } = await supabase.auth.resetPasswordForEmail(currentUser.email, {
+      redirectTo:"https://gitdev-bus.github.io/nzbustrainfleetdatabase.co.nz/sign-in/"
+    });
+    setMessage("settingsStatus", error ? error.message : "Password reset email sent. Check your inbox.", !!error);
+  });
+
+  $("signoutButton").addEventListener("click", async () => {
+    $("signoutButton").disabled = true;
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      $("signoutButton").disabled = false;
+      return setMessage("settingsStatus", error.message, true);
+    }
+    window.location.replace("../sign-in/");
+  });
+
+  if (await requireSession()) {
+    try {
+      await loadProfile();
+      await loadAll();
+    } catch (error) {
+      console.error(error);
+      document.querySelectorAll(".status-message").forEach(node => {
+        node.textContent = "Some account data couldn't load. Check that the latest NZBTFD member SQL has been run in Supabase.";
+        node.classList.add("error");
+      });
+    }
+  }
+</script>
+</body>
+</html>
