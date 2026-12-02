@@ -198,6 +198,25 @@
   </div>
 </section>
 
+<section class="latest-fleet-updates" id="latestFleetChanges">
+  <div class="section-heading">
+    <div>
+      <h2>Recently Updated (Last 7 Days)</h2>
+    </div>
+  </div>
+
+  <div class="recent-additions-table-wrap">
+    <table class="recent-additions-table">
+      <thead><tr><th>ID</th><th>What Changed</th><th>Updated</th></tr></thead>
+      <tbody id="recentVehicleUpdatesBody">
+        <tr class="no-recent-additions-message">
+          <td>–</td><td>No recent updates</td><td>–</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
 
 <section class="latest-fleet-updates" id="latestFleetRemovals">
   <div class="section-heading">
@@ -829,6 +848,10 @@ const recentVehicleRemovals = [
   { type: "bus", id: "HE612", chassisBody: "2022 Foton BJ6123 - Foton", removed: "2/12/2026", removedAt: "2026-12-02T20:17:00+13:00" }
 ];
 
+const recentVehicleUpdates = [
+  // { id: "HE999", update: "Fleet details corrected", updated: "2/12/2026", updatedAt: "2026-12-02T21:00:00+13:00" }
+];
+
 const sevenDays = 7 * 24 * 60 * 60 * 1000;
 const now = Date.now();
 
@@ -861,6 +884,18 @@ renderRecentRecords(activeRecentAdditions, "train", "firstSeen", "recentTrainAdd
 const activeRecentRemovals = getRecentRecords(recentVehicleRemovals, "removedAt");
 renderRecentRecords(activeRecentRemovals, "bus", "removed", "recentBusRemovalsBody", "removedAt");
 renderRecentRecords(activeRecentRemovals, "train", "removed", "recentTrainRemovalsBody", "removedAt");
+
+const activeRecentUpdates = getRecentRecords(recentVehicleUpdates, "updatedAt");
+const recentUpdatesBody = document.getElementById("recentVehicleUpdatesBody");
+if (activeRecentUpdates.length > 0) {
+  recentUpdatesBody.innerHTML = activeRecentUpdates.map(vehicle => `
+    <tr>
+      <td>${vehicle.id}</td>
+      <td>${vehicle.update}</td>
+      <td>${vehicle.updated}</td>
+    </tr>
+  `).join("");
+}
 
 document.getElementById("vehicleCount").textContent = records.length;
 document.getElementById("categoryCount").textContent = categoryNames.length;
