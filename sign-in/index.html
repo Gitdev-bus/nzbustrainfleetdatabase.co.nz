@@ -108,7 +108,8 @@
   } else {
     const { data: { session } } = await supabase.auth.getSession();
     if (session) {
-      message.textContent = "Your email is confirmed and you're signed in. The member dashboard is still being built.";
+      message.textContent = "Email confirmed. Opening your account…";
+      window.setTimeout(() => window.location.replace("../account/"), 700);
     } else if (hashParams.get("access_token")) {
       message.textContent = "Your confirmation link was opened. If this message remains, try signing in with your email and password.";
     }
@@ -116,7 +117,8 @@
 
   supabase.auth.onAuthStateChange((event, session) => {
     if (event === "SIGNED_IN" && session) {
-      message.textContent = "Your email is confirmed and you're signed in. The member dashboard is still being built.";
+      message.textContent = "Email confirmed. Opening your account…";
+      window.setTimeout(() => window.location.replace("../account/"), 700);
     }
   });
 
