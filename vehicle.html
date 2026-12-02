@@ -579,6 +579,38 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 </script>
 
+
+<script type="module">
+  import { supabase } from "./supabase-client.js";
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    const fleet = document.getElementById("fleetValue")?.textContent?.trim();
+    const category = document.getElementById("categoryValue")?.textContent?.trim();
+    if (!fleet || !category || fleet === "—" || category === "—") return;
+    try {
+      const { data: { user }, error } = await supabase.auth.getUser();
+      if (error || !user) return;
+      const previous = Array.isArray(user.user_metadata?.recently_viewed)
+        ? user.user_metadata.recently_viewed
+        : [];
+      const updated = [{
+        fleet_number: fleet,
+        category,
+        vehicle_detail: document.getElementById("vehicleSummary")?.textContent?.trim() || "",
+        viewed_at: new Date().toISOString()
+      }, ...previous.filter(item =>
+        String(item.fleet_number).toLowerCase() !== fleet.toLowerCase() ||
+        String(item.category) !== category
+      )].slice(0, 10);
+      await supabase.auth.updateUser({
+        data: { ...(user.user_metadata || {}), recently_viewed: updated }
+      });
+    } catch (error) {
+      console.warn("Could not update recently viewed vehicles:", error);
+    }
+  });
+</script>
+
 </body>
 </html>
 
