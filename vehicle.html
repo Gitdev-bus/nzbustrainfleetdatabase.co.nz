@@ -59,6 +59,8 @@
     </div>
     <div class="vehicle-actions" id="vehicleActions" hidden>
       <a class="vehicle-primary" id="changeLink" href="#">Submit a Change Request</a>
+      <button class="vehicle-secondary" id="saveVehicleButton" type="button" style="border-radius:10px;padding:12px 18px;font:inherit;font-weight:800;cursor:pointer">Save Vehicle</button>
+      <span id="saveVehicleMessage" class="vehicle-message" role="status" style="align-self:center"></span>
       <a class="vehicle-secondary" id="returnLink" href="https://gitdev-bus.github.io/nzbustrainfleetdatabase.com/#database">Return to Fleet Database</a>
     </div>
     <p class="vehicle-message" id="vehicleMessage" role="status">Please wait while this record is loaded.</p>
@@ -537,6 +539,46 @@ document.addEventListener("DOMContentLoaded", function () {
   message.textContent = "This vehicle record is from the published fleet database.";
 });
 </script>
+
+<script type="module">
+  import { supabase } from "./supabase-client.js";
+
+  const saveButton = document.getElementById("saveVehicleButton");
+  const saveMessage = document.getElementById("saveVehicleMessage");
+  if (saveButton) {
+    saveButton.addEventListener("click", async () => {
+      saveButton.disabled = true;
+      saveButton.textContent = "Saving…";
+      saveMessage.textContent = "";
+      try {
+        const { data: { user }, error: authError } = await supabase.auth.getUser();
+        if (authError) throw authError;
+        if (!user) {
+          window.location.href = "./sign-in/";
+          return;
+        }
+        const params = new URLSearchParams(window.location.search);
+        const fleet = (params.get("fleet") || "").trim();
+        const category = (params.get("category") || "").trim();
+        const detail = document.getElementById("vehicleSummary")?.textContent || "";
+        const { error } = await supabase.from("saved_vehicles").upsert({
+          user_id: user.id,
+          fleet_number: fleet,
+          category,
+          vehicle_detail: detail
+        }, { onConflict: "user_id,fleet_number,category", ignoreDuplicates: true });
+        if (error) throw error;
+        saveMessage.textContent = "Saved to My Account.";
+        saveButton.textContent = "Saved";
+      } catch (error) {
+        saveMessage.textContent = error.message || "Could not save this vehicle.";
+        saveButton.disabled = false;
+        saveButton.textContent = "Save Vehicle";
+      }
+    });
+  }
+</script>
+
 </body>
 </html>
 
