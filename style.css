@@ -1641,3 +1641,14 @@ body:has(.settings-page) .hero::after {
 .settings-page {
   padding-top: 28px;
 }
+
+/* Keep the teal footer at the bottom of the Settings page */
+body:has(.settings-page) {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+body:has(.settings-page) .settings-page {
+  flex: 1 0 auto;
+}
+
