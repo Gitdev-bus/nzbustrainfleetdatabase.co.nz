@@ -68,7 +68,7 @@
 </main>
 <footer>
   <div><strong>nzbustrainfleetdatabase.co.nz</strong><span>NZ Bus &amp; Train Fleet Database</span></div>
-  <div class="footer-meta"><strong>Site Last Updated • 2/12/2026, 08:30 (GMT+13)</strong><small>© 2026 NZ Bus &amp; Train Fleet Database. All rights reserved. Version 2.04</small></div>
+  <div class="footer-meta"><strong>Site Last Updated • 2/12/2026, 22:50 (GMT+13)</strong><small>© 2026 NZ Bus &amp; Train Fleet Database. All rights reserved. Version 2.05</small></div>
 </footer>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
@@ -590,7 +590,7 @@ document.addEventListener("DOMContentLoaded", function () {
     try {
       const { data: { user }, error } = await supabase.auth.getUser();
       if (error || !user) return;
-      const previous = Array.isArray(user.user_metadata?.recently_viewed)
+      if (user.user_metadata?.keep_recently_viewed === false) return;\n      const previous = Array.isArray(user.user_metadata?.recently_viewed)
         ? user.user_metadata.recently_viewed
         : [];
       const updated = [{
