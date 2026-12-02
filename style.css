@@ -1663,3 +1663,51 @@ body:has(.settings-page) .settings-page {
   color: #043b47;
 }
 
+/* Compact Recently Added and Recently Removed sections */
+.latest-fleet-updates {
+  padding-bottom: 34px;
+}
+.latest-fleet-updates .section-heading {
+  margin-bottom: 10px;
+}
+.latest-fleet-updates .section-heading h2 {
+  font-size: clamp(1.55rem, 3vw, 2.15rem);
+  letter-spacing: -.04em;
+}
+.latest-fleet-updates .recent-additions-subheading {
+  margin: 12px 0 7px;
+  font-size: .9rem;
+  line-height: 1.25;
+}
+.latest-fleet-updates .recent-additions-table-wrap {
+  border-left-width: 3px;
+  border-radius: 10px;
+  box-shadow: 0 3px 10px rgba(9, 51, 62, .045);
+}
+.latest-fleet-updates .recent-additions-table th {
+  padding: 9px 13px;
+  font-size: .7rem;
+}
+.latest-fleet-updates .recent-additions-table td {
+  padding: 9px 13px;
+  font-size: .82rem;
+  line-height: 1.35;
+}
+.latest-fleet-updates .recent-additions-table .no-recent-additions-message td {
+  padding: 9px 12px;
+  font-size: .82rem;
+}
+.latest-fleet-updates .recent-section-divider {
+  margin: 12px 0;
+}
+@media (max-width: 700px) {
+  .latest-fleet-updates {
+    padding-bottom: 28px;
+  }
+  .latest-fleet-updates .recent-additions-table th,
+  .latest-fleet-updates .recent-additions-table td {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
+
