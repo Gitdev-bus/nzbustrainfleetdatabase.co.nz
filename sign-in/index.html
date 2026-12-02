@@ -131,7 +131,8 @@
         password: document.getElementById("signin-password").value
       });
       if (error) throw error;
-      message.textContent = "You're signed in successfully. The member dashboard is still being built.";
+      message.textContent = "Signed in successfully. Opening your account…";
+      window.setTimeout(() => window.location.replace("../account/"), 500);
     } catch (error) {
       message.textContent = error.message || "We couldn't sign you in. Please check your details and try again.";
     } finally {
