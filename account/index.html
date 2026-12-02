@@ -273,7 +273,6 @@
         const { error } = await supabase.from("saved_vehicles").delete().eq("id", vehicle.id);
         if (error) return setMessage("savedStatus", error.message, true);
         await loadAll();
-      await loadRecentlyViewed();
       });
       item.append(main, actions); list.appendChild(item);
     });
@@ -502,6 +501,7 @@
     try {
       await loadProfile();
       await loadAll();
+      await loadRecentlyViewed();
     } catch (error) {
       console.error(error);
       document.querySelectorAll(".status-message").forEach(node => {
