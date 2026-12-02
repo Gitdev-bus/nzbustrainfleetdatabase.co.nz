@@ -12,17 +12,17 @@
     body { background:#f3f7f8; color:#12232d; }
     .hero { min-height:0 !important; height:auto; padding-bottom:0 !important; }
     .hero::after { display:none; }
-    .account-shell { max-width:1120px; margin:0 auto; padding:38px 22px 72px; }
-    .account-heading { display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; margin-bottom:28px; }
-    .account-heading h1 { margin:0 0 6px; color:#075467; font-size:clamp(2rem,4vw,2.8rem); letter-spacing:-.04em; }
+    .account-shell { max-width:1040px; margin:0 auto; padding:24px 18px 48px; }
+    .account-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:16px; }
+    .account-heading h1 { margin:0 0 6px; color:#075467; font-size:clamp(1.8rem,3.5vw,2.35rem); letter-spacing:-.04em; }
     .account-heading p { margin:0; color:#657680; }
     .account-user { color:#657680; font-size:14px; margin-top:5px; }
     .account-button { border:0; border-radius:999px; padding:11px 18px; background:#087a8f; color:#fff; font:inherit; font-weight:750; cursor:pointer; }
     .account-button.secondary { color:#075467; background:#e8f5f6; border:1px solid #c4e2e5; }
     .account-button.danger { color:#a12c2c; background:#fff0f0; border:1px solid #f0caca; }
     .account-button:disabled { opacity:.55; cursor:wait; }
-    .account-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; align-items:start; }
-    .account-panel { background:#fff; border:1px solid #dce7ea; border-radius:15px; padding:22px; box-shadow:0 7px 24px rgba(9,51,62,.045); min-width:0; }
+    .account-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start; }
+    .account-panel { background:#fff; border:1px solid #dce7ea; border-radius:13px; padding:16px; box-shadow:0 7px 24px rgba(9,51,62,.045); min-width:0; }
     .account-panel.full { grid-column:1/-1; }
     .account-panel h2 { color:#075467; font-size:1.25rem; margin:0 0 7px; }
     .panel-intro { color:#657680; font-size:13px; margin:0 0 18px; line-height:1.5; }
@@ -56,9 +56,9 @@
 
 
     .settings-centre { grid-column:1/-1; }
-    .settings-nav { display:flex; flex-wrap:wrap; gap:8px; padding:0 0 18px; border-bottom:1px solid #e5edef; }
+    .settings-nav { display:flex; flex-wrap:wrap; gap:8px; padding:0 0 12px; border-bottom:1px solid #e5edef; }
     .settings-nav a { color:#075467; background:#eef7f8; border:1px solid #d5e9eb; border-radius:999px; padding:8px 12px; font-size:12px; font-weight:750; text-decoration:none; }
-    .settings-section { padding:22px 0; border-bottom:1px solid #e5edef; scroll-margin-top:20px; }
+    .settings-section { padding:14px 0; border-bottom:1px solid #e5edef; scroll-margin-top:20px; }
     .settings-section:last-child { border-bottom:0; padding-bottom:0; }
     .settings-section h3 { color:#075467; margin:0 0 8px; font-size:1.08rem; }
     .profile-settings-row { display:flex; align-items:center; gap:18px; margin:12px 0 18px; flex-wrap:wrap; }
@@ -81,10 +81,39 @@
     .recent-vehicle-link:hover { text-decoration:underline; }
     .account-footer-links { margin-top:22px; display:flex; flex-wrap:wrap; gap:18px; }
     .account-footer-links a { color:#087a8f; font-weight:700; text-decoration:none; }
+
+    :root[data-theme="dark"] body { background:#101d22 !important; color:#e7f0f2 !important; }
+    :root[data-theme="dark"] .account-shell { color:#e7f0f2; }
+    :root[data-theme="dark"] .account-heading p,
+    :root[data-theme="dark"] .account-user,
+    :root[data-theme="dark"] .panel-intro,
+    :root[data-theme="dark"] .account-item small,
+    :root[data-theme="dark"] .toggle-row small,
+    :root[data-theme="dark"] .account-field label,
+    :root[data-theme="dark"] .account-field small,
+    :root[data-theme="dark"] .empty-state { color:#a7b9bf; }
+    :root[data-theme="dark"] .account-panel,
+    :root[data-theme="dark"] .account-item,
+    :root[data-theme="dark"] .settings-section { background:#182a31; border-color:#30464e; color:#e7f0f2; }
+    :root[data-theme="dark"] .account-panel h2,
+    :root[data-theme="dark"] .settings-section h3,
+    :root[data-theme="dark"] .account-item strong { color:#e7f0f2; }
+    :root[data-theme="dark"] .account-field input,
+    :root[data-theme="dark"] .account-field select { background:#101d22; color:#e7f0f2; border-color:#40565e; }
+    :root[data-theme="dark"] .settings-nav { border-color:#30464e; }
+    :root[data-theme="dark"] .settings-nav a,
+    :root[data-theme="dark"] .account-button.secondary,
+    :root[data-theme="dark"] .small-button { background:#203b43; color:#a9e7e8; border-color:#365b63; }
+    :root[data-theme="dark"] .toggle-row { border-color:#30464e; }
+    :root[data-theme="dark"] .history-table th,
+    :root[data-theme="dark"] .history-table td { color:#c4d4d8; border-color:#30464e; }
+    :root[data-theme="dark"] .status-message { color:#80d5d8; }
+    :root[data-theme="dark"] .account-footer-links a { color:#80d5d8; }
+
     @media(max-width:760px) { .account-grid { grid-template-columns:1fr; } .account-panel.full { grid-column:auto; } .account-shell { padding:30px 16px 55px; } .account-panel { padding:18px; } }
   </style>
 </head>
-<body>
+<body class="compact-account">
 <header class="hero">
   <nav class="nav">
     <a class="brand" href="../" aria-label="NZ Bus and Train Fleet Database homepage">
@@ -225,7 +254,8 @@
           <div class="account-field"><label for="defaultAccountView">Default account view</label><select id="defaultAccountView"><option value="savedVehiclesList">Saved Vehicles</option><option value="collectionSelect">My Collections</option><option value="recentlyViewedList">Recently Viewed Vehicles</option><option value="requestHistoryBody">Change Request History</option><option value="account-settings">Account Settings</option></select></div>
           <div class="account-field"><label for="recentLimit">Recently viewed history</label><select id="recentLimit"><option value="10">Keep 10 vehicles</option><option value="20">Keep 20 vehicles</option><option value="30">Keep 30 vehicles</option></select></div>
         </div>
-        <label class="toggle-row"><span><strong>Compact dashboard</strong><small>Use tighter spacing between account panels and lists.</small></span><input type="checkbox" id="compactDashboardToggle"></label>
+        <div class="settings-choice" style="margin:12px 0"><div><strong>Dark Mode</strong><span>Use a darker colour scheme across the website.</span></div><input class="theme-switch" type="checkbox" id="darkModeToggle" aria-label="Enable dark mode"></div>
+        <label class="toggle-row"><span><strong>Compact dashboard</strong><small>Use tighter spacing between account panels and lists.</small></span><input type="checkbox" id="compactDashboardToggle" checked></label>
         <button class="account-button secondary" id="saveAppearanceSettings" type="button" style="margin-top:12px">Save Appearance</button>
         <p class="status-message" id="appearanceStatus" role="status"></p>
       </section>
@@ -330,7 +360,7 @@
     $("accountIdentity").textContent = "Signed in as " + username;
     $("displayNameInput").value = currentUser.user_metadata?.display_name || "";
     $("profileBio").value = currentUser.user_metadata?.bio || "";
-    $("compactDashboardToggle").checked = currentUser.user_metadata?.compact_dashboard === true;
+    $("compactDashboardToggle").checked = currentUser.user_metadata?.compact_dashboard !== false;
     $("accentColour").value = currentUser.user_metadata?.account_accent || "teal";
     $("defaultAccountView").value = currentUser.user_metadata?.default_account_view || "savedVehiclesList";
     $("recentLimit").value = String(currentUser.user_metadata?.recently_viewed_limit || 10);
