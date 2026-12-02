@@ -94,6 +94,32 @@
   const button = document.getElementById("signin-submit");
   const message = document.getElementById("signin-message");
 
+  // Supabase processes the confirmation tokens in the URL when this client
+  // starts. Check the resulting session and show a clear confirmation result.
+  const urlParams = new URLSearchParams(window.location.search);
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const authError = urlParams.get("error_description")
+    || hashParams.get("error_description")
+    || urlParams.get("error")
+    || hashParams.get("error");
+
+  if (authError) {
+    message.textContent = "Email confirmation could not be completed: " + authError.replace(/\+/g, " ");
+  } else {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) {
+      message.textContent = "Your email is confirmed and you're signed in. The member dashboard is still being built.";
+    } else if (hashParams.get("access_token")) {
+      message.textContent = "Your confirmation link was opened. If this message remains, try signing in with your email and password.";
+    }
+  }
+
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_IN" && session) {
+      message.textContent = "Your email is confirmed and you're signed in. The member dashboard is still being built.";
+    }
+  });
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     message.textContent = "";
