@@ -133,7 +133,8 @@
       if (error) throw error;
 
       if (data.session) {
-        message.textContent = "Your account has been created and you are signed in. The member dashboard is still being built.";
+        message.textContent = "Your account is ready. Opening your dashboard…";
+        window.setTimeout(() => window.location.replace("../account/"), 700);
       } else {
         message.textContent = "Almost there! Check your email for the confirmation link to finish creating your account.";
         form.reset();
