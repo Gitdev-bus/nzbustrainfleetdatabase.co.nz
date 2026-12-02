@@ -1051,6 +1051,22 @@ if (operatorLinks) {
 }
 </script>
 
+
+<script type="module">
+  import { supabase } from "./supabase-client.js";
+  const nav = document.querySelector(".navlinks");
+  if (nav) {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) {
+      nav.querySelectorAll('a[href="./sign-in/"], a[href="./sign-up/"]').forEach(link => link.remove());
+      const accountLink = document.createElement("a");
+      accountLink.href = "./account/";
+      accountLink.textContent = "My Account";
+      nav.appendChild(accountLink);
+    }
+  }
+</script>
+
 </body>
 </html>
 
