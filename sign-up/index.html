@@ -11,7 +11,9 @@
   <script src="../theme.js" defer></script>
   <style>
     body { background:#f7f7f7; color:#161616; }
-    .account-main { min-height:calc(100vh - 190px); display:flex; justify-content:center; align-items:center; padding:48px 20px 64px; }
+    .hero { min-height:0 !important; height:auto; padding-bottom:0 !important; }
+    .hero::after { display:none; }
+    .account-main { min-height:calc(100vh - 110px); display:flex; justify-content:center; align-items:flex-start; padding:36px 20px 64px; }
     .account-card { width:100%; max-width:440px; background:#fff; border:1px solid #e7e7e7; border-radius:18px; padding:38px 40px; box-shadow:0 8px 30px rgba(0,0,0,.045); }
     .account-brand { display:flex; flex-direction:column; align-items:center; text-align:center; gap:12px; margin-bottom:28px; }
     .account-brand img { width:58px; height:58px; object-fit:contain; }
