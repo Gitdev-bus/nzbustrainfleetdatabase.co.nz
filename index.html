@@ -174,7 +174,7 @@
   <h3 class="recent-additions-subheading">Buses</h3>
   <div class="recent-additions-table-wrap">
     <table class="recent-additions-table">
-      <thead><tr><th>ID</th><th>Chassis / Body</th><th>Added</th></tr></thead>
+      <thead><tr><th>Fleet Number</th><th>Chassis / Body</th><th>Added</th></tr></thead>
       <tbody id="recentBusAdditionsBody">
         <tr class="no-recent-additions-message">
           <td>–</td><td>No recent additions</td><td>–</td>
@@ -188,7 +188,7 @@
   <h3 class="recent-additions-subheading">Trains</h3>
   <div class="recent-additions-table-wrap">
     <table class="recent-additions-table">
-      <thead><tr><th>ID</th><th>Chassis / Body</th><th>Added</th></tr></thead>
+      <thead><tr><th>Fleet Number</th><th>Chassis / Body</th><th>Added</th></tr></thead>
       <tbody id="recentTrainAdditionsBody">
         <tr class="no-recent-additions-message">
           <td>–</td><td>No recent additions</td><td>–</td>
@@ -205,12 +205,27 @@
     </div>
   </div>
 
+  <h3 class="recent-additions-subheading">Buses</h3>
   <div class="recent-additions-table-wrap">
     <table class="recent-additions-table">
-      <thead><tr><th>ID</th><th>What Changed</th><th>Updated</th></tr></thead>
-      <tbody id="recentVehicleUpdatesBody">
+      <thead><tr><th>Fleet Number</th><th>What Changed</th><th>Updated</th></tr></thead>
+      <tbody id="recentBusUpdatesBody">
         <tr class="no-recent-additions-message">
-          <td>–</td><td>No recent updates</td><td>–</td>
+          <td>–</td><td>No recent bus updates</td><td>–</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="recent-section-divider">
+
+  <h3 class="recent-additions-subheading">Trains</h3>
+  <div class="recent-additions-table-wrap">
+    <table class="recent-additions-table">
+      <thead><tr><th>Fleet Number</th><th>What Changed</th><th>Updated</th></tr></thead>
+      <tbody id="recentTrainUpdatesBody">
+        <tr class="no-recent-additions-message">
+          <td>–</td><td>No recent train updates</td><td>–</td>
         </tr>
       </tbody>
     </table>
@@ -228,7 +243,7 @@
   <h3 class="recent-additions-subheading">Buses</h3>
   <div class="recent-additions-table-wrap">
     <table class="recent-additions-table">
-      <thead><tr><th>ID</th><th>Chassis / Body</th><th>Removed</th></tr></thead>
+      <thead><tr><th>Fleet Number</th><th>Chassis / Body</th><th>Removed</th></tr></thead>
       <tbody id="recentBusRemovalsBody">
         <tr class="no-recent-additions-message">
           <td>–</td><td>No recent removals</td><td>–</td>
@@ -242,7 +257,7 @@
   <h3 class="recent-additions-subheading">Trains</h3>
   <div class="recent-additions-table-wrap">
     <table class="recent-additions-table">
-      <thead><tr><th>ID</th><th>Chassis / Body</th><th>Removed</th></tr></thead>
+      <thead><tr><th>Fleet Number</th><th>Chassis / Body</th><th>Removed</th></tr></thead>
       <tbody id="recentTrainRemovalsBody">
         <tr class="no-recent-additions-message">
           <td>–</td><td>No recent removals</td><td>–</td>
@@ -849,7 +864,8 @@ const recentVehicleRemovals = [
 ];
 
 const recentVehicleUpdates = [
-  // { id: "HE999", update: "Fleet details corrected", updated: "2/12/2026", updatedAt: "2026-12-02T21:00:00+13:00" }
+  // { type: "bus", id: "HE999", update: "Fleet details corrected", updated: "2/12/2026", updatedAt: "2026-12-02T21:00:00+13:00" },
+  // { type: "train", id: "AM999", update: "Livery information updated", updated: "2/12/2026", updatedAt: "2026-12-02T21:00:00+13:00" }
 ];
 
 const sevenDays = 7 * 24 * 60 * 60 * 1000;
@@ -886,16 +902,21 @@ renderRecentRecords(activeRecentRemovals, "bus", "removed", "recentBusRemovalsBo
 renderRecentRecords(activeRecentRemovals, "train", "removed", "recentTrainRemovalsBody", "removedAt");
 
 const activeRecentUpdates = getRecentRecords(recentVehicleUpdates, "updatedAt");
-const recentUpdatesBody = document.getElementById("recentVehicleUpdatesBody");
-if (activeRecentUpdates.length > 0) {
-  recentUpdatesBody.innerHTML = activeRecentUpdates.map(vehicle => `
-    <tr>
-      <td>${vehicle.id}</td>
-      <td>${vehicle.update}</td>
-      <td>${vehicle.updated}</td>
-    </tr>
-  `).join("");
+function renderRecentUpdates(type, bodyId, emptyLabel) {
+  const body = document.getElementById(bodyId);
+  const matching = activeRecentUpdates.filter(vehicle => (vehicle.type || "bus") === type);
+  if (matching.length > 0) {
+    body.innerHTML = matching.map(vehicle => `
+      <tr>
+        <td>${vehicle.id}</td>
+        <td>${vehicle.update}</td>
+        <td>${vehicle.updated}</td>
+      </tr>
+    `).join("");
+  }
 }
+renderRecentUpdates("bus", "recentBusUpdatesBody", "No recent bus updates");
+renderRecentUpdates("train", "recentTrainUpdatesBody", "No recent train updates");
 
 document.getElementById("vehicleCount").textContent = records.length;
 document.getElementById("categoryCount").textContent = categoryNames.length;
