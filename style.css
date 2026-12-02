@@ -1616,3 +1616,14 @@ body:has(.operator-page) .operator-page {
   .settings-page { padding: 42px 16px 60px; }
   .settings-choice { align-items: flex-start; }
 }
+
+.settings-page .back-link {
+  display: inline-block;
+  margin-bottom: 24px;
+  color: var(--accent-dark);
+  font-weight: 800;
+  text-decoration: none;
+}
+.settings-page .back-link:hover {
+  color: var(--accent);
+}
