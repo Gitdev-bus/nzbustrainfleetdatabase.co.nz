@@ -601,7 +601,7 @@ document.addEventListener("DOMContentLoaded", function () {
       }, ...previous.filter(item =>
         String(item.fleet_number).toLowerCase() !== fleet.toLowerCase() ||
         String(item.category) !== category
-      )].slice(0, 10);
+      )].slice(0, Math.max(10, Math.min(30, Number(user.user_metadata?.recently_viewed_limit || 10))));
       await supabase.auth.updateUser({
         data: { ...(user.user_metadata || {}), recently_viewed: updated }
       });
