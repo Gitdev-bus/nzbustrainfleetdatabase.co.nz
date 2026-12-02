@@ -53,6 +53,12 @@
     .history-table th { color:#526871; font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
     .history-table td { color:#31464e; }
     .status-pill { display:inline-block; border-radius:999px; padding:4px 9px; background:#e8f5f6; color:#075467; font-size:11px; font-weight:750; white-space:nowrap; }
+
+    .compact-account .account-grid { gap:12px; }
+    .compact-account .account-panel { padding:16px; }
+    .compact-account .account-item { padding:9px; }
+    .recent-vehicle-link { color:#075467; font-weight:800; text-decoration:none; }
+    .recent-vehicle-link:hover { text-decoration:underline; }
     .account-footer-links { margin-top:22px; display:flex; flex-wrap:wrap; gap:18px; }
     .account-footer-links a { color:#087a8f; font-weight:700; text-decoration:none; }
     @media(max-width:760px) { .account-grid { grid-template-columns:1fr; } .account-panel.full { grid-column:auto; } .account-shell { padding:30px 16px 55px; } .account-panel { padding:18px; } }
@@ -150,6 +156,31 @@
       <div class="account-item"><div class="account-item-main"><strong>Username</strong><small id="accountUsername">Loading…</small></div></div>
       <button class="account-button secondary" id="passwordResetButton" type="button" style="margin-top:14px">Send Password Reset Email</button>
       <p class="status-message" id="settingsStatus" role="status"></p>
+
+      <div class="account-field" style="margin-top:14px">
+        <label for="displayNameInput">Display name</label>
+        <input id="displayNameInput" maxlength="30" placeholder="Choose a display name">
+      </div>
+      <label class="toggle-row">
+        <span><strong>Compact dashboard</strong><small>Use tighter spacing between account panels and lists.</small></span>
+        <input type="checkbox" id="compactDashboardToggle">
+      </label>
+      <div class="account-item"><div class="account-item-main"><strong>Email verification</strong><small id="emailVerificationStatus">Checking status…</small></div></div>
+      <button class="account-button secondary" id="saveAccountPreferences" type="button" style="margin-top:14px">Save Account Preferences</button>
+
+    </section>
+
+
+    <section class="account-panel full">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div>
+          <h2>Recently Viewed Vehicles</h2>
+          <p class="panel-intro" style="margin-bottom:0">Your last 10 vehicle records opened while signed in.</p>
+        </div>
+        <button class="account-button secondary" id="clearRecentlyViewed" type="button">Clear History</button>
+      </div>
+      <div class="account-list" id="recentlyViewedList"><p class="empty-state">Loading recently viewed vehicles…</p></div>
+      <p class="status-message" id="recentlyViewedStatus" role="status"></p>
     </section>
 
     <section class="account-panel full">
@@ -215,6 +246,12 @@
     const username = data?.username || currentUser.user_metadata?.username || "Member";
     $("accountUsername").textContent = username;
     $("accountIdentity").textContent = "Signed in as " + username;
+    $("displayNameInput").value = currentUser.user_metadata?.display_name || "";
+    $("compactDashboardToggle").checked = currentUser.user_metadata?.compact_dashboard === true;
+    document.body.classList.toggle("compact-account", $("compactDashboardToggle").checked);
+    $("emailVerificationStatus").textContent = currentUser.email_confirmed_at
+      ? "Verified"
+      : "Not yet verified";
   }
 
   async function loadSavedVehicles() {
@@ -236,6 +273,7 @@
         const { error } = await supabase.from("saved_vehicles").delete().eq("id", vehicle.id);
         if (error) return setMessage("savedStatus", error.message, true);
         await loadAll();
+      await loadRecentlyViewed();
       });
       item.append(main, actions); list.appendChild(item);
     });
@@ -293,6 +331,41 @@
     if (error) throw error;
     $("notifyAdditions").checked = data?.notify_additions ?? true;
     $("notifyRemovals").checked = data?.notify_removals ?? true;
+  }
+
+
+  async function loadRecentlyViewed() {
+    const list = $("recentlyViewedList");
+    list.replaceChildren();
+    const recent = Array.isArray(currentUser.user_metadata?.recently_viewed)
+      ? currentUser.user_metadata.recently_viewed.slice(0, 10)
+      : [];
+    if (!recent.length) {
+      addText(list, "p", "You haven't viewed any vehicle records while signed in yet.", "empty-state");
+      return;
+    }
+    recent.forEach(vehicle => {
+      const item = document.createElement("div");
+      item.className = "account-item";
+      const main = document.createElement("div");
+      main.className = "account-item-main";
+      addText(main, "strong", vehicle.fleet_number || "Vehicle");
+      addText(main, "small", vehicle.category || vehicle.vehicle_detail || "Fleet record");
+      const actions = document.createElement("div");
+      actions.className = "account-item-actions";
+      const link = addText(actions, "a", "View Record", "small-button recent-vehicle-link");
+      const query = new URLSearchParams({
+        fleet: vehicle.fleet_number || "",
+        category: vehicle.category || ""
+      });
+      link.href = "../vehicle.html?" + query.toString();
+      if (vehicle.viewed_at) {
+        const viewed = new Date(vehicle.viewed_at);
+        if (!Number.isNaN(viewed.getTime())) addText(main, "small", "Viewed " + viewed.toLocaleString());
+      }
+      item.append(main, actions);
+      list.appendChild(item);
+    });
   }
 
   async function loadHistory() {
@@ -377,6 +450,34 @@
       updated_at:new Date().toISOString()
     });
     setMessage("notificationStatus", error ? error.message : "Your preferences have been saved.", !!error);
+  });
+
+  $("saveAccountPreferences").addEventListener("click", async () => {
+    setMessage("settingsStatus", "");
+    const displayName = $("displayNameInput").value.trim();
+    const metadata = {
+      ...(currentUser.user_metadata || {}),
+      display_name: displayName,
+      compact_dashboard: $("compactDashboardToggle").checked
+    };
+    const { data, error } = await supabase.auth.updateUser({ data: metadata });
+    if (error) return setMessage("settingsStatus", error.message, true);
+    currentUser = data.user;
+    document.body.classList.toggle("compact-account", metadata.compact_dashboard);
+    setMessage("settingsStatus", "Your account preferences have been saved.");
+  });
+
+  $("clearRecentlyViewed").addEventListener("click", async () => {
+    if (!Array.isArray(currentUser.user_metadata?.recently_viewed) || !currentUser.user_metadata.recently_viewed.length) {
+      return setMessage("recentlyViewedStatus", "Your recently viewed history is already empty.");
+    }
+    if (!window.confirm("Clear your recently viewed vehicle history?")) return;
+    const metadata = { ...(currentUser.user_metadata || {}), recently_viewed: [] };
+    const { data, error } = await supabase.auth.updateUser({ data: metadata });
+    if (error) return setMessage("recentlyViewedStatus", error.message, true);
+    currentUser = data.user;
+    await loadRecentlyViewed();
+    setMessage("recentlyViewedStatus", "Recently viewed history cleared.");
   });
 
   $("passwordResetButton").addEventListener("click", async () => {
