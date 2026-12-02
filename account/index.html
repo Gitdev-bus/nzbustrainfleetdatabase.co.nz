@@ -708,9 +708,10 @@
       await loadAll();
       await loadRecentlyViewed();
       const defaultView=currentUser.user_metadata?.default_account_view;
-      if(defaultView && defaultView!=="account-settings") {
-        const target=defaultView==="savedVehiclesList"?"savedVehiclesList":defaultView==="collectionSelect"?"collectionSelect":defaultView==="recentlyViewedList"?"recently-viewed-section":defaultView==="requestHistoryBody"?"change-history-section":"account-settings";
-        if(target!=="savedVehiclesList" && target!=="collectionSelect" && target!=="requestHistoryBody") document.getElementById(target)?.scrollIntoView({block:"start"});
+      if(defaultView) {
+        const targetId=defaultView==="recentlyViewedList"?"recently-viewed-section":defaultView==="requestHistoryBody"?"change-history-section":defaultView;
+        const target=document.getElementById(targetId);
+        (target?.closest(".account-panel") || target)?.scrollIntoView({block:"start"});
       }
     } catch (error) {
       console.error(error);
