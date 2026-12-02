@@ -611,7 +611,7 @@
   $("removeAvatar").addEventListener("click", async () => {
     const url=currentUser.user_metadata?.avatar_url;
     if(url) {
-      const match=url.match(/avatars\\/(.+?)(?:\\?|$)/);
+      const match=url.match(/avatars\/(.+?)(?:\?|$)/);
       if(match) await supabase.storage.from("avatars").remove([decodeURIComponent(match[1])]);
     }
     await saveMetadata({avatar_url:""},"profileSettingsStatus","Profile picture removed.");
