@@ -1314,19 +1314,23 @@ if (operatorLinks) {
           const heading = hasBearing ? directions[Math.round(bearing / 22.5) % 16] : null;
           const routeId = String(vehicle?.trip?.route_id || "");
           const routeType = Number(routeTypes[routeId]);
-          // GTFS route_type 2 is rail; 100–199 are extended rail route types.
-          const isRailRoute = routeType === 2 || (routeType >= 100 && routeType < 200);
+          // Auckland's GTFS may use standard and extended rail route types.
+          // 2 = rail, 100–199 = extended rail, 400–499 = extended rail.
+          const isRailRoute = routeType === 2 ||
+            (routeType >= 100 && routeType < 200) ||
+            (routeType >= 400 && routeType < 500);
           const rawLabel = String(vehicle?.vehicle?.label || "").trim();
-          // AT often omits vehicle.label for trains and supplies their AVL ID instead.
-          // Keep bus AVL IDs hidden; only use a non-numeric ID as a train marker label.
+          // Preserve normal fleet-style labels and remove AT zero-padding.
           const labelMatch = rawLabel.match(/^([A-Za-z]{1,4})0*(\d+)([A-Za-z]?)$/);
           const fleetLabel = labelMatch
             ? labelMatch[1] + String(Number(labelMatch[2])) + labelMatch[3]
-            : "";
-          const trainVehicleId = String(vehicle?.vehicle?.id || "").trim();
-          const usesTrainId = !fleetLabel && isRailRoute && trainVehicleId && !/^\d+$/.test(trainVehicleId);
+            : rawLabel;
+          // Some train records provide only a numeric vehicle ID rather than a label.
+          // Show that ID for rail vehicles only; continue hiding numeric bus AVL IDs.
+          const trainVehicleId = String(vehicle?.vehicle?.id || item.id || "").trim();
+          const usesTrainId = !fleetLabel && isRailRoute && !!trainVehicleId;
           const label = fleetLabel || (usesTrainId ? trainVehicleId : "");
-          const labelName = usesTrainId ? "Train vehicle ID" : "Fleet Number";
+          const labelName = usesTrainId ? "AT Train Vehicle ID" : "Fleet Number";
           const iconBearing = hasBearing ? Math.round(bearing / 10) * 10 % 360 : null;
           const iconKey = hasBearing ? "arrow-" + iconBearing : "dot";
 
