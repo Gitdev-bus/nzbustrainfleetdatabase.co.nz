@@ -1841,12 +1841,14 @@ body:has(.settings-page) .settings-page {
 
 /* Current-location button positioned directly over the map */
 .live-map-container {
-  position: relative;
+  position: relative !important;
+  isolation: isolate;
   width: 100%;
 }
-.live-map-location-button {
-  position: absolute;
-  z-index: 1000;
+#live-map-location.live-map-location-button {
+  position: absolute !important;
+  z-index: 9999 !important;
+  pointer-events: auto;
   top: 12px;
   left: 12px;
   display: grid;
