@@ -1136,198 +1136,7 @@ if (operatorLinks) {
 </script>
 
 
-<script type="module">
-  import { supabase } from "./supabase-client.js";
-  const statusEl = document.getElementById("live-vehicles-status");
-  const countEl = document.getElementById("live-vehicles-count");
-  const mapEl = document.getElementById("live-vehicle-map");
 
-  if (mapEl && window.L) {
-    const map = L.map(mapEl).setView([-36.8485, 174.7633], 11);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-    }).addTo(map);
-    const markers = L.layerGroup().addTo(map);
-    const markerById = new Map();
-    let refreshInProgress = false;
-    const refreshButton = document.getElementById("live-map-refresh");
-    const directions = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
-      "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
-
-    function showError(message) {
-      statusEl.textContent = message;
-      statusEl.dataset.state = "error";
-    }
-
-    function makePopup(info) {
-      const popup = document.createElement("div");
-      const title = document.createElement("strong");
-      title.textContent = info.label ? "Vehicle " + info.label : "Vehicle information";
-      popup.appendChild(title);
-      const addInfo = (name, value) => {
-        if (value === null || value === undefined || value === "") return;
-        const row = document.createElement("div");
-        row.textContent = name + ": " + value;
-        popup.appendChild(row);
-      };
-      addInfo("AT vehicle ID", info.id);
-      addInfo("Route", info.routeId);
-      addInfo("Heading", info.heading ? info.heading + " (" + Math.round(info.bearing) + "°)" : "Not provided");
-      if (Number.isFinite(info.speed) && info.speed >= 0) {
-        addInfo("Speed", (info.speed * 3.6).toFixed(1) + " km/h");
-      }
-      addInfo("Trip", info.tripId);
-      addInfo("Stop", info.stopId);
-      if (info.currentStatus !== undefined && info.currentStatus !== null) {
-        const names = ["Incoming at stop", "Stopped at stop", "In transit"];
-        addInfo("Vehicle status", names[Number(info.currentStatus)] || String(info.currentStatus));
-      }
-      if (Number.isFinite(info.timestamp) && info.timestamp > 0) {
-        addInfo("Last reported", new Date(info.timestamp * 1000).toLocaleTimeString("en-NZ", {
-          hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
-        }));
-      }
-      addInfo("Position", info.lat.toFixed(5) + ", " + info.lon.toFixed(5));
-      return popup;
-    }
-
-    async function refreshVehicles() {
-      if (refreshInProgress) return;
-      refreshInProgress = true;
-      if (refreshButton) {
-        refreshButton.disabled = true;
-        refreshButton.textContent = "Updating…";
-      }
-      statusEl.textContent = "Updating vehicle positions…";
-      try {
-        const { data, error } = await supabase.functions.invoke("at-realtime-vehicles");
-        if (error) throw error;
-        const feed = data?.response ?? data;
-        const entities = Array.isArray(feed?.entity) ? feed.entity : [];
-        const seen = new Set();
-
-        for (const item of entities) {
-          const vehicle = item?.vehicle;
-          const position = vehicle?.position;
-          const lat = Number(position?.latitude);
-          const lon = Number(position?.longitude);
-          if (item?.is_deleted || !Number.isFinite(lat) || !Number.isFinite(lon) ||
-              lat < -90 || lat > 90 || lon < -180 || lon > 180) continue;
-
-          const id = String(item.id || vehicle?.vehicle?.id || "Unknown ID");
-          seen.add(id);
-          const routeId = vehicle?.trip?.route_id;
-          const rawBearing = Number(position?.bearing);
-          const hasBearing = Number.isFinite(rawBearing) && rawBearing >= 0 && rawBearing <= 360;
-          const bearing = hasBearing ? rawBearing % 360 : null;
-          const heading = hasBearing ? directions[Math.round(bearing / 22.5) % 16] : null;
-          const label = vehicle?.vehicle?.label?.trim() || "";
-          const iconBearing = hasBearing ? Math.round(bearing / 5) * 5 % 360 : null;
-          const iconKey = hasBearing ? "arrow-" + iconBearing : "dot";
-
-          let marker = markerById.get(id);
-          if (!marker) {
-            const icon = L.divIcon({
-              className: "live-vehicle-marker-icon",
-              html: hasBearing
-                ? '<span class="live-vehicle-arrow" style="transform:rotate(' + iconBearing + 'deg)">↑</span>'
-                : '<span class="live-vehicle-dot"></span>',
-              iconSize: [26, 26],
-              iconAnchor: [13, 13]
-            });
-            marker = L.marker([lat, lon], { icon }).addTo(markers);
-            markerById.set(id, marker);
-            marker._liveIconKey = iconKey;
-            marker._liveLabel = label;
-            marker.on("click", () => {
-              if (marker._liveInfo) marker.bindPopup(makePopup(marker._liveInfo)).openPopup();
-            });
-          } else {
-            const old = marker.getLatLng();
-            if (Math.abs(old.lat - lat) > 0.000005 || Math.abs(old.lng - lon) > 0.000005) {
-              marker.setLatLng([lat, lon]);
-            }
-            if (marker._liveIconKey !== iconKey) {
-              const icon = L.divIcon({
-                className: "live-vehicle-marker-icon",
-                html: hasBearing
-                  ? '<span class="live-vehicle-arrow" style="transform:rotate(' + iconBearing + 'deg)">↑</span>'
-                  : '<span class="live-vehicle-dot"></span>',
-                iconSize: [26, 26],
-                iconAnchor: [13, 13]
-              });
-              marker.setIcon(icon);
-              marker._liveIconKey = iconKey;
-            }
-          }
-
-          marker._liveInfo = {
-            id, label, routeId, heading, bearing, speed: Number(position?.speed),
-            tripId: vehicle?.trip?.trip_id, stopId: vehicle?.stop_id,
-            currentStatus: vehicle?.current_status, timestamp: Number(vehicle?.timestamp),
-            lat, lon
-          };
-
-          if (label) {
-            if (marker.getTooltip()) {
-              if (marker._liveLabel !== label) marker.setTooltipContent(label);
-            } else {
-              marker.bindTooltip(label, {
-                permanent: true,
-                interactive: true,
-                direction: "top",
-                offset: [0, -10],
-                className: "live-vehicle-fleet-label"
-              });
-              marker.on("tooltipopen", event => {
-                const tooltipElement = event.tooltip.getElement();
-                if (tooltipElement && !tooltipElement.dataset.popupClickBound) {
-                  tooltipElement.dataset.popupClickBound = "true";
-                  tooltipElement.addEventListener("click", clickEvent => {
-                    L.DomEvent.stopPropagation(clickEvent);
-                    marker.fire("click");
-                  });
-                }
-              });
-            }
-          } else if (marker.getTooltip()) {
-            marker.unbindTooltip();
-          }
-          marker._liveLabel = label;
-        }
-
-        for (const [id, marker] of markerById) {
-          if (!seen.has(id)) {
-            markers.removeLayer(marker);
-            markerById.delete(id);
-          }
-        }
-
-        countEl.textContent = seen.size.toLocaleString() + " vehicle positions";
-        statusEl.textContent = "Connected to Auckland Transport";
-        statusEl.dataset.state = "ok";
-      } catch (error) {
-        console.error("Live vehicle map:", error);
-        showError("Unable to load live positions. Sign in and try again.");
-        countEl.textContent = "Vehicle positions unavailable";
-      } finally {
-        refreshInProgress = false;
-        if (refreshButton) {
-          refreshButton.disabled = false;
-          refreshButton.textContent = "Refresh now";
-        }
-      }
-    }
-
-    refreshButton?.addEventListener("click", refreshVehicles);
-    refreshVehicles();
-    window.setInterval(refreshVehicles, 10000);
-    setTimeout(() => map.invalidateSize(), 250);
-  } else {
-    showError("The map library could not be loaded.");
-  }
-</script>
 
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -1452,7 +1261,7 @@ if (operatorLinks) {
               marker.setTooltipContent(label);
             } else {
               marker.bindTooltip(label, {
-                permanent: true,
+                permanent: false,
                 interactive: true,
                 direction: "top",
                 offset: [0, -10],
@@ -1497,6 +1306,15 @@ if (operatorLinks) {
         }
       }
     }
+
+    map.on("zoomend", () => {
+      const showLabels = map.getZoom() >= 13;
+      for (const marker of markerById.values()) {
+        if (!marker.getTooltip()) continue;
+        if (showLabels) marker.openTooltip();
+        else marker.closeTooltip();
+      }
+    });
 
     refreshButton?.addEventListener("click", refreshVehicles);
     refreshVehicles();
