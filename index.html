@@ -49,7 +49,7 @@
   <meta name="twitter:image"
     content="https://gitdev-bus.github.io/nzbustrainfleetdatabase.com/nzbustfd-logo-512.png">
 
-  <link rel="stylesheet" href="./style.css?v=location-overlay-2">
+  <link rel="stylesheet" href="./style.css?v=live-map-ui-3">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <script src="./theme.js" defer></script>
 </head>
@@ -168,12 +168,14 @@
 
 <section class="live-vehicles-section" id="live-vehicles">
   <div class="section-heading">
-    <div><h2>Live Auckland Bus &amp; Train Map</h2></div>
+    <div><h2>Live Auckland Bus &amp; Train Map <span class="live-map-beta">BETA</span></h2></div>
     <p class="muted">Real-time bus and train positions across Auckland.</p>
   </div>
   <div class="live-vehicles-toolbar">
-    <span id="live-vehicles-status" role="status">Connecting to live vehicle feed…</span>
-    <span id="live-vehicles-count">Waiting for vehicle positions</span>
+    <div class="live-map-summary">
+      <span id="live-vehicles-status" role="status">Connecting to live vehicle feed…</span>
+      <span id="live-vehicles-count">Waiting for vehicle positions</span>
+    </div>
     <div class="live-map-actions">
       <label class="live-map-find-wrap" for="live-map-find-input">
         <span aria-hidden="true">⌕</span>
