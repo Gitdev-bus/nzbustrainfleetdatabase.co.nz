@@ -1433,7 +1433,7 @@ if (operatorLinks) {
     }
 
     function findLiveVehicle() {
-      const query = String(findInput?.value || "").trim().toUpperCase().replace(/\\s+/g, "");
+      const query = String(findInput?.value || "").trim().toUpperCase().replace(/\s+/g, "");
       if (!query) {
         if (findStatus) findStatus.textContent = "Enter a fleet number to search.";
         findInput?.focus();
@@ -1441,7 +1441,7 @@ if (operatorLinks) {
       }
 
       const liveMatches = [...markerById.values()].filter(marker => {
-        const label = String(marker._liveInfo?.label || "").toUpperCase().replace(/\\s+/g, "");
+        const label = String(marker._liveInfo?.label || "").toUpperCase().replace(/\s+/g, "");
         return label === query;
       });
 
