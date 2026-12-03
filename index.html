@@ -1174,7 +1174,7 @@ if (operatorLinks) {
       };
       addInfo("Fleet Number", info.label);
       addInfo("Route", info.routeName || info.routeId);
-      addInfo("Destination stop ID", info.destinationStopId);
+      addInfo("Destination", info.destination || info.destinationStopId);
       return popup;
     }
 
@@ -1204,6 +1204,7 @@ if (operatorLinks) {
         const feed = data?.response ?? data;
         const entities = Array.isArray(feed?.entity) ? feed.entity : [];
         const tripUpdateFeed = data?.tripUpdates?.response ?? data?.tripUpdates ?? {};
+        const stopNames = data?.stopNames && typeof data.stopNames === "object" ? data.stopNames : {};
         const tripUpdateEntities = Array.isArray(tripUpdateFeed?.entity) ? tripUpdateFeed.entity : [];
         const updatesByTripId = new Map();
         for (const updateEntity of tripUpdateEntities) {
@@ -1264,7 +1265,7 @@ if (operatorLinks) {
 
           marker._liveInfo = {
             label, routeId, routeName: routeNames[routeId] || routeId,
-            destinationStopId
+            destination: destinationStopId ? stopNames[destinationStopId] || destinationStopId : ""
           };
 
           if (label) {
