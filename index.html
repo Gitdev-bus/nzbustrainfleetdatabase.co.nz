@@ -174,10 +174,7 @@
   <div class="live-vehicles-toolbar">
     <span id="live-vehicles-status" role="status">Connecting to Auckland Transport…</span>
     <span id="live-vehicles-count">Waiting for vehicle positions</span>
-    <div class="live-map-actions">
-      <button class="live-map-refresh-button" id="live-map-location" type="button">Current location</button>
-      <button class="live-map-refresh-button" id="live-map-refresh" type="button">Refresh now</button>
-    </div>
+    <button class="live-map-refresh-button" id="live-map-refresh" type="button">Refresh now</button>
   </div>
   <div id="live-vehicle-map" aria-label="Map showing live Auckland public transport vehicle positions"></div>
   <p class="live-vehicles-note">Markers use Auckland Transport's feed vehicle IDs. These are AVL identifiers and are not necessarily fleet numbers. Positions refresh approximately every 10 seconds.</p>
@@ -1162,11 +1159,72 @@ if (operatorLinks) {
       "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
     let refreshInProgress = false;
     const refreshButton = document.getElementById("live-map-refresh");
-    const locationButton = document.getElementById("live-map-location");
     let userLocationMarker = null;
 
-    // Centre the map on the user's location once; normal map dragging and zooming remain enabled.
-    locationButton?.addEventListener("click", () => {
+    // Add a Google Maps-style current-location control directly over the map.
+    const locationControl = L.control({ position: "topleft" });
+    locationControl.onAdd = () => {
+      const container = L.DomUtil.create("div", "leaflet-bar live-map-location-control");
+      const button = L.DomUtil.create("button", "", container);
+      button.type = "button";
+      button.id = "live-map-location";
+      button.title = "Go to current location";
+      button.setAttribute("aria-label", "Go to current location");
+      button.textContent = "◎";
+      L.DomEvent.disableClickPropagation(container);
+      L.DomEvent.on(button, "click", () => findCurrentLocation(button));
+      return container;
+    };
+    locationControl.addTo(map);
+
+    function findCurrentLocation(locationButton) {
+      if (!navigator.geolocation) {
+        window.alert("Your browser does not support location access.");
+        return;
+      }
+
+      locationButton.disabled = true;
+      locationButton.textContent = "…";
+      navigator.geolocation.getCurrentPosition(
+        position => {
+          const userLatLng = [
+            position.coords.latitude,
+            position.coords.longitude
+          ];
+
+          map.setView(userLatLng, Math.max(map.getZoom(), 14));
+
+          if (userLocationMarker) {
+            userLocationMarker.setLatLng(userLatLng);
+          } else {
+            userLocationMarker = L.circleMarker(userLatLng, {
+              radius: 9,
+              color: "#ffffff",
+              weight: 3,
+              fillColor: "#2878ff",
+              fillOpacity: 1
+            }).addTo(map);
+            userLocationMarker.bindTooltip("Your current location");
+          }
+
+          locationButton.disabled = false;
+          locationButton.textContent = "◎";
+        },
+        error => {
+          const message = error.code === 1
+            ? "Location permission was denied. Allow location access in your browser to use this feature."
+            : error.code === 2
+              ? "Your current location could not be determined."
+              : "Location request timed out. Please try again.";
+          window.alert(message);
+          locationButton.disabled = false;
+          locationButton.textContent = "◎";
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 }
+      );
+    }
+
+    /*
       if (!navigator.geolocation) {
         window.alert("Your browser does not support location access.");
         return;
@@ -1211,7 +1269,7 @@ if (operatorLinks) {
         },
         { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 }
       );
-    });
+    }
 
     function showError(message) {
       statusEl.textContent = message;
