@@ -1152,16 +1152,61 @@ if (operatorLinks) {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(map);
+
     const markers = L.layerGroup().addTo(map);
+    const markerById = new Map();
+    const directions = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
+      "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+    let refreshInProgress = false;
+    const refreshButton = document.getElementById("live-map-refresh");
 
     function showError(message) {
       statusEl.textContent = message;
       statusEl.dataset.state = "error";
     }
 
-    const markerById = new Map();
-    let refreshInProgress = false;
-    const refreshButton = document.getElementById("live-map-refresh");
+    function makePopup(info) {
+      const popup = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = info.label ? "Vehicle " + info.label : "Vehicle information";
+      popup.appendChild(title);
+      const addInfo = (name, value) => {
+        if (value === null || value === undefined || value === "") return;
+        const row = document.createElement("div");
+        row.textContent = name + ": " + value;
+        popup.appendChild(row);
+      };
+      addInfo("AT vehicle ID", info.id);
+      addInfo("Route", info.routeId);
+      addInfo("Heading", info.heading ? info.heading + " (" + Math.round(info.bearing) + "°)" : "Not provided");
+      if (Number.isFinite(info.speed) && info.speed >= 0) addInfo("Speed", (info.speed * 3.6).toFixed(1) + " km/h");
+      addInfo("Trip", info.tripId);
+      addInfo("Stop", info.stopId);
+      if (info.currentStatus !== undefined && info.currentStatus !== null) {
+        const names = ["Incoming at stop", "Stopped at stop", "In transit"];
+        addInfo("Vehicle status", names[Number(info.currentStatus)] || String(info.currentStatus));
+      }
+      if (Number.isFinite(info.timestamp) && info.timestamp > 0) {
+        addInfo("Last reported", new Date(info.timestamp * 1000).toLocaleTimeString("en-NZ", {
+          hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+        }));
+      }
+      addInfo("Position", info.lat.toFixed(5) + ", " + info.lon.toFixed(5));
+      return popup;
+    }
+
+    function makeIcon(iconKey) {
+      const isArrow = iconKey !== "dot";
+      const degrees = isArrow ? Number(iconKey.slice(6)) : 0;
+      return L.divIcon({
+        className: "live-vehicle-marker-icon",
+        html: isArrow
+          ? '<span class="live-vehicle-arrow" style="transform:rotate(' + degrees + 'deg)">↑</span>'
+          : '<span class="live-vehicle-dot"></span>',
+        iconSize: [26, 26],
+        iconAnchor: [13, 13]
+      });
+    }
 
     async function refreshVehicles() {
       if (refreshInProgress) return;
@@ -1170,119 +1215,81 @@ if (operatorLinks) {
         refreshButton.disabled = true;
         refreshButton.textContent = "Updating…";
       }
-      statusEl.textContent = "Updating vehicle positions…";
       try {
         const { data, error } = await supabase.functions.invoke("at-realtime-vehicles");
         if (error) throw error;
         const feed = data?.response ?? data;
         const entities = Array.isArray(feed?.entity) ? feed.entity : [];
         const seen = new Set();
-        const directions = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
-          "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
 
-        entities.forEach(item => {
+        for (const item of entities) {
           const vehicle = item?.vehicle;
           const position = vehicle?.position;
           const lat = Number(position?.latitude);
           const lon = Number(position?.longitude);
           if (item?.is_deleted || !Number.isFinite(lat) || !Number.isFinite(lon) ||
-              lat < -90 || lat > 90 || lon < -180 || lon > 180) return;
+              lat < -90 || lat > 90 || lon < -180 || lon > 180) continue;
 
           const id = String(item.id || vehicle?.vehicle?.id || "Unknown ID");
           seen.add(id);
-          const routeId = vehicle?.trip?.route_id;
           const rawBearing = Number(position?.bearing);
           const hasBearing = Number.isFinite(rawBearing) && rawBearing >= 0 && rawBearing <= 360;
           const bearing = hasBearing ? rawBearing % 360 : null;
           const heading = hasBearing ? directions[Math.round(bearing / 22.5) % 16] : null;
           const label = vehicle?.vehicle?.label?.trim() || "";
-          const icon = L.divIcon({
-            className: "live-vehicle-marker-icon",
-            html: hasBearing
-              ? '<span class="live-vehicle-arrow" style="transform:rotate(' + bearing + 'deg)">↑</span>'
-              : '<span class="live-vehicle-dot"></span>',
-            iconSize: [26, 26],
-            iconAnchor: [13, 13]
-          });
+          const iconBearing = hasBearing ? Math.round(bearing / 10) * 10 % 360 : null;
+          const iconKey = hasBearing ? "arrow-" + iconBearing : "dot";
 
           let marker = markerById.get(id);
           if (!marker) {
-            marker = L.marker([lat, lon], { icon }).addTo(markers);
+            marker = L.marker([lat, lon], { icon: makeIcon(iconKey) }).addTo(markers);
             markerById.set(id, marker);
+            marker._liveIconKey = iconKey;
+            marker._liveLabel = label;
+            marker.on("click", () => {
+              if (marker._liveInfo) marker.bindPopup(makePopup(marker._liveInfo)).openPopup();
+            });
           } else {
-            marker.setLatLng([lat, lon]);
-            marker.setIcon(icon);
+            const old = marker.getLatLng();
+            // Ignore tiny GPS jitter; update only after a meaningful movement (~8 metres).
+            if (map.distance(old, L.latLng(lat, lon)) >= 8) marker.setLatLng([lat, lon]);
+            if (marker._liveIconKey !== iconKey) {
+              marker.setIcon(makeIcon(iconKey));
+              marker._liveIconKey = iconKey;
+            }
           }
 
-          const popup = document.createElement("div");
-          const popupTitle = document.createElement("strong");
-          popupTitle.textContent = label ? "Vehicle " + label : "Vehicle information";
-          popup.appendChild(popupTitle);
-
-          const addInfo = (name, value) => {
-            if (value === null || value === undefined || value === "") return;
-            const row = document.createElement("div");
-            row.textContent = name + ": " + value;
-            popup.appendChild(row);
+          marker._liveInfo = {
+            id, label, routeId: vehicle?.trip?.route_id, heading, bearing,
+            speed: Number(position?.speed), tripId: vehicle?.trip?.trip_id,
+            stopId: vehicle?.stop_id, currentStatus: vehicle?.current_status,
+            timestamp: Number(vehicle?.timestamp), lat, lon
           };
 
-          addInfo("AT vehicle ID", id);
-          addInfo("Route", routeId);
-          addInfo("Heading", hasBearing ? heading + " (" + Math.round(bearing) + "°)" : "Not provided");
-
-          const speed = Number(position?.speed);
-          if (Number.isFinite(speed) && speed >= 0) {
-            addInfo("Speed", (speed * 3.6).toFixed(1) + " km/h");
-          }
-
-          const tripId = vehicle?.trip?.trip_id;
-          addInfo("Trip", tripId);
-          addInfo("Stop", vehicle?.stop_id);
-
-          const currentStatus = vehicle?.current_status;
-          const statusNames = ["Incoming at stop", "Stopped at stop", "In transit"];
-          if (currentStatus !== undefined && currentStatus !== null) {
-            addInfo("Vehicle status", statusNames[Number(currentStatus)] || String(currentStatus));
-          }
-
-          const timestamp = Number(vehicle?.timestamp);
-          if (Number.isFinite(timestamp) && timestamp > 0) {
-            addInfo("Last reported", new Date(timestamp * 1000).toLocaleTimeString("en-NZ", {
-              hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
-            }));
-          }
-          addInfo("Position", lat.toFixed(5) + ", " + lon.toFixed(5));
-
-          if (marker.getPopup()) marker.setPopupContent(popup);
-          else marker.bindPopup(popup);
-
           if (label) {
-            if (marker.getTooltip()) {
-              marker.setTooltipContent(label);
-            } else {
+            if (!marker.getTooltip()) {
               marker.bindTooltip(label, {
-                permanent: true,
-                interactive: true,
-                direction: "top",
-                offset: [0, -10],
-                className: "live-vehicle-fleet-label"
+                permanent: true, interactive: true, direction: "top",
+                offset: [0, -10], className: "live-vehicle-fleet-label"
               });
+              marker.on("tooltipopen", event => {
+                const element = event.tooltip.getElement();
+                if (element && !element.dataset.popupClickBound) {
+                  element.dataset.popupClickBound = "true";
+                  element.addEventListener("click", clickEvent => {
+                    L.DomEvent.stopPropagation(clickEvent);
+                    marker.fire("click");
+                  });
+                }
+              });
+            } else if (marker._liveLabel !== label) {
+              marker.setTooltipContent(label);
             }
-            marker.off("tooltipopen");
-            marker.on("tooltipopen", event => {
-              const tooltipElement = event.tooltip.getElement();
-              if (tooltipElement && !tooltipElement.dataset.popupClickBound) {
-                tooltipElement.dataset.popupClickBound = "true";
-                tooltipElement.addEventListener("click", clickEvent => {
-                  L.DomEvent.stopPropagation(clickEvent);
-                  marker.openPopup();
-                });
-              }
-            });
           } else if (marker.getTooltip()) {
             marker.unbindTooltip();
           }
-        });
+          marker._liveLabel = label;
+        }
 
         for (const [id, marker] of markerById) {
           if (!seen.has(id)) {
@@ -1312,7 +1319,7 @@ if (operatorLinks) {
     window.setInterval(refreshVehicles, 10000);
     setTimeout(() => map.invalidateSize(), 250);
   } else {
-    showError("The map library could not be loaded.");
+    if (statusEl) showError("The map library could not be loaded.");
   }
 </script>
 
