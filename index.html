@@ -50,6 +50,7 @@
     content="https://gitdev-bus.github.io/nzbustrainfleetdatabase.com/nzbustfd-logo-512.png">
 
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <script src="./theme.js" defer></script>
 </head>
 
@@ -162,6 +163,20 @@
       </div>
       </div>
   </article>
+</section>
+
+
+<section class="live-vehicles-section" id="live-vehicles">
+  <div class="section-heading">
+    <div><h2>Live Auckland Public Transport</h2></div>
+    <p class="muted">Vehicle positions supplied by Auckland Transport's realtime feed.</p>
+  </div>
+  <div class="live-vehicles-toolbar">
+    <span id="live-vehicles-status" role="status">Connecting to Auckland Transport…</span>
+    <span id="live-vehicles-count">Waiting for vehicle positions</span>
+  </div>
+  <div id="live-vehicle-map" aria-label="Map showing live Auckland public transport vehicle positions"></div>
+  <p class="live-vehicles-note">Markers use Auckland Transport's feed vehicle IDs. These are AVL identifiers and are not necessarily fleet numbers. Positions refresh approximately every 30 seconds.</p>
 </section>
 
 <section class="latest-fleet-updates" id="latestFleetUpdates">
@@ -1132,6 +1147,90 @@ if (operatorLinks) {
       accountLink.textContent = "My Account";
       nav.appendChild(accountLink);
     }
+  }
+</script>
+
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script type="module">
+  import { supabase } from "./supabase-client.js";
+  const statusEl = document.getElementById("live-vehicles-status");
+  const countEl = document.getElementById("live-vehicles-count");
+  const mapEl = document.getElementById("live-vehicle-map");
+
+  if (mapEl && window.L) {
+    const map = L.map(mapEl).setView([-36.8485, 174.7633], 11);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+    const markers = L.layerGroup().addTo(map);
+
+    function showError(message) {
+      statusEl.textContent = message;
+      statusEl.dataset.state = "error";
+    }
+
+    async function refreshVehicles() {
+      statusEl.textContent = "Updating vehicle positions…";
+      try {
+        const { data, error } = await supabase.functions.invoke("at-realtime-vehicles");
+        if (error) throw error;
+        const feed = data?.response ?? data;
+        const entities = Array.isArray(feed?.entity) ? feed.entity : [];
+        const valid = entities.map(item => {
+          const vehicle = item?.vehicle;
+          const position = vehicle?.position;
+          const lat = Number(position?.latitude);
+          const lon = Number(position?.longitude);
+          if (item?.is_deleted || !Number.isFinite(lat) || !Number.isFinite(lon) ||
+              lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
+          return { id: item.id || vehicle?.vehicle?.id || "Unknown ID", lat, lon, vehicle, position };
+        }).filter(Boolean);
+
+        markers.clearLayers();
+        valid.forEach(item => {
+          const marker = L.circleMarker([item.lat, item.lon], {
+            radius: 5, weight: 1, color: "#ffffff", fillColor: "#087a8f",
+            fillOpacity: 0.9
+          });
+          const routeId = item.vehicle?.trip?.route_id;
+          const label = item.vehicle?.vehicle?.label;
+          const popup = document.createElement("div");
+          const title = document.createElement("strong");
+          title.textContent = "AT vehicle ID: " + item.id;
+          popup.appendChild(title);
+          if (routeId) {
+            const route = document.createElement("div");
+            route.textContent = "Route: " + routeId;
+            popup.appendChild(route);
+          }
+          if (label) {
+            const vehicleLabel = document.createElement("div");
+            vehicleLabel.textContent = "Feed label: " + label;
+            popup.appendChild(vehicleLabel);
+          }
+          const coordinates = document.createElement("div");
+          coordinates.textContent = item.lat.toFixed(5) + ", " + item.lon.toFixed(5);
+          popup.appendChild(coordinates);
+          marker.bindPopup(popup).addTo(markers);
+        });
+
+        countEl.textContent = valid.length.toLocaleString() + " vehicle positions";
+        statusEl.textContent = "Connected to Auckland Transport";
+        statusEl.dataset.state = "ok";
+      } catch (error) {
+        console.error("Live vehicle map:", error);
+        showError("Unable to load live positions. Sign in and try again.");
+        countEl.textContent = "Vehicle positions unavailable";
+      }
+    }
+
+    refreshVehicles();
+    window.setInterval(refreshVehicles, 30000);
+    setTimeout(() => map.invalidateSize(), 250);
+  } else {
+    showError("The map library could not be loaded.");
   }
 </script>
 
