@@ -1849,7 +1849,7 @@ body:has(.settings-page) .settings-page {
   position: absolute !important;
   z-index: 9999 !important;
   pointer-events: auto;
-  top: 12px;
+  bottom: 12px;
   left: 12px;
   display: grid;
   place-items: center;
