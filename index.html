@@ -1145,6 +1145,35 @@ if (operatorLinks) {
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script type="module">
   import { supabase } from "./supabase-client.js";
+
+  // Keep the homepage navigation in sync with the Supabase login session.
+  const accountNav = document.querySelector(".navlinks");
+  async function updateAccountNavigation(session) {
+    if (!accountNav) return;
+    const signInLink = accountNav.querySelector('a[href*="sign-in"]');
+    const signUpLink = accountNav.querySelector('a[href*="sign-up"]');
+    if (session) {
+      if (signInLink) {
+        signInLink.href = "./account/";
+        signInLink.textContent = "My Account";
+        signInLink.setAttribute("aria-label", "Open your account");
+      }
+      if (signUpLink) signUpLink.remove();
+    } else if (signInLink) {
+      signInLink.href = "./sign-in/";
+      signInLink.textContent = "Sign In";
+      signInLink.removeAttribute("aria-label");
+      if (signUpLink && !signUpLink.isConnected) {
+        accountNav.appendChild(signUpLink);
+      }
+    }
+  }
+
+  const { data: initialAuthData } = await supabase.auth.getSession();
+  updateAccountNavigation(initialAuthData.session);
+  supabase.auth.onAuthStateChange((_event, session) => {
+    updateAccountNavigation(session);
+  });
   const statusEl = document.getElementById("live-vehicles-status");
   const countEl = document.getElementById("live-vehicles-count");
   const mapEl = document.getElementById("live-vehicle-map");
