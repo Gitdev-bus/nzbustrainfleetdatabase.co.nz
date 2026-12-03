@@ -1173,8 +1173,7 @@ if (operatorLinks) {
         popup.appendChild(row);
       };
       addInfo("Fleet Number", info.label);
-      addInfo("Route", info.routeName || info.routeId);
-      addInfo("Destination", info.destination || info.destinationStopId);
+      addInfo("Route", info.routeDestination || info.routeName || info.routeId);
       return popup;
     }
 
@@ -1204,7 +1203,7 @@ if (operatorLinks) {
         const feed = data?.response ?? data;
         const entities = Array.isArray(feed?.entity) ? feed.entity : [];
         const tripUpdateFeed = data?.tripUpdates?.response ?? data?.tripUpdates ?? {};
-        const stopNames = data?.stopNames && typeof data.stopNames === "object" ? data.stopNames : {};
+        const tripDestinations = data?.tripDestinations && typeof data.tripDestinations === "object" ? data.tripDestinations : {};
         const tripUpdateEntities = Array.isArray(tripUpdateFeed?.entity) ? tripUpdateFeed.entity : [];
         const updatesByTripId = new Map();
         for (const updateEntity of tripUpdateEntities) {
@@ -1261,11 +1260,12 @@ if (operatorLinks) {
           const routeId = vehicle?.trip?.route_id || "";
           const routeNames = { "INN-202": "Inner Link" };
           const tripId = vehicle?.trip?.trip_id;
-          const destinationStopId = tripId ? updatesByTripId.get(String(tripId)) || "" : "";
+          const destination = tripId ? tripDestinations[String(tripId)] || "" : "";
+          const routeName = routeNames[routeId] || routeId;
 
           marker._liveInfo = {
-            label, routeId, routeName: routeNames[routeId] || routeId,
-            destination: destinationStopId ? stopNames[destinationStopId] || destinationStopId : ""
+            label, routeId, routeName,
+            routeDestination: destination ? routeName + " to " + destination : routeName
           };
 
           if (label) {
