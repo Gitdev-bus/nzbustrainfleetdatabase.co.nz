@@ -174,7 +174,15 @@
   <div class="live-vehicles-toolbar">
     <span id="live-vehicles-status" role="status">Connecting to Auckland Transport…</span>
     <span id="live-vehicles-count">Waiting for vehicle positions</span>
-    <button class="live-map-refresh-button" id="live-map-refresh" type="button">Refresh now</button>
+    <div class="live-map-actions">
+      <label class="live-map-find-wrap" for="live-map-find-input">
+        <span>Find vehicle</span>
+        <input id="live-map-find-input" type="search" placeholder="Fleet number, e.g. HE256" autocomplete="off">
+      </label>
+      <button class="live-map-refresh-button" id="live-map-find-button" type="button">Find</button>
+      <button class="live-map-refresh-button" id="live-map-refresh" type="button">Refresh now</button>
+    </div>
+    <span id="live-map-find-status" class="live-map-find-status" role="status" aria-live="polite"></span>
   </div>
   <div class="live-map-container">
     <div id="live-vehicle-map" aria-label="Map showing live Auckland public transport vehicle positions"></div>
@@ -1187,6 +1195,9 @@ if (operatorLinks) {
 
     const markers = L.layerGroup().addTo(map);
     const markerById = new Map();
+    const findInput = document.getElementById("live-map-find-input");
+    const findButton = document.getElementById("live-map-find-button");
+    const findStatus = document.getElementById("live-map-find-status");
     const directions = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
       "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
     let refreshInProgress = false;
@@ -1420,6 +1431,53 @@ if (operatorLinks) {
         }
       }
     }
+
+    function findLiveVehicle() {
+      const query = String(findInput?.value || "").trim().toUpperCase().replace(/\\s+/g, "");
+      if (!query) {
+        if (findStatus) findStatus.textContent = "Enter a fleet number to search.";
+        findInput?.focus();
+        return;
+      }
+
+      const liveMatches = [...markerById.values()].filter(marker => {
+        const label = String(marker._liveInfo?.label || "").toUpperCase().replace(/\\s+/g, "");
+        return label === query;
+      });
+
+      if (!liveMatches.length) {
+        if (findStatus) {
+          findStatus.textContent = query + " was not found in the live feed. It may not be operating, or AT may not provide its fleet number.";
+        }
+        return;
+      }
+
+      if (liveMatches.length === 1) {
+        const marker = liveMatches[0];
+        map.setView(marker.getLatLng(), Math.max(map.getZoom(), 16), { animate: true });
+        marker.setZIndexOffset(1000);
+        if (marker._liveInfo) {
+          marker.bindPopup(makePopup(marker._liveInfo)).openPopup();
+        }
+        if (findStatus) findStatus.textContent = "Found " + query + " on the live map.";
+        window.setTimeout(() => marker.setZIndexOffset(0), 5000);
+        return;
+      }
+
+      const bounds = L.latLngBounds(liveMatches.map(marker => marker.getLatLng()));
+      map.fitBounds(bounds.pad(0.35), { maxZoom: 16, animate: true });
+      liveMatches.forEach(marker => marker.setZIndexOffset(1000));
+      if (findStatus) findStatus.textContent = "Found " + liveMatches.length + " live matches for " + query + ".";
+      window.setTimeout(() => liveMatches.forEach(marker => marker.setZIndexOffset(0)), 5000);
+    }
+
+    findButton?.addEventListener("click", findLiveVehicle);
+    findInput?.addEventListener("keydown", event => {
+      if (event.key === "Enter") findLiveVehicle();
+    });
+    findInput?.addEventListener("input", () => {
+      if (findStatus) findStatus.textContent = "";
+    });
 
     refreshButton?.addEventListener("click", refreshVehicles);
     refreshVehicles();
