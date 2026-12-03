@@ -174,6 +174,7 @@
   <div class="live-vehicles-toolbar">
     <span id="live-vehicles-status" role="status">Connecting to Auckland Transport…</span>
     <span id="live-vehicles-count">Waiting for vehicle positions</span>
+    <button class="live-map-refresh-button" id="live-map-refresh" type="button">Refresh now</button>
   </div>
   <div id="live-vehicle-map" aria-label="Map showing live Auckland public transport vehicle positions"></div>
   <p class="live-vehicles-note">Markers use Auckland Transport's feed vehicle IDs. These are AVL identifiers and are not necessarily fleet numbers. Positions refresh approximately every 10 seconds.</p>
@@ -1171,88 +1172,116 @@ if (operatorLinks) {
       statusEl.dataset.state = "error";
     }
 
+    const markerById = new Map();
+    let refreshInProgress = false;
+    const refreshButton = document.getElementById("live-map-refresh");
+
     async function refreshVehicles() {
+      if (refreshInProgress) return;
+      refreshInProgress = true;
+      if (refreshButton) {
+        refreshButton.disabled = true;
+        refreshButton.textContent = "Updating…";
+      }
       statusEl.textContent = "Updating vehicle positions…";
       try {
         const { data, error } = await supabase.functions.invoke("at-realtime-vehicles");
         if (error) throw error;
         const feed = data?.response ?? data;
         const entities = Array.isArray(feed?.entity) ? feed.entity : [];
-        const valid = entities.map(item => {
+        const seen = new Set();
+        const directions = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
+          "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+
+        entities.forEach(item => {
           const vehicle = item?.vehicle;
           const position = vehicle?.position;
           const lat = Number(position?.latitude);
           const lon = Number(position?.longitude);
           if (item?.is_deleted || !Number.isFinite(lat) || !Number.isFinite(lon) ||
-              lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
-          return { id: item.id || vehicle?.vehicle?.id || "Unknown ID", lat, lon, vehicle, position };
-        }).filter(Boolean);
+              lat < -90 || lat > 90 || lon < -180 || lon > 180) return;
 
-        markers.clearLayers();
-        valid.forEach(item => {
-          const routeId = item.vehicle?.trip?.route_id;
-          const rawBearing = Number(item.position?.bearing);
+          const id = String(item.id || vehicle?.vehicle?.id || "Unknown ID");
+          seen.add(id);
+          const routeId = vehicle?.trip?.route_id;
+          const rawBearing = Number(position?.bearing);
           const hasBearing = Number.isFinite(rawBearing) && rawBearing >= 0 && rawBearing <= 360;
           const bearing = hasBearing ? rawBearing % 360 : null;
-          const directions = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
-            "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
-          const heading = hasBearing
-            ? directions[Math.round(bearing / 22.5) % 16]
-            : null;
+          const heading = hasBearing ? directions[Math.round(bearing / 22.5) % 16] : null;
+          const label = vehicle?.vehicle?.label?.trim() || "";
+          const icon = L.divIcon({
+            className: "live-vehicle-marker-icon",
+            html: hasBearing
+              ? '<span class="live-vehicle-arrow" style="transform:rotate(' + bearing + 'deg)">↑</span>'
+              : '<span class="live-vehicle-dot"></span>',
+            iconSize: [26, 26],
+            iconAnchor: [13, 13]
+          });
 
-          let marker;
-          if (hasBearing) {
-            const arrowIcon = L.divIcon({
-              className: "live-vehicle-direction-icon",
-              html: '<span style="display:block;color:#075467;font-size:22px;font-weight:800;line-height:24px;text-shadow:-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff,1px 1px 0 #fff;transform:rotate(' + bearing + 'deg)">↑</span>',
-              iconSize: [24, 24],
-              iconAnchor: [12, 12]
-            });
-            marker = L.marker([item.lat, item.lon], { icon: arrowIcon });
+          let marker = markerById.get(id);
+          if (!marker) {
+            marker = L.marker([lat, lon], { icon }).addTo(markers);
+            markerById.set(id, marker);
           } else {
-            marker = L.circleMarker([item.lat, item.lon], {
-              radius: 5, weight: 1, color: "#ffffff", fillColor: "#087a8f",
-              fillOpacity: 0.9
-            });
+            marker.setLatLng([lat, lon]);
+            marker.setIcon(icon);
           }
 
           const popup = document.createElement("div");
+          if (label) {
+            const fleet = document.createElement("strong");
+            fleet.textContent = "AT label: " + label;
+            popup.appendChild(fleet);
+          }
           if (routeId) {
             const route = document.createElement("div");
             route.textContent = "Route: " + routeId;
             popup.appendChild(route);
           }
-          if (hasBearing) {
-            const direction = document.createElement("div");
-            direction.textContent = "Heading: " + heading + " (" + Math.round(bearing) + "°)";
-            popup.appendChild(direction);
-          } else {
-            const direction = document.createElement("div");
-            direction.textContent = "Heading: Not provided";
-            popup.appendChild(direction);
-          }
-          marker.bindPopup(popup).addTo(markers);
-          const vehicleLabel = item.vehicle?.vehicle?.label?.trim();
-          if (vehicleLabel) {
-            marker.bindTooltip(vehicleLabel, {
+          const direction = document.createElement("div");
+          direction.textContent = hasBearing
+            ? "Heading: " + heading + " (" + Math.round(bearing) + "°)"
+            : "Heading: Not provided";
+          popup.appendChild(direction);
+          marker.setPopupContent(popup);
+
+          if (label) {
+            if (marker.getTooltip()) marker.setTooltipContent(label);
+            else marker.bindTooltip(label, {
               permanent: true,
               direction: "top",
               offset: [0, -10],
               className: "live-vehicle-fleet-label"
             });
+          } else if (marker.getTooltip()) {
+            marker.unbindTooltip();
           }
         });
 
-        countEl.textContent = valid.length.toLocaleString() + " vehicle positions";
+        for (const [id, marker] of markerById) {
+          if (!seen.has(id)) {
+            markers.removeLayer(marker);
+            markerById.delete(id);
+          }
+        }
+
+        countEl.textContent = seen.size.toLocaleString() + " vehicle positions";
         statusEl.textContent = "Connected to Auckland Transport";
         statusEl.dataset.state = "ok";
       } catch (error) {
         console.error("Live vehicle map:", error);
         showError("Unable to load live positions. Sign in and try again.");
         countEl.textContent = "Vehicle positions unavailable";
+      } finally {
+        refreshInProgress = false;
+        if (refreshButton) {
+          refreshButton.disabled = false;
+          refreshButton.textContent = "Refresh now";
+        }
       }
     }
 
+    refreshButton?.addEventListener("click", refreshVehicles);
     refreshVehicles();
     window.setInterval(refreshVehicles, 10000);
     setTimeout(() => map.invalidateSize(), 250);
