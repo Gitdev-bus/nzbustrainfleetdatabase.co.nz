@@ -1232,6 +1232,15 @@ if (operatorLinks) {
             popup.appendChild(direction);
           }
           marker.bindPopup(popup).addTo(markers);
+          const vehicleLabel = item.vehicle?.vehicle?.label?.trim();
+          if (vehicleLabel) {
+            marker.bindTooltip(vehicleLabel, {
+              permanent: true,
+              direction: "top",
+              offset: [0, -10],
+              className: "live-vehicle-fleet-label"
+            });
+          }
         });
 
         countEl.textContent = valid.length.toLocaleString() + " vehicle positions";
