@@ -1172,8 +1172,10 @@ if (operatorLinks) {
         row.textContent = name + ": " + (value || "Not available");
         popup.appendChild(row);
       };
-      addInfo("Fleet Number", info.label);
-      addInfo("Route", info.routeDestination || info.routeName || info.routeId);
+      if (info.label) addInfo("Fleet Number", info.label);
+      const route = info.routeName || info.routeId || "";
+      const destination = info.destination || "";
+      addInfo("Route", route && destination ? route + " to " + destination : route || "Not available");
       return popup;
     }
 
@@ -1265,8 +1267,10 @@ if (operatorLinks) {
           const routeName = routeNames[routeId] || "";
 
           marker._liveInfo = {
-            label, routeId, routeName,
-            routeDestination: routeName && destination ? routeName + " to " + destination : routeName || destination || "Not available"
+            label,
+            routeId,
+            routeName: routeName || routeId,
+            destination
           };
 
           if (label) {
@@ -1319,7 +1323,7 @@ if (operatorLinks) {
 
     refreshButton?.addEventListener("click", refreshVehicles);
     refreshVehicles();
-    window.setInterval(refreshVehicles, 10000);
+    window.setInterval(refreshVehicles, 20000);
     setTimeout(() => map.invalidateSize(), 250);
   } else {
     if (statusEl) showError("The map library could not be loaded.");
