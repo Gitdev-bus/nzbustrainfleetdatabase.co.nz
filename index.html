@@ -1243,7 +1243,8 @@ if (operatorLinks) {
             ? "Heading: " + heading + " (" + Math.round(bearing) + "°)"
             : "Heading: Not provided";
           popup.appendChild(direction);
-          marker.setPopupContent(popup);
+          if (marker.getPopup()) marker.setPopupContent(popup);
+          else marker.bindPopup(popup);
 
           if (label) {
             if (marker.getTooltip()) marker.setTooltipContent(label);
