@@ -1195,24 +1195,12 @@ if (operatorLinks) {
             fillOpacity: 0.9
           });
           const routeId = item.vehicle?.trip?.route_id;
-          const label = item.vehicle?.vehicle?.label?.trim();
-          const fleetNumber = label || "Fleet number unavailable";
-
           const popup = document.createElement("div");
-          const title = document.createElement("strong");
-          title.textContent = "Fleet number: " + fleetNumber;
-          popup.appendChild(title);
           if (routeId) {
             const route = document.createElement("div");
             route.textContent = "Route: " + routeId;
             popup.appendChild(route);
           }
-          marker.bindTooltip(fleetNumber, {
-            permanent: true,
-            direction: "top",
-            offset: [0, -7],
-            className: "live-vehicle-fleet-label"
-          });
           marker.bindPopup(popup).addTo(markers);
         });
 
