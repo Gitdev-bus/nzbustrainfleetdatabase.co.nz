@@ -2015,3 +2015,125 @@ body:has(.settings-page) .settings-page {
   .live-map-find-wrap { flex: 1 1 100%; width: 100%; }
   #live-map-find-button { flex: 1 1 auto; }
 }
+
+
+/* Live map toolbar layout refinement */
+.live-vehicles-section .section-heading {
+  margin-bottom: 18px;
+}
+.live-map-beta {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin-left: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #e8f5f6;
+  color: #075467;
+  font-size: .62rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+.live-vehicles-toolbar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 12px;
+  margin: 16px 0 18px;
+}
+.live-map-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  min-height: 28px;
+}
+#live-vehicles-status,
+#live-vehicles-count {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+}
+#live-vehicles-status[data-state="ok"]::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #16a36a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 106, .13);
+}
+#live-vehicles-count {
+  padding: 4px 10px;
+  border: 1px solid var(--line, #dce4e8);
+  border-radius: 7px;
+  background: var(--surface, #f5f8fa);
+  color: var(--ink, #0b1f33);
+  font-size: .84rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.live-map-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+}
+.live-map-actions .live-map-find-wrap {
+  flex: 0 1 320px;
+  width: min(320px, 100%);
+  min-width: 190px;
+}
+.live-map-actions #live-map-find-button,
+.live-map-actions #live-map-refresh {
+  flex: 0 0 auto;
+  min-height: 46px;
+  padding: 10px 18px;
+  border-radius: 10px;
+}
+.live-map-actions #live-map-refresh {
+  border: 1px solid var(--line, #dce4e8);
+  background: var(--card, #fff);
+  color: var(--ink, #0b1f33);
+  font-weight: 700;
+}
+.live-map-actions #live-map-refresh:hover:not(:disabled) {
+  border-color: #087a8f;
+  color: #075467;
+  background: #f0f8f9;
+}
+@media (max-width: 700px) {
+  .live-map-summary {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .live-map-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 9px;
+  }
+  .live-map-actions .live-map-find-wrap {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+  }
+  .live-map-actions #live-map-find-button,
+  .live-map-actions #live-map-refresh {
+    width: 100%;
+  }
+}
+:root[data-theme="dark"] .live-map-beta {
+  background: rgba(16, 160, 167, .16);
+  color: #75d4d8;
+}
+:root[data-theme="dark"] #live-vehicles-count {
+  background: var(--surface, #132b3d);
+  color: var(--ink, #f2f6f8);
+}
+:root[data-theme="dark"] .live-map-actions #live-map-refresh {
+  background: var(--card);
+  color: var(--ink);
+}
