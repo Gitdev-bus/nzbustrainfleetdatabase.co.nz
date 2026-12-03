@@ -187,7 +187,7 @@
 
     <section class="account-panel">
       <h2>Fleet Notifications</h2>
-      <p class="panel-intro">Choose the fleet changes you'd like NZBTFD to notify you about. These preferences are saved to your account; automatic email alerts are not active yet.</p>
+      <p class="panel-intro">Choose which fleet changes you'd like to receive. New alerts appear here, and email alerts will be sent when email delivery is configured.</p>
       <label class="toggle-row">
         <span><strong>New fleet additions</strong><small>New bus and train records added to the database</small></span>
         <input type="checkbox" id="notifyAdditions" checked>
@@ -198,6 +198,8 @@
       </label>
       <button class="account-button secondary" id="saveNotifications" type="button" style="margin-top:16px">Save Preferences</button>
       <p class="status-message" id="notificationStatus" role="status"></p>
+      <h3 style="margin:20px 0 8px">Recent Fleet Alerts</h3>
+      <div class="account-list" id="fleetNotificationsList"><p class="empty-state">Loading notifications…</p></div>
     </section>
 
     <section class="account-panel full settings-centre" id="account-settings">
@@ -466,6 +468,65 @@
     $("notifyRemovals").checked = data?.notify_removals ?? true;
   }
 
+
+  async function loadFleetNotifications() {
+    const list = $("fleetNotificationsList");
+    const { data, error } = await supabase.from("fleet_notifications")
+      .select("id,event_type,fleet_number,vehicle_type,details,created_at,read_at")
+      .eq("user_id", currentUser.id)
+      .order("created_at", { ascending:false })
+      .limit(30);
+    if (error) throw error;
+    list.replaceChildren();
+    if (!data?.length) {
+      addText(list, "p", "No fleet alerts yet. New additions and removals will appear here.", "empty-state");
+      return;
+    }
+    data.forEach(alert => {
+      const item = document.createElement("div");
+      item.className = "account-item";
+      const main = document.createElement("div");
+      main.className = "account-item-main";
+      const action = alert.event_type === "addition" ? "added to" : "removed from";
+      addText(main, "strong", alert.fleet_number + " " + action + " the database");
+      addText(main, "small", (alert.vehicle_type || "bus").toUpperCase() + (alert.details ? " · " + alert.details : "") + " · " + new Date(alert.created_at).toLocaleString());
+      item.appendChild(main);
+      if (!alert.read_at) {
+        const read = addText(item, "button", "Mark read", "small-button");
+        read.type = "button";
+        read.addEventListener("click", async () => {
+          const { error: updateError } = await supabase.from("fleet_notifications")
+            .update({ read_at: new Date().toISOString() }).eq("id", alert.id).eq("user_id", currentUser.id);
+          if (updateError) return setMessage("notificationStatus", updateError.message, true);
+          await loadFleetNotifications();
+        });
+      }
+      list.appendChild(item);
+    });
+  }
+
+  async function sendPendingFleetEmails() {
+    const { data, error } = await supabase.functions.invoke("send-fleet-notification-emails", { body: {} });
+    if (error) {
+      console.warn("Fleet email delivery is not available yet:", error.message);
+      return;
+    }
+    if (data?.setup_required) {
+      setMessage("notificationStatus", "In-app alerts are active. Email delivery still needs its sender configuration.");
+    } else if (data?.delivered) {
+      setMessage("notificationStatus", data.delivered + " fleet alert email(s) sent.");
+    }
+  }
+
+  let fleetNotificationChannel = null;
+  function subscribeToFleetNotifications() {
+    if (fleetNotificationChannel) supabase.removeChannel(fleetNotificationChannel);
+    fleetNotificationChannel = supabase.channel("fleet-notifications-" + currentUser.id)
+      .on("postgres_changes", { event:"INSERT", schema:"public", table:"fleet_notifications", filter:"user_id=eq." + currentUser.id }, async () => {
+        await loadFleetNotifications();
+        await sendPendingFleetEmails();
+      }).subscribe();
+  }
 
   async function loadRecentlyViewed() {
     const list = $("recentlyViewedList");
@@ -738,6 +799,9 @@
     try {
       await loadProfile();
       await loadAll();
+      await loadFleetNotifications();
+      subscribeToFleetNotifications();
+      await sendPendingFleetEmails();
       await loadRecentlyViewed();
       const defaultView=currentUser.user_metadata?.default_account_view;
       if(defaultView) {
