@@ -1174,7 +1174,7 @@ if (operatorLinks) {
       };
       addInfo("Fleet Number", info.label);
       addInfo("Route", info.routeName || info.routeId);
-      addInfo("Last stop", info.destination);
+      addInfo("Destination stop ID", info.destinationStopId);
       return popup;
     }
 
@@ -1203,6 +1203,18 @@ if (operatorLinks) {
         if (error) throw error;
         const feed = data?.response ?? data;
         const entities = Array.isArray(feed?.entity) ? feed.entity : [];
+        const tripUpdateFeed = data?.tripUpdates?.response ?? data?.tripUpdates ?? {};
+        const tripUpdateEntities = Array.isArray(tripUpdateFeed?.entity) ? tripUpdateFeed.entity : [];
+        const updatesByTripId = new Map();
+        for (const updateEntity of tripUpdateEntities) {
+          const tripId = updateEntity?.trip_update?.trip?.trip_id;
+          const stopUpdates = updateEntity?.trip_update?.stop_time_update;
+          if (!tripId || !Array.isArray(stopUpdates) || stopUpdates.length === 0) continue;
+          const finalStop = stopUpdates.reduce((latest, stop) =>
+            Number(stop?.stop_sequence ?? -1) > Number(latest?.stop_sequence ?? -1) ? stop : latest
+          , stopUpdates[0]);
+          if (finalStop?.stop_id) updatesByTripId.set(String(tripId), String(finalStop.stop_id));
+        }
         const seen = new Set();
 
         for (const item of entities) {
@@ -1220,10 +1232,9 @@ if (operatorLinks) {
           const bearing = hasBearing ? rawBearing % 360 : null;
           const heading = hasBearing ? directions[Math.round(bearing / 22.5) % 16] : null;
           const rawLabel = vehicle?.vehicle?.label?.trim() || "";
-          // AT sometimes supplies short numeric identifiers (e.g. 221/205),
-          // which are not reliable fleet numbers. Keep the vehicle marker but
-          // do not display those identifiers as fleet labels.
-          const label = /^\d{3}$/.test(rawLabel) ? "" : rawLabel;
+          // Numeric AT AVL labels are identifiers, not fleet numbers.
+          // Keep the vehicle marker, but only display alphanumeric fleet labels.
+          const label = !rawLabel || /^\d+$/.test(rawLabel) ? "" : rawLabel;
           const iconBearing = hasBearing ? Math.round(bearing / 10) * 10 % 360 : null;
           const iconKey = hasBearing ? "arrow-" + iconBearing : "dot";
 
@@ -1248,12 +1259,12 @@ if (operatorLinks) {
 
           const routeId = vehicle?.trip?.route_id || "";
           const routeNames = { "INN-202": "Inner Link" };
-          const destination = vehicle?.trip?.headsign || vehicle?.trip?.destination ||
-            vehicle?.destination || vehicle?.headsign || "";
+          const tripId = vehicle?.trip?.trip_id;
+          const destinationStopId = tripId ? updatesByTripId.get(String(tripId)) || "" : "";
 
           marker._liveInfo = {
             label, routeId, routeName: routeNames[routeId] || routeId,
-            destination
+            destinationStopId
           };
 
           if (label) {
