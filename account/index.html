@@ -803,12 +803,9 @@
       subscribeToFleetNotifications();
       await sendPendingFleetEmails();
       await loadRecentlyViewed();
-      const defaultView=currentUser.user_metadata?.default_account_view;
-      if(defaultView) {
-        const targetId=defaultView==="recentlyViewedList"?"recently-viewed-section":defaultView==="requestHistoryBody"?"change-history-section":defaultView;
-        const target=document.getElementById(targetId);
-        (target?.closest(".account-panel") || target)?.scrollIntoView({block:"start"});
-      }
+      // Do not automatically scroll to a saved dashboard section during page load.
+      // Delayed Supabase responses can otherwise pull the page away from the
+      // position the user has already scrolled to.
     } catch (error) {
       console.error(error);
       document.querySelectorAll(".status-message").forEach(node => {
