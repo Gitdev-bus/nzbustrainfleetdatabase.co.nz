@@ -1224,53 +1224,6 @@ if (operatorLinks) {
       );
     }
 
-    /*
-      if (!navigator.geolocation) {
-        window.alert("Your browser does not support location access.");
-        return;
-      }
-
-      locationButton.disabled = true;
-      locationButton.textContent = "Finding location…";
-      navigator.geolocation.getCurrentPosition(
-        position => {
-          const userLatLng = [
-            position.coords.latitude,
-            position.coords.longitude
-          ];
-
-          map.setView(userLatLng, Math.max(map.getZoom(), 14));
-
-          if (userLocationMarker) {
-            userLocationMarker.setLatLng(userLatLng);
-          } else {
-            userLocationMarker = L.circleMarker(userLatLng, {
-              radius: 9,
-              color: "#ffffff",
-              weight: 3,
-              fillColor: "#2878ff",
-              fillOpacity: 1
-            }).addTo(map);
-            userLocationMarker.bindTooltip("Your current location");
-          }
-
-          locationButton.disabled = false;
-          locationButton.textContent = "Current location";
-        },
-        error => {
-          const message = error.code === 1
-            ? "Location permission was denied. Allow location access in your browser to use this feature."
-            : error.code === 2
-              ? "Your current location could not be determined."
-              : "Location request timed out. Please try again.";
-          window.alert(message);
-          locationButton.disabled = false;
-          locationButton.textContent = "Current location";
-        },
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 }
-      );
-    }
-
     function showError(message) {
       statusEl.textContent = message;
       statusEl.dataset.state = "error";
