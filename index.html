@@ -1261,7 +1261,7 @@ if (operatorLinks) {
               marker.setTooltipContent(label);
             } else {
               marker.bindTooltip(label, {
-                permanent: false,
+                permanent: true,
                 interactive: true,
                 direction: "top",
                 offset: [0, -10],
@@ -1306,15 +1306,6 @@ if (operatorLinks) {
         }
       }
     }
-
-    map.on("zoomend", () => {
-      const showLabels = map.getZoom() >= 13;
-      for (const marker of markerById.values()) {
-        if (!marker.getTooltip()) continue;
-        if (showLabels) marker.openTooltip();
-        else marker.closeTooltip();
-      }
-    });
 
     refreshButton?.addEventListener("click", refreshVehicles);
     refreshVehicles();
