@@ -1207,17 +1207,8 @@ if (operatorLinks) {
         const tripUpdateFeed = data?.tripUpdates?.response ?? data?.tripUpdates ?? {};
         const stopNames = data?.stopNames && typeof data.stopNames === "object" ? data.stopNames : {};
         const routeNames = data?.routeNames && typeof data.routeNames === "object" ? data.routeNames : {};
+        const tripHeadsigns = data?.tripHeadsigns && typeof data.tripHeadsigns === "object" ? data.tripHeadsigns : {};
         const tripUpdateEntities = Array.isArray(tripUpdateFeed?.entity) ? tripUpdateFeed.entity : [];
-        const updatesByTripId = new Map();
-        for (const updateEntity of tripUpdateEntities) {
-          const tripId = updateEntity?.trip_update?.trip?.trip_id;
-          const stopUpdates = updateEntity?.trip_update?.stop_time_update;
-          if (!tripId || !Array.isArray(stopUpdates) || stopUpdates.length === 0) continue;
-          const finalStop = stopUpdates.reduce((latest, stop) =>
-            Number(stop?.stop_sequence ?? -1) > Number(latest?.stop_sequence ?? -1) ? stop : latest
-          , stopUpdates[0]);
-          if (finalStop?.stop_id) updatesByTripId.set(String(tripId), String(finalStop.stop_id));
-        }
         const seen = new Set();
 
         for (const item of entities) {
@@ -1262,8 +1253,7 @@ if (operatorLinks) {
 
           const routeId = String(vehicle?.trip?.route_id || "");
           const tripId = vehicle?.trip?.trip_id;
-          const destinationStopId = tripId ? updatesByTripId.get(String(tripId)) || "" : "";
-          const destination = destinationStopId ? stopNames[destinationStopId] || "" : "";
+          const destination = tripId ? String(tripHeadsigns[String(tripId)] || "").trim() : "";
           const routeName = routeNames[routeId] || "";
 
           marker._liveInfo = {
