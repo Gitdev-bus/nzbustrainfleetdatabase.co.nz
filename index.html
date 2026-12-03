@@ -1219,7 +1219,11 @@ if (operatorLinks) {
           const hasBearing = Number.isFinite(rawBearing) && rawBearing >= 0 && rawBearing <= 360;
           const bearing = hasBearing ? rawBearing % 360 : null;
           const heading = hasBearing ? directions[Math.round(bearing / 22.5) % 16] : null;
-          const label = vehicle?.vehicle?.label?.trim() || "";
+          const rawLabel = vehicle?.vehicle?.label?.trim() || "";
+          // AT sometimes supplies short numeric identifiers (e.g. 221/205),
+          // which are not reliable fleet numbers. Keep the vehicle marker but
+          // do not display those identifiers as fleet labels.
+          const label = /^\d{3}$/.test(rawLabel) ? "" : rawLabel;
           const iconBearing = hasBearing ? Math.round(bearing / 10) * 10 % 360 : null;
           const iconKey = hasBearing ? "arrow-" + iconBearing : "dot";
 
