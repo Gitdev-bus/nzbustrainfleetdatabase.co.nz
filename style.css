@@ -1758,6 +1758,12 @@ body:has(.settings-page) .settings-page {
 .live-vehicles-toolbar {
   align-items: center;
 }
+.live-map-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .live-map-refresh-button {
   display: inline-flex;
   align-items: center;
