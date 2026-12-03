@@ -176,7 +176,10 @@
     <span id="live-vehicles-count">Waiting for vehicle positions</span>
     <button class="live-map-refresh-button" id="live-map-refresh" type="button">Refresh now</button>
   </div>
-  <div id="live-vehicle-map" aria-label="Map showing live Auckland public transport vehicle positions"></div>
+  <div class="live-map-container">
+    <div id="live-vehicle-map" aria-label="Map showing live Auckland public transport vehicle positions"></div>
+    <button class="live-map-location-button" id="live-map-location" type="button" title="Go to current location" aria-label="Go to current location">◎</button>
+  </div>
   <p class="live-vehicles-note">Markers use Auckland Transport's feed vehicle IDs. These are AVL identifiers and are not necessarily fleet numbers. Positions refresh approximately every 10 seconds.</p>
 </section>
 
@@ -1161,21 +1164,11 @@ if (operatorLinks) {
     const refreshButton = document.getElementById("live-map-refresh");
     let userLocationMarker = null;
 
-    // Add a Google Maps-style current-location control directly over the map.
-    const locationControl = L.control({ position: "topleft" });
-    locationControl.onAdd = () => {
-      const container = L.DomUtil.create("div", "leaflet-bar live-map-location-control");
-      const button = L.DomUtil.create("button", "", container);
-      button.type = "button";
-      button.id = "live-map-location";
-      button.title = "Go to current location";
-      button.setAttribute("aria-label", "Go to current location");
-      button.textContent = "◎";
-      L.DomEvent.disableClickPropagation(container);
-      L.DomEvent.on(button, "click", () => findCurrentLocation(button));
-      return container;
-    };
-    locationControl.addTo(map);
+    const locationButton = document.getElementById("live-map-location");
+    if (locationButton) {
+      L.DomEvent.disableClickPropagation(locationButton);
+      L.DomEvent.on(locationButton, "click", () => findCurrentLocation(locationButton));
+    }
 
     function findCurrentLocation(locationButton) {
       if (!navigator.geolocation) {
