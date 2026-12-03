@@ -1190,16 +1190,46 @@ if (operatorLinks) {
 
         markers.clearLayers();
         valid.forEach(item => {
-          const marker = L.circleMarker([item.lat, item.lon], {
-            radius: 5, weight: 1, color: "#ffffff", fillColor: "#087a8f",
-            fillOpacity: 0.9
-          });
           const routeId = item.vehicle?.trip?.route_id;
+          const rawBearing = Number(item.position?.bearing);
+          const hasBearing = Number.isFinite(rawBearing) && rawBearing >= 0 && rawBearing <= 360;
+          const bearing = hasBearing ? rawBearing % 360 : null;
+          const directions = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
+            "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+          const heading = hasBearing
+            ? directions[Math.round(bearing / 22.5) % 16]
+            : null;
+
+          let marker;
+          if (hasBearing) {
+            const arrowIcon = L.divIcon({
+              className: "live-vehicle-direction-icon",
+              html: '<span style="display:block;color:#075467;font-size:22px;font-weight:800;line-height:24px;text-shadow:-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff,1px 1px 0 #fff;transform:rotate(' + bearing + 'deg)">↑</span>',
+              iconSize: [24, 24],
+              iconAnchor: [12, 12]
+            });
+            marker = L.marker([item.lat, item.lon], { icon: arrowIcon });
+          } else {
+            marker = L.circleMarker([item.lat, item.lon], {
+              radius: 5, weight: 1, color: "#ffffff", fillColor: "#087a8f",
+              fillOpacity: 0.9
+            });
+          }
+
           const popup = document.createElement("div");
           if (routeId) {
             const route = document.createElement("div");
             route.textContent = "Route: " + routeId;
             popup.appendChild(route);
+          }
+          if (hasBearing) {
+            const direction = document.createElement("div");
+            direction.textContent = "Heading: " + heading + " (" + Math.round(bearing) + "°)";
+            popup.appendChild(direction);
+          } else {
+            const direction = document.createElement("div");
+            direction.textContent = "Heading: Not provided";
+            popup.appendChild(direction);
           }
           marker.bindPopup(popup).addTo(markers);
         });
