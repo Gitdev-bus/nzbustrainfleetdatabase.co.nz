@@ -176,8 +176,8 @@
     <span id="live-vehicles-count">Waiting for vehicle positions</span>
     <div class="live-map-actions">
       <label class="live-map-find-wrap" for="live-map-find-input">
-        <span>Find vehicle</span>
-        <input id="live-map-find-input" type="search" placeholder="Fleet number, e.g. HE256" autocomplete="off">
+        <span aria-hidden="true">⌕</span>
+        <input id="live-map-find-input" type="search" aria-label="Find a live vehicle by fleet number" placeholder="Find vehicle (e.g. HE256)" autocomplete="off">
       </label>
       <button class="live-map-refresh-button" id="live-map-find-button" type="button">Find</button>
       <button class="live-map-refresh-button" id="live-map-refresh" type="button">Refresh now</button>
