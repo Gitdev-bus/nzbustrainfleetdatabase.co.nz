@@ -1204,6 +1204,7 @@ if (operatorLinks) {
         const entities = Array.isArray(feed?.entity) ? feed.entity : [];
         const tripUpdateFeed = data?.tripUpdates?.response ?? data?.tripUpdates ?? {};
         const stopNames = data?.stopNames && typeof data.stopNames === "object" ? data.stopNames : {};
+        const routeNames = data?.routeNames && typeof data.routeNames === "object" ? data.routeNames : {};
         const tripUpdateEntities = Array.isArray(tripUpdateFeed?.entity) ? tripUpdateFeed.entity : [];
         const updatesByTripId = new Map();
         for (const updateEntity of tripUpdateEntities) {
@@ -1231,10 +1232,10 @@ if (operatorLinks) {
           const hasBearing = Number.isFinite(rawBearing) && rawBearing >= 0 && rawBearing <= 360;
           const bearing = hasBearing ? rawBearing % 360 : null;
           const heading = hasBearing ? directions[Math.round(bearing / 22.5) % 16] : null;
-          const rawLabel = vehicle?.vehicle?.label?.trim() || "";
-          // Numeric AT AVL labels are identifiers, not fleet numbers.
-          // Keep the vehicle marker, but only display alphanumeric fleet labels.
-          const label = !rawLabel || /^\d+$/.test(rawLabel) ? "" : rawLabel;
+          const rawLabel = String(vehicle?.vehicle?.label || "").trim();
+          // Only show genuine fleet-style labels (letters followed by numbers).
+          // Hide numeric AVL identifiers such as 205 and 221, including other variants.
+          const label = /^[A-Za-z]{1,4}\d+[A-Za-z]?$/.test(rawLabel) ? rawLabel : "";
           const iconBearing = hasBearing ? Math.round(bearing / 10) * 10 % 360 : null;
           const iconKey = hasBearing ? "arrow-" + iconBearing : "dot";
 
@@ -1257,16 +1258,15 @@ if (operatorLinks) {
             }
           }
 
-          const routeId = vehicle?.trip?.route_id || "";
-          const routeNames = { "INN-202": "Inner Link" };
+          const routeId = String(vehicle?.trip?.route_id || "");
           const tripId = vehicle?.trip?.trip_id;
           const destinationStopId = tripId ? updatesByTripId.get(String(tripId)) || "" : "";
-          const destination = destinationStopId ? stopNames[destinationStopId] || destinationStopId : "";
-          const routeName = routeNames[routeId] || routeId;
+          const destination = destinationStopId ? stopNames[destinationStopId] || "" : "";
+          const routeName = routeNames[routeId] || "";
 
           marker._liveInfo = {
             label, routeId, routeName,
-            routeDestination: destination ? routeName + " to " + destination : routeName
+            routeDestination: routeName && destination ? routeName + " to " + destination : routeName || destination || "Not available"
           };
 
           if (label) {
