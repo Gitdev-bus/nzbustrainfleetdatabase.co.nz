@@ -1167,31 +1167,14 @@ if (operatorLinks) {
 
     function makePopup(info) {
       const popup = document.createElement("div");
-      const title = document.createElement("strong");
-      title.textContent = info.label ? "Vehicle " + info.label : "Vehicle information";
-      popup.appendChild(title);
       const addInfo = (name, value) => {
-        if (value === null || value === undefined || value === "") return;
         const row = document.createElement("div");
-        row.textContent = name + ": " + value;
+        row.textContent = name + ": " + (value || "Not available");
         popup.appendChild(row);
       };
-      addInfo("AT vehicle ID", info.id);
-      addInfo("Route", info.routeId);
-      addInfo("Heading", info.heading ? info.heading + " (" + Math.round(info.bearing) + "°)" : "Not provided");
-      if (Number.isFinite(info.speed) && info.speed >= 0) addInfo("Speed", (info.speed * 3.6).toFixed(1) + " km/h");
-      addInfo("Trip", info.tripId);
-      addInfo("Stop", info.stopId);
-      if (info.currentStatus !== undefined && info.currentStatus !== null) {
-        const names = ["Incoming at stop", "Stopped at stop", "In transit"];
-        addInfo("Vehicle status", names[Number(info.currentStatus)] || String(info.currentStatus));
-      }
-      if (Number.isFinite(info.timestamp) && info.timestamp > 0) {
-        addInfo("Last reported", new Date(info.timestamp * 1000).toLocaleTimeString("en-NZ", {
-          hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
-        }));
-      }
-      addInfo("Position", info.lat.toFixed(5) + ", " + info.lon.toFixed(5));
+      addInfo("Fleet Number", info.label);
+      addInfo("Route", info.routeName || info.routeId);
+      addInfo("Last stop", info.destination);
       return popup;
     }
 
@@ -1259,11 +1242,14 @@ if (operatorLinks) {
             }
           }
 
+          const routeId = vehicle?.trip?.route_id || "";
+          const routeNames = { "INN-202": "Inner Link" };
+          const destination = vehicle?.trip?.headsign || vehicle?.trip?.destination ||
+            vehicle?.destination || vehicle?.headsign || "";
+
           marker._liveInfo = {
-            id, label, routeId: vehicle?.trip?.route_id, heading, bearing,
-            speed: Number(position?.speed), tripId: vehicle?.trip?.trip_id,
-            stopId: vehicle?.stop_id, currentStatus: vehicle?.current_status,
-            timestamp: Number(vehicle?.timestamp), lat, lon
+            label, routeId, routeName: routeNames[routeId] || routeId,
+            destination
           };
 
           if (label) {
