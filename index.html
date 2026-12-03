@@ -878,7 +878,7 @@ function getRecentRecords(records, dateField) {
   });
 }
 
-function renderRecentRecords(records, type, dateLabel, bodyId, dateField) {
+function renderRecentRecords(records, type, dateLabel, bodyId, emptyMessage) {
   const body = document.getElementById(bodyId);
   const matchingRecords = records.filter(vehicle => (vehicle.type || "bus") === type);
 
@@ -890,19 +890,25 @@ function renderRecentRecords(records, type, dateLabel, bodyId, dateField) {
         <td>${vehicle[dateLabel]}</td>
       </tr>
     `).join("");
+  } else {
+    body.innerHTML = `
+      <tr class="no-recent-additions-message">
+        <td colspan="3">${emptyMessage}</td>
+      </tr>
+    `;
   }
 }
 
 const activeRecentAdditions = getRecentRecords(recentVehicleAdditions, "addedAt");
-renderRecentRecords(activeRecentAdditions, "bus", "firstSeen", "recentBusAdditionsBody", "addedAt");
-renderRecentRecords(activeRecentAdditions, "train", "firstSeen", "recentTrainAdditionsBody", "addedAt");
+renderRecentRecords(activeRecentAdditions, "bus", "firstSeen", "recentBusAdditionsBody", "No vehicles added in the last 7 days.");
+renderRecentRecords(activeRecentAdditions, "train", "firstSeen", "recentTrainAdditionsBody", "No vehicles added in the last 7 days.");
 
 const activeRecentRemovals = getRecentRecords(recentVehicleRemovals, "removedAt");
-renderRecentRecords(activeRecentRemovals, "bus", "removed", "recentBusRemovalsBody", "removedAt");
-renderRecentRecords(activeRecentRemovals, "train", "removed", "recentTrainRemovalsBody", "removedAt");
+renderRecentRecords(activeRecentRemovals, "bus", "removed", "recentBusRemovalsBody", "No vehicles removed in the last 7 days.");
+renderRecentRecords(activeRecentRemovals, "train", "removed", "recentTrainRemovalsBody", "No vehicles removed in the last 7 days.");
 
 const activeRecentUpdates = getRecentRecords(recentVehicleUpdates, "updatedAt");
-function renderRecentUpdates(type, bodyId, emptyLabel) {
+function renderRecentUpdates(type, bodyId) {
   const body = document.getElementById(bodyId);
   const matching = activeRecentUpdates.filter(vehicle => (vehicle.type || "bus") === type);
   if (matching.length > 0) {
@@ -913,10 +919,16 @@ function renderRecentUpdates(type, bodyId, emptyLabel) {
         <td>${vehicle.updated}</td>
       </tr>
     `).join("");
+  } else {
+    body.innerHTML = `
+      <tr class="no-recent-additions-message">
+        <td colspan="3">No vehicles updated in the last 7 days.</td>
+      </tr>
+    `;
   }
 }
-renderRecentUpdates("bus", "recentBusUpdatesBody", "No recent bus updates");
-renderRecentUpdates("train", "recentTrainUpdatesBody", "No recent train updates");
+renderRecentUpdates("bus", "recentBusUpdatesBody");
+renderRecentUpdates("train", "recentTrainUpdatesBody");
 
 document.getElementById("vehicleCount").textContent = records.length;
 document.getElementById("categoryCount").textContent = categoryNames.length;
