@@ -1922,3 +1922,96 @@ body:has(.settings-page) .settings-page {
   .live-map-find-wrap { flex: 1 1 100%; }
   .live-map-find-wrap input { flex: 1; width: auto; }
 }
+
+
+/* Match the live-map search controls to the NZBTFD database styling */
+.live-vehicles-toolbar {
+  align-items: center;
+}
+.live-map-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.live-map-find-wrap {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: min(340px, 100%);
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--line, #dce4e8);
+  border-radius: 11px;
+  background: var(--card, #fff);
+  color: var(--muted, #52616b);
+  box-shadow: none;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.live-map-find-wrap > span {
+  flex: 0 0 auto;
+  font-size: 1.45rem;
+  line-height: 1;
+  color: var(--accent-dark, #075467);
+}
+.live-map-find-wrap input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink, #0b1f33);
+  box-shadow: none;
+  font: inherit;
+}
+.live-map-find-wrap input:focus {
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+}
+.live-map-find-wrap:focus-within {
+  border-color: #82bbc4;
+  box-shadow: 0 0 0 3px rgba(8, 122, 143, .1);
+  outline: 0;
+}
+#live-map-find-button {
+  min-height: 46px;
+  padding: 10px 20px;
+  border: 1px solid #087a8f;
+  border-radius: 11px;
+  background: #087a8f;
+  color: #fff;
+  font-weight: 800;
+  box-shadow: none;
+}
+#live-map-find-button:hover:not(:disabled) {
+  background: #075467;
+  border-color: #075467;
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(7, 84, 103, .16);
+}
+.live-map-find-status {
+  flex-basis: 100%;
+  min-height: 1.2em;
+  margin-top: 2px;
+  color: var(--muted, #52616b);
+  font-size: .84rem;
+}
+:root[data-theme="dark"] .live-map-find-wrap {
+  background: var(--card);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .live-map-find-wrap input {
+  background: transparent;
+  color: var(--ink);
+}
+@media (max-width: 700px) {
+  .live-map-actions { width: 100%; }
+  .live-map-find-wrap { flex: 1 1 100%; width: 100%; }
+  #live-map-find-button { flex: 1 1 auto; }
+}
