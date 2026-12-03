@@ -900,15 +900,15 @@ function renderRecentRecords(records, type, dateLabel, bodyId, emptyMessage) {
 }
 
 const activeRecentAdditions = getRecentRecords(recentVehicleAdditions, "addedAt");
-renderRecentRecords(activeRecentAdditions, "bus", "firstSeen", "recentBusAdditionsBody", "No vehicles added in the last 7 days.");
-renderRecentRecords(activeRecentAdditions, "train", "firstSeen", "recentTrainAdditionsBody", "No vehicles added in the last 7 days.");
+renderRecentRecords(activeRecentAdditions, "bus", "firstSeen", "recentBusAdditionsBody", "No buses added in the last 7 days.");
+renderRecentRecords(activeRecentAdditions, "train", "firstSeen", "recentTrainAdditionsBody", "No trains added in the last 7 days.");
 
 const activeRecentRemovals = getRecentRecords(recentVehicleRemovals, "removedAt");
-renderRecentRecords(activeRecentRemovals, "bus", "removed", "recentBusRemovalsBody", "No vehicles removed in the last 7 days.");
-renderRecentRecords(activeRecentRemovals, "train", "removed", "recentTrainRemovalsBody", "No vehicles removed in the last 7 days.");
+renderRecentRecords(activeRecentRemovals, "bus", "removed", "recentBusRemovalsBody", "No buses removed in the last 7 days.");
+renderRecentRecords(activeRecentRemovals, "train", "removed", "recentTrainRemovalsBody", "No trains removed in the last 7 days.");
 
 const activeRecentUpdates = getRecentRecords(recentVehicleUpdates, "updatedAt");
-function renderRecentUpdates(type, bodyId) {
+function renderRecentUpdates(type, bodyId, emptyMessage) {
   const body = document.getElementById(bodyId);
   const matching = activeRecentUpdates.filter(vehicle => (vehicle.type || "bus") === type);
   if (matching.length > 0) {
@@ -922,13 +922,13 @@ function renderRecentUpdates(type, bodyId) {
   } else {
     body.innerHTML = `
       <tr class="no-recent-additions-message">
-        <td colspan="3">No vehicles updated in the last 7 days.</td>
+        <td colspan="3">${emptyMessage}</td>
       </tr>
     `;
   }
 }
-renderRecentUpdates("bus", "recentBusUpdatesBody");
-renderRecentUpdates("train", "recentTrainUpdatesBody");
+renderRecentUpdates("bus", "recentBusUpdatesBody", "No buses updated in the last 7 days.");
+renderRecentUpdates("train", "recentTrainUpdatesBody", "No trains updated in the last 7 days.");
 
 document.getElementById("vehicleCount").textContent = records.length;
 document.getElementById("categoryCount").textContent = categoryNames.length;
