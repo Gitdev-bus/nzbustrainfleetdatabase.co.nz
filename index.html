@@ -1324,12 +1324,6 @@ if (operatorLinks) {
               : withoutVia;
           }
           const routeName = routeNames[routeId] || "";
-          const routeCode = (routeName || routeId).trim().toUpperCase();
-          if (routeCode === "72X") {
-            destination = "Botany (Express)";
-          } else if (routeCode === "72C" || routeCode === "72M") {
-            destination = "Botany";
-          }
 
           marker._liveInfo = {
             label,
