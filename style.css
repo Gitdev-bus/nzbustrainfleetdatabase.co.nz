@@ -1874,3 +1874,51 @@ body:has(.settings-page) .settings-page {
   opacity: .65;
   cursor: wait;
 }
+
+
+/* Find a vehicle on the live map */
+.live-map-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.live-map-find-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid #cbdde0;
+  border-radius: 999px;
+  background: #fff;
+  color: #075467;
+  font-size: .88rem;
+  font-weight: 700;
+}
+.live-map-find-wrap input {
+  width: min(220px, 48vw);
+  min-width: 125px;
+  padding: 8px 2px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #0b1f33;
+  font: inherit;
+  font-weight: 500;
+}
+.live-map-find-wrap:focus-within {
+  outline: 3px solid rgba(8, 122, 143, .18);
+  border-color: #087a8f;
+}
+.live-map-find-status {
+  flex-basis: 100%;
+  min-height: 1.2em;
+  font-size: .84rem;
+  color: var(--muted, #52616b);
+}
+@media (max-width: 700px) {
+  .live-map-actions { width: 100%; }
+  .live-map-find-wrap { flex: 1 1 100%; }
+  .live-map-find-wrap input { flex: 1; width: auto; }
+}
