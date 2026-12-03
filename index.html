@@ -1167,12 +1167,8 @@ if (operatorLinks) {
 
     function makePopup(info) {
       const popup = document.createElement("div");
-      popup.style.maxWidth = "240px";
-      popup.style.whiteSpace = "normal";
-      popup.style.overflowWrap = "anywhere";
       const addInfo = (name, value) => {
         const row = document.createElement("div");
-        row.style.lineHeight = "1.4";
         row.textContent = name + ": " + (value || "Not available");
         popup.appendChild(row);
       };
