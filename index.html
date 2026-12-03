@@ -169,10 +169,10 @@
 <section class="live-vehicles-section" id="live-vehicles">
   <div class="section-heading">
     <div><h2>Live Auckland Public Transport</h2></div>
-    <p class="muted">Vehicle positions supplied by Auckland Transport's realtime feed.</p>
+    <p class="muted">Real-time bus and train positions across Auckland.</p>
   </div>
   <div class="live-vehicles-toolbar">
-    <span id="live-vehicles-status" role="status">Connecting to Auckland Transport…</span>
+    <span id="live-vehicles-status" role="status">Connecting to live vehicle feed…</span>
     <span id="live-vehicles-count">Waiting for vehicle positions</span>
     <div class="live-map-actions">
       <label class="live-map-find-wrap" for="live-map-find-input">
@@ -188,7 +188,7 @@
     <div id="live-vehicle-map" aria-label="Map showing live Auckland public transport vehicle positions"></div>
     <button class="live-map-location-button" id="live-map-location" type="button" title="Go to current location" aria-label="Go to current location">◎</button>
   </div>
-  <p class="live-vehicles-note">Markers use Auckland Transport's feed vehicle IDs. These are AVL identifiers and are not necessarily fleet numbers. Positions refresh approximately every 10 seconds.</p>
+  <p class="live-vehicles-note">Markers use live-feed vehicle IDs. These are AVL identifiers and are not necessarily fleet numbers. Positions refresh approximately every 10 seconds.</p>
 </section>
 
 <section class="latest-fleet-updates" id="latestFleetUpdates">
@@ -1417,7 +1417,7 @@ if (operatorLinks) {
         }
 
         countEl.textContent = seen.size.toLocaleString() + " vehicle positions";
-        statusEl.textContent = "Connected to Auckland Transport";
+        statusEl.textContent = "Live vehicle feed connected";
         statusEl.dataset.state = "ok";
       } catch (error) {
         console.error("Live vehicle map:", error);
