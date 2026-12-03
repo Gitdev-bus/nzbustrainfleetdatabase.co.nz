@@ -1228,31 +1228,69 @@ if (operatorLinks) {
           }
 
           const popup = document.createElement("div");
-          if (label) {
-            const fleet = document.createElement("strong");
-            fleet.textContent = "AT label: " + label;
-            popup.appendChild(fleet);
+          const popupTitle = document.createElement("strong");
+          popupTitle.textContent = label ? "Vehicle " + label : "Vehicle information";
+          popup.appendChild(popupTitle);
+
+          const addInfo = (name, value) => {
+            if (value === null || value === undefined || value === "") return;
+            const row = document.createElement("div");
+            row.textContent = name + ": " + value;
+            popup.appendChild(row);
+          };
+
+          addInfo("AT vehicle ID", id);
+          addInfo("Route", routeId);
+          addInfo("Heading", hasBearing ? heading + " (" + Math.round(bearing) + "°)" : "Not provided");
+
+          const speed = Number(position?.speed);
+          if (Number.isFinite(speed) && speed >= 0) {
+            addInfo("Speed", (speed * 3.6).toFixed(1) + " km/h");
           }
-          if (routeId) {
-            const route = document.createElement("div");
-            route.textContent = "Route: " + routeId;
-            popup.appendChild(route);
+
+          const tripId = vehicle?.trip?.trip_id;
+          addInfo("Trip", tripId);
+          addInfo("Stop", vehicle?.stop_id);
+
+          const currentStatus = vehicle?.current_status;
+          const statusNames = ["Incoming at stop", "Stopped at stop", "In transit"];
+          if (currentStatus !== undefined && currentStatus !== null) {
+            addInfo("Vehicle status", statusNames[Number(currentStatus)] || String(currentStatus));
           }
-          const direction = document.createElement("div");
-          direction.textContent = hasBearing
-            ? "Heading: " + heading + " (" + Math.round(bearing) + "°)"
-            : "Heading: Not provided";
-          popup.appendChild(direction);
+
+          const timestamp = Number(vehicle?.timestamp);
+          if (Number.isFinite(timestamp) && timestamp > 0) {
+            addInfo("Last reported", new Date(timestamp * 1000).toLocaleTimeString("en-NZ", {
+              hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+            }));
+          }
+          addInfo("Position", lat.toFixed(5) + ", " + lon.toFixed(5));
+
           if (marker.getPopup()) marker.setPopupContent(popup);
           else marker.bindPopup(popup);
 
           if (label) {
-            if (marker.getTooltip()) marker.setTooltipContent(label);
-            else marker.bindTooltip(label, {
-              permanent: true,
-              direction: "top",
-              offset: [0, -10],
-              className: "live-vehicle-fleet-label"
+            if (marker.getTooltip()) {
+              marker.setTooltipContent(label);
+            } else {
+              marker.bindTooltip(label, {
+                permanent: true,
+                interactive: true,
+                direction: "top",
+                offset: [0, -10],
+                className: "live-vehicle-fleet-label"
+              });
+            }
+            marker.off("tooltipopen");
+            marker.on("tooltipopen", event => {
+              const tooltipElement = event.tooltip.getElement();
+              if (tooltipElement && !tooltipElement.dataset.popupClickBound) {
+                tooltipElement.dataset.popupClickBound = "true";
+                tooltipElement.addEventListener("click", clickEvent => {
+                  L.DomEvent.stopPropagation(clickEvent);
+                  marker.openPopup();
+                });
+              }
             });
           } else if (marker.getTooltip()) {
             marker.unbindTooltip();
