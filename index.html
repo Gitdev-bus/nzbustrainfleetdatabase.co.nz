@@ -176,7 +176,7 @@
     <span id="live-vehicles-count">Waiting for vehicle positions</span>
   </div>
   <div id="live-vehicle-map" aria-label="Map showing live Auckland public transport vehicle positions"></div>
-  <p class="live-vehicles-note">Markers use Auckland Transport's feed vehicle IDs. These are AVL identifiers and are not necessarily fleet numbers. Positions refresh approximately every 30 seconds.</p>
+  <p class="live-vehicles-note">Markers use Auckland Transport's feed vehicle IDs. These are AVL identifiers and are not necessarily fleet numbers. Positions refresh approximately every 10 seconds.</p>
 </section>
 
 <section class="latest-fleet-updates" id="latestFleetUpdates">
@@ -1245,7 +1245,7 @@ if (operatorLinks) {
     }
 
     refreshVehicles();
-    window.setInterval(refreshVehicles, 30000);
+    window.setInterval(refreshVehicles, 10000);
     setTimeout(() => map.invalidateSize(), 250);
   } else {
     showError("The map library could not be loaded.");
