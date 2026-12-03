@@ -1253,7 +1253,15 @@ if (operatorLinks) {
 
           const routeId = String(vehicle?.trip?.route_id || "");
           const tripId = vehicle?.trip?.trip_id;
-          const destination = tripId ? String(tripHeadsigns[String(tripId)] || "").trim() : "";
+          const headsign = tripId ? String(tripHeadsigns[String(tripId)] || "").trim() : "";
+          let destination = headsign;
+          if (headsign) {
+            const withoutVia = headsign.split(/\\s+via\\s+/i)[0].trim();
+            const toMatches = [...withoutVia.matchAll(/\\bto\\s+/gi)];
+            destination = toMatches.length
+              ? withoutVia.slice(toMatches[toMatches.length - 1].index + toMatches[toMatches.length - 1][0].length).trim()
+              : withoutVia;
+          }
           const routeName = routeNames[routeId] || "";
 
           marker._liveInfo = {
