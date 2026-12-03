@@ -1813,3 +1813,21 @@ body:has(.settings-page) .settings-page {
   background: #087a8f;
   box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
 }
+
+
+/* Fleet number labels on live map — match NZBTFD button styling */
+.live-vehicle-fleet-label {
+  padding: 5px 11px !important;
+  border: 1px solid #c4e2e5 !important;
+  border-radius: 999px !important;
+  background: #e8f5f6 !important;
+  color: var(--accent-dark) !important;
+  font-family: inherit !important;
+  font-size: 12px !important;
+  font-weight: 850 !important;
+  line-height: 1.25 !important;
+  box-shadow: 0 5px 18px rgba(9, 51, 62, .12) !important;
+}
+.live-vehicle-fleet-label::before {
+  border-top-color: #c4e2e5 !important;
+}
