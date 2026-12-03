@@ -49,7 +49,7 @@
   <meta name="twitter:image"
     content="https://gitdev-bus.github.io/nzbustrainfleetdatabase.com/nzbustfd-logo-512.png">
 
-  <link rel="stylesheet" href="./style.css?v=live-map-ui-3">
+  <link rel="stylesheet" href="./style.css?v=live-map-ui-4">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <script src="./theme.js" defer></script>
 </head>
@@ -1381,6 +1381,20 @@ if (operatorLinks) {
           // once the service is displaying Domestic.
           if (/^Airport Link$/i.test(destination)) destination = "Airport";
           else if (/^Domestic$/i.test(destination)) destination = "Manukau";
+
+          // Once an AirportLink bus has passed its scheduled Domestic terminal stop,
+          // show its onward destination back towards Manukau.
+          const domesticStopSequences = data?.tripDomesticStopSequences && typeof data.tripDomesticStopSequences === "object"
+            ? data.tripDomesticStopSequences
+            : {};
+          const currentStopSequence = Number(vehicle?.current_stop_sequence);
+          const domesticStopSequence = Number(domesticStopSequences[String(tripId)]);
+          if (/^Airport$/i.test(destination) &&
+              Number.isFinite(currentStopSequence) &&
+              Number.isFinite(domesticStopSequence) &&
+              currentStopSequence > domesticStopSequence) {
+            destination = "Manukau";
+          }
 
           const routeName = routeNames[routeId] || "";
 
