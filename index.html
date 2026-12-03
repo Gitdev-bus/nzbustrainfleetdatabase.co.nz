@@ -1258,7 +1258,7 @@ if (operatorLinks) {
         row.textContent = name + ": " + (value || "Not available");
         popup.appendChild(row);
       };
-      if (info.label) addInfo("Fleet Number", info.label);
+      if (info.label) addInfo(info.labelName || "Fleet Number", info.label);
       const route = info.routeName || info.routeId || "";
       const destination = info.destination || "";
       addInfo("Route", route && destination ? route + " to " + destination : route || "Not available");
@@ -1293,6 +1293,7 @@ if (operatorLinks) {
         const tripUpdateFeed = data?.tripUpdates?.response ?? data?.tripUpdates ?? {};
         const stopNames = data?.stopNames && typeof data.stopNames === "object" ? data.stopNames : {};
         const routeNames = data?.routeNames && typeof data.routeNames === "object" ? data.routeNames : {};
+        const routeTypes = data?.routeTypes && typeof data.routeTypes === "object" ? data.routeTypes : {};
         const tripHeadsigns = data?.tripHeadsigns && typeof data.tripHeadsigns === "object" ? data.tripHeadsigns : {};
         const tripUpdateEntities = Array.isArray(tripUpdateFeed?.entity) ? tripUpdateFeed.entity : [];
         const seen = new Set();
@@ -1311,14 +1312,21 @@ if (operatorLinks) {
           const hasBearing = Number.isFinite(rawBearing) && rawBearing >= 0 && rawBearing <= 360;
           const bearing = hasBearing ? rawBearing % 360 : null;
           const heading = hasBearing ? directions[Math.round(bearing / 22.5) % 16] : null;
+          const routeId = String(vehicle?.trip?.route_id || "");
+          const routeType = Number(routeTypes[routeId]);
+          // GTFS route_type 2 is rail; 100–199 are extended rail route types.
+          const isRailRoute = routeType === 2 || (routeType >= 100 && routeType < 200);
           const rawLabel = String(vehicle?.vehicle?.label || "").trim();
-          // Only show genuine fleet-style labels (letters followed by numbers).
-          // Remove AT's zero-padding from the numeric fleet number (e.g. HE0246 -> HE246).
-          // Hide numeric AVL identifiers such as 205 and 221.
+          // AT often omits vehicle.label for trains and supplies their AVL ID instead.
+          // Keep bus AVL IDs hidden; only use a non-numeric ID as a train marker label.
           const labelMatch = rawLabel.match(/^([A-Za-z]{1,4})0*(\d+)([A-Za-z]?)$/);
-          const label = labelMatch
+          const fleetLabel = labelMatch
             ? labelMatch[1] + String(Number(labelMatch[2])) + labelMatch[3]
             : "";
+          const trainVehicleId = String(vehicle?.vehicle?.id || "").trim();
+          const usesTrainId = !fleetLabel && isRailRoute && trainVehicleId && !/^\d+$/.test(trainVehicleId);
+          const label = fleetLabel || (usesTrainId ? trainVehicleId : "");
+          const labelName = usesTrainId ? "Train vehicle ID" : "Fleet Number";
           const iconBearing = hasBearing ? Math.round(bearing / 10) * 10 % 360 : null;
           const iconKey = hasBearing ? "arrow-" + iconBearing : "dot";
 
@@ -1341,7 +1349,6 @@ if (operatorLinks) {
             }
           }
 
-          const routeId = String(vehicle?.trip?.route_id || "");
           const tripId = vehicle?.trip?.trip_id;
           const headsign = tripId ? String(tripHeadsigns[String(tripId)] || "").trim() : "";
           let destination = headsign;
@@ -1356,6 +1363,7 @@ if (operatorLinks) {
 
           marker._liveInfo = {
             label,
+            labelName,
             routeId,
             routeName: routeName || routeId,
             destination
