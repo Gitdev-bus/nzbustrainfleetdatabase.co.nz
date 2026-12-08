@@ -217,6 +217,16 @@ const records = [
   {"fleet":"HE217","category":"Super X Hanover Displays Type 1","detail":"2005 MAN 17.223 - Designline","rego":"CMT337"},,
   {"fleet":"HE268","category":"Glitching Hanover Displays (REAR)","detail":"2015 Scania K320UB6 - Kiwi Bus Builders","rego":"JCB239"},];
 
+records.sort((a, b) => {
+  const numberA = Number((a.fleet.match(/\d+/) || [0])[0]);
+  const numberB = Number((b.fleet.match(/\d+/) || [0])[0]);
+  return numberA - numberB ||
+    a.fleet.localeCompare(b.fleet, "en", { numeric: true, sensitivity: "base" }) ||
+    a.category.localeCompare(b.category, "en", { sensitivity: "base" }) ||
+    a.detail.localeCompare(b.detail, "en", { sensitivity: "base" });
+});
+
+
 const results = document.getElementById("operatorResults");
 const search = document.getElementById("operatorSearch");
 const count = document.getElementById("operatorCount");
