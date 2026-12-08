@@ -846,6 +846,21 @@ const categoryNames = [
   "Non Functional Audio",
   "Buses On Loan In New Zealand",
   "Demonstrator Buses In New Zealand"
+  // New fleet display and audio records
+  {"fleet":"GB5244","category":"Non Functional Audio","detail":"2018 MAN 16.290 - GBV NZ Enviroline","rego":"-"},
+  {"fleet":"GB5260","category":"Non Functional Audio","detail":"2018 MAN 16.250 - GBV NZ Enviroline","rego":"-"},
+  {"fleet":"GB5415","category":"Non Functional Audio","detail":"2016 MAN 18.290 - GBV NZ Enviroline","rego":"-"},
+  {"fleet":"GB5416","category":"Non Functional Audio","detail":"2016 MAN 18.290 - GBV NZ Enviroline","rego":"-"},
+  {"fleet":"GB5426","category":"Non Functional Audio","detail":"2017 MAN 18.290 - GBV NZ Enviroline","rego":"-"},
+  {"fleet":"GB5238","category":"Non Functional Audio","detail":"2017 MAN 16.250 - GBV NZ Enviroline","rego":"-"},
+  {"fleet":"GB5408","category":"Non Functional Audio","detail":"2016 MAN 18.290 - GBV NZ Enviroline","rego":"-"},
+  {"fleet":"GB5413","category":"Non Functional Audio","detail":"2016 MAN 18.290 - GBV NZ Enviroline","rego":"KCU736"},
+  {"fleet":"GB5434","category":"Glitching Hanover Displays (REAR)","detail":"2019 MAN 18.290 - GBV NZ Enviroline","rego":"MGY221"},
+  {"fleet":"HE268","category":"Glitching Hanover Displays (REAR)","detail":"2015 Scania K320UB6 - Kiwi Bus Builders","rego":"JCB239"},
+  {"fleet":"GB5258","category":"Non Functional Hanover Displays (REAR)","detail":"2018 MAN 16.250 - GBV NZ Enviroline","rego":"LHR327"},
+  {"fleet":"GB5419","category":"Super X Hanover Displays Type 1","detail":"2017 MAN 18.290 - GBV NZ Enviroline","rego":"KTG66"},
+  {"fleet":"HE217","category":"Super X Hanover Displays Type 1","detail":"2005 MAN 17.223 - Designline","rego":"CMT337"},
+
 ];
 
 const typeCards = [
@@ -888,6 +903,15 @@ const typeCards = [
 // Add new fleet records here; entries automatically expire after 7 days.
 const recentVehicleAdditions = [
   { type: "bus", id: "GB5422", chassisBody: "2017 MAN 18.290 - GBV NZ Enviroline", firstSeen: "2/12/2026", addedAt: "2026-12-02T16:04:21+13:00" }
+,
+  { type: "bus", id: "GB5244", chassisBody: "2018 MAN 16.290 - GBV NZ Enviroline", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
+  { type: "bus", id: "GB5260", chassisBody: "2018 MAN 16.250 - GBV NZ Enviroline", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
+  { type: "bus", id: "GB5415", chassisBody: "2016 MAN 18.290 - GBV NZ Enviroline", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
+  { type: "bus", id: "GB5416", chassisBody: "2016 MAN 18.290 - GBV NZ Enviroline", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
+  { type: "bus", id: "GB5426", chassisBody: "2017 MAN 18.290 - GBV NZ Enviroline", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
+  { type: "bus", id: "GB5238", chassisBody: "2017 MAN 16.250 - GBV NZ Enviroline", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
+  { type: "bus", id: "GB5408", chassisBody: "2016 MAN 18.290 - GBV NZ Enviroline", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
+  { type: "bus", id: "HE217", chassisBody: "2005 MAN 17.223 - Designline", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" }
 ];
 
 const recentVehicleRemovals = [
@@ -897,6 +921,13 @@ const recentVehicleRemovals = [
 const recentVehicleUpdates = [
   // { type: "bus", id: "HE999", update: "Fleet details corrected", updated: "2/12/2026", updatedAt: "2026-12-02T21:00:00+13:00" },
   // { type: "train", id: "AM999", update: "Livery information updated", updated: "2/12/2026", updatedAt: "2026-12-02T21:00:00+13:00" }
+
+    { type: "bus", id: "GB5245", update: "Added to Non Functional Audio", updated: "9/12/2026", updatedAt: "2026-12-09T10:10:00+13:00" },
+  { type: "bus", id: "GB5413", update: "Added to Non Functional Audio", updated: "9/12/2026", updatedAt: "2026-12-09T10:10:00+13:00" },
+  { type: "bus", id: "GB5434", update: "Added to Glitching Hanover Displays (REAR)", updated: "9/12/2026", updatedAt: "2026-12-09T10:10:00+13:00" },
+  { type: "bus", id: "HE268", update: "Added to Glitching Hanover Displays (REAR)", updated: "9/12/2026", updatedAt: "2026-12-09T10:10:00+13:00" },
+  { type: "bus", id: "GB5258", update: "Added to Non Functional Hanover Displays (REAR)", updated: "9/12/2026", updatedAt: "2026-12-09T10:10:00+13:00" },
+  { type: "bus", id: "GB5419", update: "Added to Super X Hanover Displays Type 1", updated: "9/12/2026", updatedAt: "2026-12-09T10:10:00+13:00" }
 ];
 
 const sevenDays = 7 * 24 * 60 * 60 * 1000;
