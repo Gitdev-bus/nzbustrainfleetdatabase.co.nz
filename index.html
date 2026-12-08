@@ -846,6 +846,19 @@ const records = [
   {"fleet":"HE217","category":"Super X Hanover Displays Type 1","detail":"2005 MAN 17.223 - Designline","rego":"CMT337"},
 ];
 
+// Sort every fleet record numerically. Where fleet numbers are identical,
+// keep the matching records together and sort those categories alphabetically.
+records.sort((a, b) => {
+  const numberA = Number((String(a.fleet).match(/\\d+/) || ["0"])[0]);
+  const numberB = Number((String(b.fleet).match(/\\d+/) || ["0"])[0]);
+  if (numberA !== numberB) return numberA - numberB;
+
+  const fleetOrder = String(a.fleet).localeCompare(String(b.fleet), "en", { numeric: true, sensitivity: "base" });
+  if (fleetOrder !== 0) return fleetOrder;
+
+  return String(a.category).localeCompare(String(b.category), "en", { sensitivity: "base" });
+});
+
 const categoryNames = [
   "Glitching Hanover Displays (SIDE)",
   "Glitching Hanover Displays (REAR)",
