@@ -590,7 +590,8 @@ document.addEventListener("DOMContentLoaded", function () {
     try {
       const { data: { user }, error } = await supabase.auth.getUser();
       if (error || !user) return;
-      if (user.user_metadata?.keep_recently_viewed === false) return;\n      const previous = Array.isArray(user.user_metadata?.recently_viewed)
+      if (user.user_metadata?.keep_recently_viewed === false) return;
+      const previous = Array.isArray(user.user_metadata?.recently_viewed)
         ? user.user_metadata.recently_viewed
         : [];
       const updated = [{
