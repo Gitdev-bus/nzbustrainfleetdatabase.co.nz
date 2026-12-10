@@ -158,6 +158,7 @@
       <div class="christmas-fleet-list">
         <a class="fleet fleet-link" href="./vehicle.html?fleet=HE516&category=Super%20X%20Hanover%20Displays%20Type%201&source=find">🎄 HE516</a>
         <a class="fleet fleet-link" href="./vehicle.html?fleet=HE518&category=Super%20X%20Hanover%20Displays%20Type%201&source=find">🎄 HE518</a>
+        <a class="fleet fleet-link" href="./vehicle.html?fleet=HE506&category=Super%20X%20Hanover%20Displays%20Type%201&source=find">🎄 HE506</a>
         <a class="fleet fleet-link" href="./vehicle.html?fleet=HE606&category=Super%20X%20Hanover%20Displays%20Type%201&source=find">🎄 HE606</a>
         <a class="fleet fleet-link" href="./vehicle.html?fleet=HE611&category=Non%20Super%20X%20Hanover%20Displays&source=find">🎄 HE611</a>
       </div>
@@ -1083,7 +1084,7 @@ function render() {
 
     return `
       <article class="record">
-        <a class="fleet fleet-link" href="./vehicle.html?fleet=${encodeURIComponent(r.fleet)}&category=${encodeURIComponent(r.category)}&source=find">${["HE516","HE518","HE606","HE611"].includes(r.fleet) ? "🎄 " : ""}${r.fleet}</a>
+        <a class="fleet fleet-link" href="./vehicle.html?fleet=${encodeURIComponent(r.fleet)}&category=${encodeURIComponent(r.category)}&source=find">${["HE516","HE518","HE506","HE606","HE611"].includes(r.fleet) ? "🎄 " : ""}${r.fleet}</a>
 
         <div class="record-main">
           <h3>${r.category}</h3>
