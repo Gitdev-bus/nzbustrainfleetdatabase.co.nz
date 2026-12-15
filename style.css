@@ -2145,7 +2145,8 @@ body:has(.settings-page) .settings-page {
    Keep the existing South City, Onehunga West and East West line colours. */
 /* Train line labels: solid, fully opaque fills with the original rounded pill shape. */
 .leaflet-tooltip.live-vehicle-rail-label,
-.live-vehicle-rail-label.leaflet-tooltip {
+.live-vehicle-rail-label.leaflet-tooltip,
+.leaflet-tooltip.live-vehicle-rail-label.leaflet-tooltip {
   padding: 5px 11px !important;
   border-radius: 999px !important;
   background: var(--route-label-background) !important;
