@@ -49,7 +49,7 @@
   <meta name="twitter:image"
     content="https://gitdev-bus.github.io/nzbustrainfleetdatabase.co.nz/nzbustfd-logo-512.png">
 
-  <link rel="stylesheet" href="./style.css?v=link-express-route-key-3">
+  <link rel="stylesheet" href="./style.css?v=link-express-route-key-4">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <script src="./theme.js" defer></script>
 </head>
@@ -471,8 +471,8 @@
     <span>NZ Bus &amp; Train Fleet Database</span>
   </div>
   <div class="footer-meta">
-    <strong>Site Last Updated • 3/12/2026, 21:35 (GMT+13)</strong>
-    <small>© 2026 NZ Bus &amp; Train Fleet Database. All rights reserved. Version 2.06</small>
+    <strong>Site Last Updated • 15/12/2026, 23:10 (GMT+13)</strong>
+    <small>© 2026 NZ Bus &amp; Train Fleet Database. All rights reserved. Version 2.07</small>
   </div>
 </footer>
 <script>
@@ -1603,12 +1603,16 @@ if (operatorLinks) {
       const prefix = String(fleetLabel || "").match(/^([A-Za-z]{1,4})/)?.[1]?.toUpperCase() || "";
       const routeText = [routeId, routeName, headsign].map(value => String(value || "")).join(" ");
       const routeMetadata = [routeId, routeName].map(value => String(value || "").trim());
+      const routeCode = String(routeName || "").trim().toUpperCase();
+      const hasRouteCode = (...codes) => codes.includes(routeCode) ||
+        routeMetadata.some(value => codes.includes(value.toUpperCase()));
       // Route 38 is not the AirportLink service, even when its headsign mentions the airport.
-      const isRoute38 = routeMetadata.some(value =>
+      const isRoute38 = hasRouteCode("38") || routeMetadata.some(value =>
         /^(?:route\s*)?38(?:\b|[-_]|$)/i.test(value) ||
         /\broute\s+38\b/i.test(value)
       );
       const isLineCode = code => new RegExp("(^|[^A-Z0-9])" + code[0] + "[\\s_-]?" + code[1] + "($|[^A-Z0-9])", "i").test(routeText);
+
       // Rail labels always use their train-line colour.
       if (isRailRoute) {
         if (isLineCode("SC") || /southern.*city/i.test(routeText)) {
@@ -1622,17 +1626,22 @@ if (operatorLinks) {
         }
       }
 
-      // Link and express services use their own solid colours, separate from train lines.
+      // AT's GTFS route_short_name values are CTY, INN, OUT and TMK for its Link services.
+      // Match those codes directly, as well as their full names for feed compatibility.
+      const isAirportLinkRoute = !isRoute38 && (
+        hasRouteCode("AIR", "AIRPORT", "AIRPORTLINK") ||
+        /AIRPORT[\s_-]*LINK/i.test(routeText)
+      );
       const routeColours = [
-        { match: !isRoute38 && (isAirportLink || /\bAIR\b|AIRPORT[\s_-]*LINK/i.test(routeText)), colours: { background: "#B45309", border: "#92400E", text: "#ffffff" } },
-        { match: /CITY[\s_-]*LINK/i.test(routeText), colours: { background: "#7F1D1D", border: "#450A0A", text: "#ffffff" } },
-        { match: /INNER[\s_-]*LINK/i.test(routeText), colours: { background: "#65A30D", border: "#4D7C0F", text: "#ffffff" } },
-        { match: /OUTER[\s_-]*LINK/i.test(routeText), colours: { background: "#EA580C", border: "#C2410C", text: "#ffffff" } },
-        { match: /T[ĀA]MAKI[\s_-]*LINK/i.test(routeText), colours: { background: "#1D4ED8", border: "#1E40AF", text: "#ffffff" } },
-        { match: /WAIHEKE[\s_-]*LINK/i.test(routeText), colours: { background: "#0F766E", border: "#115E59", text: "#ffffff" } },
-        { match: /\bNX[\s_-]*1\b|NORTHERN[\s_-]*EXPRESS[\s_-]*1\b/i.test(routeText), colours: { background: "#1E293B", border: "#0F172A", text: "#ffffff" } },
-        { match: /\bNX[\s_-]*2\b|NORTHERN[\s_-]*EXPRESS[\s_-]*2\b/i.test(routeText), colours: { background: "#0891B2", border: "#0E7490", text: "#ffffff" } },
-        { match: /\bWX[\s_-]*1\b|WESTERN[\s_-]*EXPRESS[\s_-]*1\b/i.test(routeText), colours: { background: "#14532D", border: "#052E16", text: "#ffffff" } }
+        { match: isAirportLinkRoute, colours: { background: "#B45309", border: "#92400E", text: "#ffffff" } },
+        { match: hasRouteCode("CTY") || /CITY[\s_-]*LINK/i.test(routeText), colours: { background: "#7F1D1D", border: "#450A0A", text: "#ffffff" } },
+        { match: hasRouteCode("INN") || /INNER[\s_-]*LINK/i.test(routeText), colours: { background: "#65A30D", border: "#4D7C0F", text: "#ffffff" } },
+        { match: hasRouteCode("OUT") || /OUTER[\s_-]*LINK/i.test(routeText), colours: { background: "#EA580C", border: "#C2410C", text: "#ffffff" } },
+        { match: hasRouteCode("TMK", "TAM") || /T[ĀA]MAKI[\s_-]*LINK/i.test(routeText), colours: { background: "#1D4ED8", border: "#1E40AF", text: "#ffffff" } },
+        { match: hasRouteCode("WAI", "WAIHEKE") || /WAIHEKE[\s_-]*LINK/i.test(routeText), colours: { background: "#0F766E", border: "#115E59", text: "#ffffff" } },
+        { match: hasRouteCode("NX1") || /\bNX[\s_-]*1\b|NORTHERN[\s_-]*EXPRESS[\s_-]*1\b/i.test(routeText), colours: { background: "#1E293B", border: "#0F172A", text: "#ffffff" } },
+        { match: hasRouteCode("NX2") || /\bNX[\s_-]*2\b|NORTHERN[\s_-]*EXPRESS[\s_-]*2\b/i.test(routeText), colours: { background: "#0891B2", border: "#0E7490", text: "#ffffff" } },
+        { match: hasRouteCode("WX1") || /\bWX[\s_-]*1\b|WESTERN[\s_-]*EXPRESS[\s_-]*1\b/i.test(routeText), colours: { background: "#14532D", border: "#052E16", text: "#ffffff" } }
       ];
       const routeColour = routeColours.find(item => item.match);
       if (routeColour) return routeColour.colours;
@@ -1656,7 +1665,6 @@ if (operatorLinks) {
         text: "#46515a"
       };
     }
-
     function applyRouteLabelColor(marker, tooltip) {
       const element = tooltip?.getElement() || marker.getTooltip()?.getElement();
       const colors = marker._liveRouteLabelColors;
