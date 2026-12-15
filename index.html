@@ -49,7 +49,7 @@
   <meta name="twitter:image"
     content="https://gitdev-bus.github.io/nzbustrainfleetdatabase.co.nz/nzbustfd-logo-512.png">
 
-  <link rel="stylesheet" href="./style.css?v=operator-colours-fix-3">
+  <link rel="stylesheet" href="./style.css?v=train-line-colour-key-4">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <script src="./theme.js" defer></script>
 </head>
@@ -336,7 +336,7 @@
   </p>
 
   <div class="operator-colour-grid">
-    <article class="operator-colour-card operator-colour-at"><span class="operator-colour-swatch" aria-hidden="true"></span><div><strong>Auckland Transport</strong><span class="operator-colour-prefix">AT / AM</span><p><b>Blue</b> — a strong royal blue that gives AT and AM records a clear identity, while staying distinct from the more teal-toned NB and WB colours.</p></div></article>
+    <article class="operator-colour-card operator-colour-at"><span class="operator-colour-swatch" aria-hidden="true"></span><div><strong>Auckland Transport</strong><span class="operator-colour-prefix">AT / AM</span><p><b>Blue</b> — uses the same blue as the O-W train line. This keeps Auckland Transport records visually consistent with the blue used for O-W train labels on the live map.</p></div></article>
     <article class="operator-colour-card operator-colour-ba"><span class="operator-colour-swatch" aria-hidden="true"></span><div><strong>Bayes Coachlines</strong><span class="operator-colour-prefix">BA</span><p><b>Gold</b> — an earthy gold that adds a warm amber tone to the palette, without being confused with HE's orange or RT's red.</p></div></article>
     <article class="operator-colour-card operator-colour-cw"><span class="operator-colour-swatch" aria-hidden="true"></span><div><strong>Coachways</strong><span class="operator-colour-prefix">CW</span><p><b>Slate</b> — a muted blue-grey that gives Coachways a deliberately understated identity and provides a neutral contrast to the brighter operator colours.</p></div></article>
     <article class="operator-colour-card operator-colour-he"><span class="operator-colour-swatch" aria-hidden="true"></span><div><strong>Howick &amp; Eastern</strong><span class="operator-colour-prefix">HE</span><p><b>Orange</b> — a deep orange that stands out against the cool blues and greens, while remaining visibly different from BA's gold and RT's red.</p></div></article>
@@ -346,6 +346,27 @@
     <article class="operator-colour-card operator-colour-tr"><span class="operator-colour-swatch" aria-hidden="true"></span><div><strong>Tranzurban</strong><span class="operator-colour-prefix">TR</span><p><b>Purple</b> — a vivid purple that fills a different part of the colour range, so Tranzurban records are easy to tell apart from the blue, green and red groups.</p></div></article>
     <article class="operator-colour-card operator-colour-uz"><span class="operator-colour-swatch" aria-hidden="true"></span><div><strong>Uzabus</strong><span class="operator-colour-prefix">UZ</span><p><b>Pink</b> — a rich pink-magenta reserved for Uzabus, giving it a clearly separate look from the red, purple and blue operator colours.</p></div></article>
     <article class="operator-colour-card operator-colour-wb"><span class="operator-colour-swatch" aria-hidden="true"></span><div><strong>Waiheke Bus Company</strong><span class="operator-colour-prefix">WB</span><p><b>Ocean blue</b> — a deeper, ocean-toned blue with a more teal-leaning hue than AT's royal blue, so the two blue operators remain easy to tell apart.</p></div></article>
+  </div>
+
+  <div class="train-line-colour-guide">
+    <div class="train-line-colour-heading">
+      <h3>Train Line Colours</h3>
+      <p>Train labels on the live map use their service-line colour instead of the operator colour. Depending on the route, trains can use any of these three colours.</p>
+    </div>
+    <div class="train-line-colour-grid">
+      <div class="train-line-colour-card">
+        <span class="train-line-colour-swatch train-line-ew" aria-hidden="true"></span>
+        <div><strong>E-W</strong><span>Green</span><code>#16A34A</code></div>
+      </div>
+      <div class="train-line-colour-card">
+        <span class="train-line-colour-swatch train-line-sc" aria-hidden="true"></span>
+        <div><strong>S-C</strong><span>Red</span><code>#DC2626</code></div>
+      </div>
+      <div class="train-line-colour-card">
+        <span class="train-line-colour-swatch train-line-ow" aria-hidden="true"></span>
+        <div><strong>O-W</strong><span>Blue</span><code>#2563EB</code></div>
+      </div>
+    </div>
   </div>
 
   <div class="operator-colour-example">
