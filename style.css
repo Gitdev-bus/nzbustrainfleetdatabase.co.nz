@@ -1823,6 +1823,8 @@ body:has(.settings-page) .settings-page {
 
 /* Fleet number labels on live map — match NZBTFD button styling */
 .live-vehicle-fleet-label {
+  pointer-events: auto !important;
+  cursor: pointer !important;
   padding: 5px 11px !important;
   border: 1px solid var(--route-label-border, #c4e2e5) !important;
   border-radius: 999px !important;
