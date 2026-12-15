@@ -2145,8 +2145,8 @@ body:has(.settings-page) .settings-page {
    Keep the existing South City, Onehunga West and East West line colours. */
 .live-vehicle-rail-label,
 .live-vehicle-rail-label.leaflet-tooltip {
-  padding: 10px 20px !important;
-  border-radius: 11px !important;
+  padding: 5px 11px !important;
+  border-radius: 8px !important;
   background: var(--route-label-background) !important;
   color: var(--route-label-text) !important;
   border: 1px solid var(--route-label-border) !important;
@@ -2154,7 +2154,10 @@ body:has(.settings-page) .settings-page {
   backdrop-filter: none !important;
   box-shadow: none !important;
   opacity: 1 !important;
-  font-weight: 800 !important;
+  font-family: inherit !important;
+  font-size: 12px !important;
+  font-weight: 850 !important;
+  line-height: 1.25 !important;
 }
 .live-vehicle-rail-label::before {
   border-top-color: var(--route-label-border) !important;
