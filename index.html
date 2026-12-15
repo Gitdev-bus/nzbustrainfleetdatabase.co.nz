@@ -1081,25 +1081,21 @@ const recentVehicleUpdates = [
   { type: "bus", id: "RT7416", update: "Added to Non Functional Audio", updated: "13/12/2026", updatedAt: "2026-12-13T21:23:00+13:00" }
 ];
 
-const now = Date.now();
-const recentWindowStartDate = new Date(now);
-// Show today and the previous six calendar days. This makes older dates
-// disappear at midnight rather than waiting for the exact time they were added.
-recentWindowStartDate.setHours(0, 0, 0, 0);
-recentWindowStartDate.setDate(recentWindowStartDate.getDate() - 6);
-const recentWindowStart = recentWindowStartDate.getTime();
-
 function getRecentRecords(records, dateField) {
+  const now = Date.now();
+  const recentWindowStartDate = new Date(now);
+  // Show today and the previous six calendar days. Entries age out at midnight.
+  recentWindowStartDate.setHours(0, 0, 0, 0);
+  recentWindowStartDate.setDate(recentWindowStartDate.getDate() - 6);
+  const recentWindowStart = recentWindowStartDate.getTime();
+
   return records.filter(vehicle => {
     const date = new Date(vehicle[dateField]).getTime();
     return Number.isFinite(date) && date >= recentWindowStart && date <= now;
   });
 }
 
-// Expired entries are omitted from the tables whenever the homepage loads.
-// These are display filters; the original static entries remain in the page source.
-
-
+// Expired entries are display-filtered from these tables; the source history is retained.
 function renderRecentRecords(records, type, dateLabel, bodyId, emptyMessage) {
   const body = document.getElementById(bodyId);
   const matchingRecords = records.filter(vehicle => (vehicle.type || "bus") === type);
@@ -1121,15 +1117,7 @@ function renderRecentRecords(records, type, dateLabel, bodyId, emptyMessage) {
   }
 }
 
-const activeRecentAdditions = getRecentRecords(recentVehicleAdditions, "addedAt");
-renderRecentRecords(activeRecentAdditions, "bus", "firstSeen", "recentBusAdditionsBody", "No buses added in the last 7 days.");
-renderRecentRecords(activeRecentAdditions, "train", "firstSeen", "recentTrainAdditionsBody", "No trains added in the last 7 days.");
-
-const activeRecentRemovals = getRecentRecords(recentVehicleRemovals, "removedAt");
-renderRecentRecords(activeRecentRemovals, "bus", "removed", "recentBusRemovalsBody", "No buses removed in the last 7 days.");
-renderRecentRecords(activeRecentRemovals, "train", "removed", "recentTrainRemovalsBody", "No trains removed in the last 7 days.");
-
-const activeRecentUpdates = getRecentRecords(recentVehicleUpdates, "updatedAt");
+let activeRecentUpdates = [];
 function renderRecentUpdates(type, bodyId, emptyMessage) {
   const body = document.getElementById(bodyId);
   const matching = activeRecentUpdates.filter(vehicle => (vehicle.type || "bus") === type);
@@ -1149,8 +1137,33 @@ function renderRecentUpdates(type, bodyId, emptyMessage) {
     `;
   }
 }
-renderRecentUpdates("bus", "recentBusUpdatesBody", "No buses updated in the last 7 days.");
-renderRecentUpdates("train", "recentTrainUpdatesBody", "No trains updated in the last 7 days.");
+
+function refreshRecentSections() {
+  const activeRecentAdditions = getRecentRecords(recentVehicleAdditions, "addedAt");
+  renderRecentRecords(activeRecentAdditions, "bus", "firstSeen", "recentBusAdditionsBody", "No buses added in the last 7 days.");
+  renderRecentRecords(activeRecentAdditions, "train", "firstSeen", "recentTrainAdditionsBody", "No trains added in the last 7 days.");
+
+  const activeRecentRemovals = getRecentRecords(recentVehicleRemovals, "removedAt");
+  renderRecentRecords(activeRecentRemovals, "bus", "removed", "recentBusRemovalsBody", "No buses removed in the last 7 days.");
+  renderRecentRecords(activeRecentRemovals, "train", "removed", "recentTrainRemovalsBody", "No trains removed in the last 7 days.");
+
+  activeRecentUpdates = getRecentRecords(recentVehicleUpdates, "updatedAt");
+  renderRecentUpdates("bus", "recentBusUpdatesBody", "No buses updated in the last 7 days.");
+  renderRecentUpdates("train", "recentTrainUpdatesBody", "No trains updated in the last 7 days.");
+}
+
+function scheduleRecentRefresh() {
+  const now = new Date();
+  const nextMidnight = new Date(now);
+  nextMidnight.setHours(24, 0, 0, 100);
+  window.setTimeout(() => {
+    refreshRecentSections();
+    scheduleRecentRefresh();
+  }, Math.max(1000, nextMidnight.getTime() - now.getTime()));
+}
+
+refreshRecentSections();
+scheduleRecentRefresh();
 
 document.getElementById("vehicleCount").textContent = records.length;
 document.getElementById("categoryCount").textContent = categoryNames.length;
@@ -1836,6 +1849,18 @@ if (operatorLinks) {
             marker._liveLabel = label;
             marker.on("click", () => {
               if (marker._liveInfo) marker.bindPopup(makePopup(marker._liveInfo)).openPopup();
+            });
+            marker.on("mouseover", () => {
+              if (marker._liveInfo && marker.getTooltip()) {
+                marker.setTooltipContent(makeHoverTooltip(marker._liveInfo));
+                applyRouteLabelColor(marker);
+              }
+            });
+            marker.on("mouseout", () => {
+              if (marker.getTooltip()) {
+                marker.setTooltipContent(marker._liveMapLabel || "");
+                applyRouteLabelColor(marker);
+              }
             });
           } else {
             const old = marker.getLatLng();
