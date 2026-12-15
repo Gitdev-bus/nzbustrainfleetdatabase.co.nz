@@ -49,7 +49,7 @@
   <meta name="twitter:image"
     content="https://gitdev-bus.github.io/nzbustrainfleetdatabase.co.nz/nzbustfd-logo-512.png">
 
-  <link rel="stylesheet" href="./style.css?v=operator-colour-full-card-11">
+  <link rel="stylesheet" href="./style.css?v=link-express-route-key-1">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <script src="./theme.js" defer></script>
 </head>
@@ -346,6 +346,32 @@
     <article class="operator-colour-card operator-colour-tr"><span class="operator-colour-swatch" aria-hidden="true"></span><div><strong>Tranzurban</strong><span class="operator-colour-prefix">TR</span><p><b>Purple</b> — a vivid purple that fills a different part of the colour range, so Tranzurban records are easy to tell apart from the blue, green and red groups.</p></div></article>
     <article class="operator-colour-card operator-colour-uz"><span class="operator-colour-swatch" aria-hidden="true"></span><div><strong>Uzabus</strong><span class="operator-colour-prefix">UZ</span><p><b>Pink</b> — a rich pink-magenta reserved for Uzabus, giving it a clearly separate look from the red, purple and blue operator colours.</p></div></article>
     <article class="operator-colour-card operator-colour-wb"><span class="operator-colour-swatch" aria-hidden="true"></span><div><strong>Waiheke Bus Company</strong><span class="operator-colour-prefix">WB</span><p><b>Ocean blue</b> — a deeper, ocean-toned blue with a more teal-leaning hue than AT's royal blue, so the two blue operators remain easy to tell apart.</p></div></article>
+  </div>
+
+  <div class="rapid-route-colour-guide">
+    <div class="rapid-route-colour-heading">
+      <h3>Link &amp; Express Route Colours</h3>
+      <p>These solid website label colours are used for Link and express buses on the live map. They are kept separate from the train-line colours shown underneath.</p>
+    </div>
+    <div class="rapid-route-colour-group">
+      <h4>Link Services</h4>
+      <div class="rapid-route-colour-grid">
+        <article class="rapid-route-colour-card"><span class="rapid-route-colour-swatch rapid-route-citylink" aria-hidden="true"></span><div><strong>CityLink</strong><span>Raspberry</span></div></article>
+        <article class="rapid-route-colour-card"><span class="rapid-route-colour-swatch rapid-route-innerlink" aria-hidden="true"></span><div><strong>InnerLink</strong><span>Lime green</span></div></article>
+        <article class="rapid-route-colour-card"><span class="rapid-route-colour-swatch rapid-route-outerlink" aria-hidden="true"></span><div><strong>OuterLink</strong><span>Orange</span></div></article>
+        <article class="rapid-route-colour-card"><span class="rapid-route-colour-swatch rapid-route-airportlink" aria-hidden="true"></span><div><strong>AirportLink</strong><span>Amber</span></div></article>
+        <article class="rapid-route-colour-card"><span class="rapid-route-colour-swatch rapid-route-tamakilink" aria-hidden="true"></span><div><strong>TāmakiLink</strong><span>Deep blue</span></div></article>
+        <article class="rapid-route-colour-card"><span class="rapid-route-colour-swatch rapid-route-waihekelink" aria-hidden="true"></span><div><strong>WaihekeLink</strong><span>Deep teal</span></div></article>
+      </div>
+    </div>
+    <div class="rapid-route-colour-group">
+      <h4>Express Services</h4>
+      <div class="rapid-route-colour-grid">
+        <article class="rapid-route-colour-card"><span class="rapid-route-colour-swatch rapid-route-nx1" aria-hidden="true"></span><div><strong>NX1</strong><span>Slate navy</span></div></article>
+        <article class="rapid-route-colour-card"><span class="rapid-route-colour-swatch rapid-route-nx2" aria-hidden="true"></span><div><strong>NX2</strong><span>Cyan</span></div></article>
+        <article class="rapid-route-colour-card"><span class="rapid-route-colour-swatch rapid-route-wx1" aria-hidden="true"></span><div><strong>WX1</strong><span>Purple</span></div></article>
+      </div>
+    </div>
   </div>
 
   <div class="train-line-colour-guide">
@@ -1573,11 +1599,11 @@ if (operatorLinks) {
       return popup;
     }
 
-    function getOperatorLabelColors(fleetLabel, isRailRoute, routeName, routeId) {
+    function getOperatorLabelColors(fleetLabel, isRailRoute, routeName, routeId, headsign, isAirportLink) {
       const prefix = String(fleetLabel || "").match(/^([A-Za-z]{1,4})/)?.[1]?.toUpperCase() || "";
-      const routeText = String(routeId || "") + " " + String(routeName || "");
+      const routeText = [routeId, routeName, headsign].map(value => String(value || "")).join(" ");
       const isLineCode = code => new RegExp("(^|[^A-Z0-9])" + code[0] + "[\\s_-]?" + code[1] + "($|[^A-Z0-9])", "i").test(routeText);
-      // Rail labels use their line colour; bus labels keep their operator colour.
+      // Rail labels always use their train-line colour.
       if (isRailRoute) {
         if (isLineCode("SC") || /southern.*city/i.test(routeText)) {
           return { background: "#dc2626", border: "#b91c1c", text: "#ffffff" };
@@ -1589,7 +1615,23 @@ if (operatorLinks) {
           return { background: "#16a34a", border: "#15803d", text: "#ffffff" };
         }
       }
-      // One consistent, recognisable colour per operator; unknown operators stay neutral.
+
+      // Link and express services use their own solid colours, separate from train lines.
+      const routeColours = [
+        { match: isAirportLink || /\\bAIR\\b|AIRPORT[\\s_-]*LINK/i.test(routeText), colours: { background: "#B45309", border: "#92400E", text: "#ffffff" } },
+        { match: /CITY[\\s_-]*LINK/i.test(routeText), colours: { background: "#BE185D", border: "#9D174D", text: "#ffffff" } },
+        { match: /INNER[\\s_-]*LINK/i.test(routeText), colours: { background: "#65A30D", border: "#4D7C0F", text: "#ffffff" } },
+        { match: /OUTER[\\s_-]*LINK/i.test(routeText), colours: { background: "#EA580C", border: "#C2410C", text: "#ffffff" } },
+        { match: /T[ĀA]MAKI[\\s_-]*LINK/i.test(routeText), colours: { background: "#1D4ED8", border: "#1E40AF", text: "#ffffff" } },
+        { match: /WAIHEKE[\\s_-]*LINK/i.test(routeText), colours: { background: "#0F766E", border: "#115E59", text: "#ffffff" } },
+        { match: /\\bNX[\\s_-]*1\\b|NORTHERN[\\s_-]*EXPRESS[\\s_-]*1\\b/i.test(routeText), colours: { background: "#1E293B", border: "#0F172A", text: "#ffffff" } },
+        { match: /\\bNX[\\s_-]*2\\b|NORTHERN[\\s_-]*EXPRESS[\\s_-]*2\\b/i.test(routeText), colours: { background: "#0891B2", border: "#0E7490", text: "#ffffff" } },
+        { match: /\\bWX[\\s_-]*1\\b|WESTERN[\\s_-]*EXPRESS[\\s_-]*1\\b/i.test(routeText), colours: { background: "#7C3AED", border: "#6D28D9", text: "#ffffff" } }
+      ];
+      const routeColour = routeColours.find(item => item.match);
+      if (routeColour) return routeColour.colours;
+
+      // Other bus labels keep their operator colour; unknown operators stay neutral.
       const palette = {
         AT: { background: "#1e3a8a", border: "#172554", text: "#ffffff" },
         HE: { background: "#ffead5", border: "#e9a45d", text: "#81400d" },
@@ -1848,7 +1890,7 @@ if (operatorLinks) {
             routeName: routeName || routeId,
             destination
           };
-          marker._liveRouteLabelColors = getOperatorLabelColors(label, isRailRoute, routeName, routeId);
+          marker._liveRouteLabelColors = getOperatorLabelColors(label, isRailRoute, routeName, routeId, headsign, isAirportLink);
           applyRouteLabelColor(marker);
 
           // Keep permanent map labels to fleet numbers only; destinations stay in the popup.
