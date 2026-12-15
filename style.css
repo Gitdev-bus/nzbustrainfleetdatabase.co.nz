@@ -987,7 +987,7 @@ footer span {
   box-shadow: 0 3px 9px rgba(9, 51, 62, .16);
   transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
 }
-.operator-button--at { --operator-colour:#2563eb; --operator-colour-dark:#1d4ed8; }
+.operator-button--at { --operator-colour:#3b82f6; --operator-colour-dark:#2563eb; }
 .operator-button--ba { --operator-colour:#a16207; --operator-colour-dark:#854d0e; }
 .operator-button--cw { --operator-colour:#475569; --operator-colour-dark:#334155; }
 .operator-button--he { --operator-colour:#c2410c; --operator-colour-dark:#9a3412; }
@@ -2207,7 +2207,7 @@ body:has(.settings-page) .settings-page {
 
 
 /* Operator-specific solid button colours. The fleet-record interiors stay neutral. */
-.operator-page-at { --operator-page-colour:#2563eb; --operator-page-colour-dark:#1d4ed8; }
+.operator-page-at { --operator-page-colour:#3b82f6; --operator-page-colour-dark:#2563eb; }
 .operator-page-ba { --operator-page-colour:#a16207; --operator-page-colour-dark:#854d0e; }
 .operator-page-cw { --operator-page-colour:#475569; --operator-page-colour-dark:#334155; }
 .operator-page-gb { --operator-page-colour:#15803d; --operator-page-colour-dark:#166534; }
@@ -2243,8 +2243,8 @@ body:has(.settings-page) .settings-page {
 
 /* Find a Vehicle: carry the operator's own solid colour onto its result controls.
    Keep the result card and vehicle description neutral. */
-.database .record.operator-result--at { --result-operator-colour:#2563eb; --result-operator-hover:#1d4ed8; }
-.database .record.operator-result--am { --result-operator-colour:#2563eb; --result-operator-hover:#1d4ed8; }
+.database .record.operator-result--at { --result-operator-colour:#3b82f6; --result-operator-hover:#2563eb; }
+.database .record.operator-result--am { --result-operator-colour:#3b82f6; --result-operator-hover:#2563eb; }
 .database .record.operator-result--ba { --result-operator-colour:#a16207; --result-operator-hover:#854d0e; }
 .database .record.operator-result--cw { --result-operator-colour:#475569; --result-operator-hover:#334155; }
 .database .record.operator-result--he { --result-operator-colour:#c2410c; --result-operator-hover:#9a3412; }
@@ -2406,7 +2406,7 @@ body:has(.settings-page) .settings-page {
   color: var(--ink);
 }
 
-.operator-colour-at { --operator-guide-colour: #2563eb; }
+.operator-colour-at { --operator-guide-colour: #3b82f6; }
 .operator-colour-ba { --operator-guide-colour: #a16207; }
 .operator-colour-cw { --operator-guide-colour: #475569; }
 .operator-colour-he { --operator-guide-colour: #c2410c; }
@@ -2579,7 +2579,7 @@ body:has(.settings-page) .settings-page {
 
 .train-line-ew { background: #16a34a; }
 .train-line-sc { background: #dc2626; }
-.train-line-ow { background: #2563eb; }
+.train-line-ow { background: #3b82f6; }
 
 .train-line-colour-card > div {
   display: grid;
@@ -2622,4 +2622,14 @@ body:has(.settings-page) .settings-page {
   .train-line-colour-grid {
     grid-template-columns: 1fr;
   }
+}
+
+
+/* Train line key labels use plain-language text instead of hex values. */
+.train-line-colour-card .train-line-use {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: .7rem;
+  font-weight: 700;
+  line-height: 1.25;
 }
