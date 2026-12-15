@@ -1882,6 +1882,35 @@ body:has(.settings-page) .settings-page {
   filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88);
 }
 
+/* Clicked vehicle card matches the hover card's compact NZBTFD styling. */
+.leaflet-popup.live-vehicle-click-card {
+  margin-bottom: 0;
+}
+.leaflet-popup.live-vehicle-click-card .leaflet-popup-content-wrapper {
+  padding: 0;
+  border: 1px solid #cbdde2;
+  border-radius: 11px;
+  background: #ffffff;
+  color: #12232d;
+  box-shadow: 0 8px 24px rgba(9, 51, 62, .2);
+}
+.leaflet-popup.live-vehicle-click-card .leaflet-popup-content {
+  width: 190px !important;
+  margin: 10px 12px;
+}
+.leaflet-popup.live-vehicle-click-card .leaflet-popup-tip {
+  background: #ffffff;
+  box-shadow: none;
+}
+.leaflet-popup.live-vehicle-click-card .leaflet-popup-close-button {
+  color: #075467;
+  font-size: 18px;
+  font-weight: 800;
+}
+.leaflet-popup.live-vehicle-click-card .live-vehicle-hover-info {
+  padding-right: 8px;
+}
+
 .leaflet-tooltip.live-vehicle-hover-card {
   width: 190px;
   max-width: 220px;
