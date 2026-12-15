@@ -1730,7 +1730,7 @@ if (operatorLinks) {
               });
               marker.bindTooltip(mapLabel, {
                 permanent: true, interactive: true, direction: "top",
-                offset: [0, -10], className: "live-vehicle-fleet-label"
+                offset: [0, -10], className: "live-vehicle-fleet-label" + (isRailRoute ? " live-vehicle-rail-label" : "")
               });
               // Apply again after binding so the first visible frame is already coloured.
               applyRouteLabelColor(marker);
