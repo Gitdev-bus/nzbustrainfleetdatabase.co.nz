@@ -49,7 +49,7 @@
   <meta name="twitter:image"
     content="https://gitdev-bus.github.io/nzbustrainfleetdatabase.co.nz/nzbustfd-logo-512.png">
 
-  <link rel="stylesheet" href="./style.css?v=legacy-he-fleet-colours-5">
+  <link rel="stylesheet" href="./style.css?v=lighter-ow-blue-6">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <script src="./theme.js" defer></script>
 </head>
@@ -336,7 +336,7 @@
   </p>
 
   <div class="operator-colour-grid">
-    <article class="operator-colour-card operator-colour-at"><span class="operator-colour-swatch" aria-hidden="true"></span><div><strong>Auckland Transport</strong><span class="operator-colour-prefix">AT / AM</span><p><b>Blue</b> — uses the same blue as the O-W train line. This keeps Auckland Transport records visually consistent with the blue used for O-W train labels on the live map.</p></div></article>
+    <article class="operator-colour-card operator-colour-at"><span class="operator-colour-swatch" aria-hidden="true"></span><div><strong>Auckland Transport</strong><span class="operator-colour-prefix">AT / AM</span><p><b>Light blue</b> — matches the O-W train-line colour on the live map, keeping Auckland Transport’s website colour consistent across vehicle records and train labels.</p></div></article>
     <article class="operator-colour-card operator-colour-ba"><span class="operator-colour-swatch" aria-hidden="true"></span><div><strong>Bayes Coachlines</strong><span class="operator-colour-prefix">BA</span><p><b>Gold</b> — an earthy gold that adds a warm amber tone to the palette, without being confused with HE's orange or RT's red.</p></div></article>
     <article class="operator-colour-card operator-colour-cw"><span class="operator-colour-swatch" aria-hidden="true"></span><div><strong>Coachways</strong><span class="operator-colour-prefix">CW</span><p><b>Slate</b> — a muted blue-grey that gives Coachways a deliberately understated identity and provides a neutral contrast to the brighter operator colours.</p></div></article>
     <article class="operator-colour-card operator-colour-he"><span class="operator-colour-swatch" aria-hidden="true"></span><div><strong>Howick &amp; Eastern</strong><span class="operator-colour-prefix">HE</span><p><b>Orange</b> — a deep orange that stands out against the cool blues and greens, while remaining visibly different from BA's gold and RT's red.</p></div></article>
@@ -356,15 +356,15 @@
     <div class="train-line-colour-grid">
       <div class="train-line-colour-card">
         <span class="train-line-colour-swatch train-line-ew" aria-hidden="true"></span>
-        <div><strong>E-W</strong><span>Green</span><code>#16A34A</code></div>
+        <div><strong>E-W</strong><span>Green</span><small class="train-line-use">Live map label</small></div>
       </div>
       <div class="train-line-colour-card">
         <span class="train-line-colour-swatch train-line-sc" aria-hidden="true"></span>
-        <div><strong>S-C</strong><span>Red</span><code>#DC2626</code></div>
+        <div><strong>S-C</strong><span>Red</span><small class="train-line-use">Live map label</small></div>
       </div>
       <div class="train-line-colour-card">
         <span class="train-line-colour-swatch train-line-ow" aria-hidden="true"></span>
-        <div><strong>O-W</strong><span>Blue</span><code>#2563EB</code></div>
+        <div><strong>O-W</strong><span>Light blue</span><small class="train-line-use">Live map label</small></div>
       </div>
     </div>
   </div>
@@ -1537,7 +1537,7 @@ if (operatorLinks) {
           return { background: "#dc2626", border: "#b91c1c", text: "#ffffff" };
         }
         if (isLineCode("OW") || /onehunga.*western/i.test(routeText)) {
-          return { background: "#2563eb", border: "#1d4ed8", text: "#ffffff" };
+          return { background: "#3b82f6", border: "#2563eb", text: "#ffffff" };
         }
         if (isLineCode("EW") || /eastern.*western/i.test(routeText)) {
           return { background: "#16a34a", border: "#15803d", text: "#ffffff" };
