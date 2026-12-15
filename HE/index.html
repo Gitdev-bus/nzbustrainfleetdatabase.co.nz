@@ -212,6 +212,7 @@ const records = [
   {"fleet":"217","category":"Super X Hanover Displays Type 1","detail":"2005 MAN 17.223 - Designline","rego":"CMT337"},  {"fleet":"HE268","category":"Non Functional Audio","detail":"2015 Scania K320UB6 - Kiwi Bus Builders"},
   {"fleet":"HE237","category":"Non Functional Audio","detail":"2009 Scania K280UB6 - Kiwi Bus Builders"},
   {"fleet":"HE225","category":"Non Functional Audio","detail":"2007 MAN 18.223 - Designline"}
+  {"fleet":"HE225","category":"Super X Hanover Displays Type 1","detail":"2007 MAN 18.223 - Designline"},
 ];
 
 records.sort((a, b) => {
@@ -228,6 +229,27 @@ const results = document.getElementById("operatorResults");
 const search = document.getElementById("operatorSearch");
 const count = document.getElementById("operatorCount");
 const noResults = document.getElementById("operatorNoResults");
+
+
+// Merge multiple status/category rows for the same fleet number into one vehicle record.
+function mergeFleetRecords(list) {
+  const grouped = new Map();
+  for (const item of list) {
+    const key = String(item.fleet).trim().toLowerCase();
+    if (!grouped.has(key)) {
+      grouped.set(key, { ...item, categories: [item.category].filter(Boolean) });
+      continue;
+    }
+    const existing = grouped.get(key);
+    if (item.category && !existing.categories.includes(item.category)) existing.categories.push(item.category);
+    for (const field of ["detail", "rego", "livery"]) {
+      if ((!existing[field] || existing[field] === "Details not recorded" || existing[field] === "-") && item[field] && item[field] !== "Details not recorded" && item[field] !== "-") existing[field] = item[field];
+    }
+  }
+  return [...grouped.values()].map(item => ({ ...item, category: item.categories.join(" • ") }));
+}
+
+records.splice(0, records.length, ...mergeFleetRecords(records));
 
 function render() {
   const q = search.value.trim().toLowerCase();
