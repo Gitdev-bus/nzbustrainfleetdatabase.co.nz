@@ -1890,8 +1890,9 @@ if (operatorLinks) {
             destination = marker._airportLinkPastInternational ? "Manukau" : "Airport";
           }
 
-          // Use the full station name instead of the shortened "Northwest" headsign on WX1.
-          if (isWX1 && !isRailRoute) {
+          // Expand the shortened northwest-bound WX1 destination, but preserve
+          // the City Centre destination on services returning to town.
+          if (isWX1 && !isRailRoute && /northwest|westgate/i.test(destination)) {
             destination = "Westgate Te Waiarohia Station";
           }
 
