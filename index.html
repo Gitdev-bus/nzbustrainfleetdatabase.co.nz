@@ -1948,8 +1948,10 @@ if (operatorLinks) {
           }
           const routeName = routeNames[routeId] || "";
           const routeIdentity = String(routeName) + " " + String(routeId) + " " + headsign;
-          // Identify WX1 from its route metadata so its destination can use the full station name.
-          const isWX1 = /\bWX[\s_-]*1\b|WESTERN[\s_-]*EXPRESS[\s_-]*1\b/i.test(String(routeId) + " " + String(routeName));
+          // Identify WX1 and routes 11W/11T from their route metadata.
+          const routeMetadata = String(routeId) + " " + String(routeName);
+          const isWX1 = /\bWX[\s_-]*1\b|WESTERN[\s_-]*EXPRESS[\s_-]*1\b/i.test(routeMetadata);
+          const is11Wor11T = /(?:^|\W)11[\s_-]*[WT](?:$|\W)/i.test(routeMetadata);
           // The trip headsign can identify AirportLink even when route metadata is abbreviated.
           const isAirportLink = /\bAIR\b/i.test(routeIdentity) || /airport/i.test(routeIdentity);
           const tripUpdate = tripId ? tripUpdatesById.get(tripId) : null;
@@ -2041,9 +2043,9 @@ if (operatorLinks) {
             destination = marker._airportLinkPastInternational ? "Manukau" : "Airport";
           }
 
-          // Expand the shortened northwest-bound WX1 destination, but preserve
-          // the City Centre destination on services returning to town.
-          if (isWX1 && !isRailRoute && /northwest|westgate/i.test(destination)) {
+          // Expand northwest-bound WX1, 11W and 11T destinations, while
+          // keeping City Centre unchanged on services heading back into town.
+          if ((isWX1 || is11Wor11T) && !isRailRoute && /northwest|westgate/i.test(destination)) {
             destination = "Westgate Te Waiarohia Station";
           }
 
