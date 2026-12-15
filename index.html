@@ -49,7 +49,7 @@
   <meta name="twitter:image"
     content="https://gitdev-bus.github.io/nzbustrainfleetdatabase.co.nz/nzbustfd-logo-512.png">
 
-  <link rel="stylesheet" href="./style.css?v=map-performance-1">
+  <link rel="stylesheet" href="./style.css?v=map-hover-details-2">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <script src="./theme.js" defer></script>
 </head>
@@ -367,7 +367,7 @@
     <div class="rapid-route-colour-group">
       <h4>Express Services</h4>
       <div class="rapid-route-colour-grid">
-        <article class="rapid-route-colour-card"><span class="rapid-route-colour-swatch rapid-route-nx1" aria-hidden="true"></span><div><strong>NX1</strong><span>Slate navy</span></div></article>
+        <article class="rapid-route-colour-card"><span class="rapid-route-colour-swatch rapid-route-nx1" aria-hidden="true"></span><div><strong>NX1</strong><span>Slate blue</span></div></article>
         <article class="rapid-route-colour-card"><span class="rapid-route-colour-swatch rapid-route-nx2" aria-hidden="true"></span><div><strong>NX2</strong><span>Cyan</span></div></article>
         <article class="rapid-route-colour-card"><span class="rapid-route-colour-swatch rapid-route-wx1" aria-hidden="true"></span><div><strong>WX1</strong><span>Dark green</span></div></article>
       </div>
@@ -1081,22 +1081,23 @@ const recentVehicleUpdates = [
   { type: "bus", id: "RT7416", update: "Added to Non Functional Audio", updated: "13/12/2026", updatedAt: "2026-12-13T21:23:00+13:00" }
 ];
 
-const sevenDays = 7 * 24 * 60 * 60 * 1000;
 const now = Date.now();
+const recentWindowStartDate = new Date(now);
+// Show today and the previous six calendar days. This makes older dates
+// disappear at midnight rather than waiting for the exact time they were added.
+recentWindowStartDate.setHours(0, 0, 0, 0);
+recentWindowStartDate.setDate(recentWindowStartDate.getDate() - 6);
+const recentWindowStart = recentWindowStartDate.getTime();
 
 function getRecentRecords(records, dateField) {
-  // Only keep entries whose timestamp is valid, is not in the future,
-  // and is less than seven days old. This is recalculated on every page load.
-  const cutoff = now - sevenDays;
   return records.filter(vehicle => {
     const date = new Date(vehicle[dateField]).getTime();
-    return Number.isFinite(date) && date > cutoff && date <= now;
+    return Number.isFinite(date) && date >= recentWindowStart && date <= now;
   });
 }
 
-// Expired entries are excluded from the recent sections automatically.
-// The source arrays remain unchanged because this is a static GitHub Pages site;
-// the browser cannot permanently delete entries from index.html.
+// Expired entries are omitted from the tables whenever the homepage loads.
+// These are display filters; the original static entries remain in the page source.
 
 
 function renderRecentRecords(records, type, dateLabel, bodyId, emptyMessage) {
@@ -1633,6 +1634,27 @@ if (operatorLinks) {
       return popup;
     }
 
+    function makeHoverTooltip(info) {
+      const content = document.createElement("div");
+      content.className = "live-vehicle-hover-info";
+
+      if (info.label) {
+        const fleet = document.createElement("strong");
+        fleet.textContent = (info.labelName || "Fleet Number") + ": " + info.label;
+        content.appendChild(fleet);
+      }
+
+      const addInfo = (name, value) => {
+        const row = document.createElement("div");
+        row.textContent = name + ": " + (value || "Not available");
+        content.appendChild(row);
+      };
+
+      addInfo("Route", info.routeName || info.routeId || "");
+      if (info.destination) addInfo("Destination", info.destination);
+      return content;
+    }
+
     function getOperatorLabelColors(fleetLabel, isRailRoute, routeName, routeId, headsign, isAirportLink) {
       const prefix = String(fleetLabel || "").match(/^([A-Za-z]{1,4})/)?.[1]?.toUpperCase() || "";
       const routeText = [routeId, routeName, headsign].map(value => String(value || "")).join(" ");
@@ -1679,7 +1701,7 @@ if (operatorLinks) {
         { match: hasRouteCode("TMK", "TAM") || /T[ĀA]MAKI[\s_-]*LINK/i.test(routeText), colours: { background: "#1D4ED8", border: "#1E40AF", text: "#ffffff" } },
         // WaihekeLink vehicles use the WB fleet prefix; WAI/WAIHEKE route names are also supported.
         { match: prefix === "WB" || hasRouteCode("WAI", "WAIHEKE", "WHK") || /WAIHEKE[\s_-]*LINK/i.test(routeText), colours: { background: "#0F766E", border: "#115E59", text: "#ffffff" } },
-        { match: hasRouteCode("NX1") || /\bNX[\s_-]*1\b|NORTHERN[\s_-]*EXPRESS[\s_-]*1\b/i.test(routeText), colours: { background: "#1E293B", border: "#0F172A", text: "#ffffff" } },
+        { match: hasRouteCode("NX1") || /\bNX[\s_-]*1\b|NORTHERN[\s_-]*EXPRESS[\s_-]*1\b/i.test(routeText), colours: { background: "#334155", border: "#1E293B", text: "#ffffff" } },
         { match: hasRouteCode("NX2") || /\bNX[\s_-]*2\b|NORTHERN[\s_-]*EXPRESS[\s_-]*2\b/i.test(routeText), colours: { background: "#0891B2", border: "#0E7490", text: "#ffffff" } },
         { match: hasRouteCode("WX1") || /\bWX[\s_-]*1\b|WESTERN[\s_-]*EXPRESS[\s_-]*1\b/i.test(routeText), colours: { background: "#14532D", border: "#052E16", text: "#ffffff" } }
       ];
@@ -1983,6 +2005,21 @@ if (operatorLinks) {
                       keyEvent.preventDefault();
                       openVehicleDetails(keyEvent);
                     }
+                  });
+                }
+
+                if (element && !element.dataset.hoverInfoBound) {
+                  element.dataset.hoverInfoBound = "true";
+                  element.addEventListener("mouseenter", () => {
+                    if (!marker._liveInfo) return;
+                    element.classList.add("live-vehicle-hover-expanded");
+                    marker.setTooltipContent(makeHoverTooltip(marker._liveInfo));
+                    applyRouteLabelColor(marker, event.tooltip);
+                  });
+                  element.addEventListener("mouseleave", () => {
+                    element.classList.remove("live-vehicle-hover-expanded");
+                    marker.setTooltipContent(marker._liveMapLabel || marker._liveInfo?.label || "");
+                    applyRouteLabelColor(marker, event.tooltip);
                   });
                 }
               });
