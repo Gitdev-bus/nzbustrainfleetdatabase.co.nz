@@ -49,7 +49,7 @@
   <meta name="twitter:image"
     content="https://gitdev-bus.github.io/nzbustrainfleetdatabase.co.nz/nzbustfd-logo-512.png">
 
-  <link rel="stylesheet" href="./style.css?v=live-map-hover-fix-20261216">
+  <link rel="stylesheet" href="./style.css?v=live-map-streets-colour-mode-20261216">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <script src="./theme.js" defer></script>
 </head>
@@ -185,6 +185,7 @@
       </label>
       <button class="live-map-refresh-button" id="live-map-find-button" type="button">Find</button>
       <button class="live-map-refresh-button" id="live-map-refresh" type="button">Refresh now</button>
+      <button class="live-map-refresh-button live-map-style-button" id="live-map-style-toggle" type="button" aria-label="Switch to dark map colours" aria-pressed="false">Dark map</button>
     </div>
     <span id="live-map-find-status" class="live-map-find-status" role="status" aria-live="polite"></span>
   </div>
@@ -1464,13 +1465,51 @@ if (operatorLinks) {
       wheelDebounceTime: 80,
       wheelPxPerZoomLevel: 150
     }).setView([-36.8485, 174.7633], 11);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+    // Simple, low-detail street basemaps. Both styles are public CARTO tiles
+    // and do not require an API key.
+    const lightStreetMap = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+      subdomains: "abcd",
       maxZoom: 20,
       updateWhenIdle: true,
       updateWhenZooming: false,
       keepBuffer: 3,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-    }).addTo(map);
+    });
+    const darkStreetMap = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+      subdomains: "abcd",
+      maxZoom: 20,
+      updateWhenIdle: true,
+      updateWhenZooming: false,
+      keepBuffer: 3,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+    });
+    let activeStreetMap = "light";
+    lightStreetMap.addTo(map);
+
+    const mapStyleButton = document.getElementById("live-map-style-toggle");
+    if (mapStyleButton) {
+      mapStyleButton.textContent = "Dark map";
+      mapStyleButton.setAttribute("aria-label", "Switch to dark map colours");
+      mapStyleButton.setAttribute("aria-pressed", "false");
+      L.DomEvent.disableClickPropagation(mapStyleButton);
+      L.DomEvent.on(mapStyleButton, "click", () => {
+        if (activeStreetMap === "light") {
+          map.removeLayer(lightStreetMap);
+          darkStreetMap.addTo(map);
+          activeStreetMap = "dark";
+          mapStyleButton.textContent = "Light map";
+          mapStyleButton.setAttribute("aria-label", "Switch to light map colours");
+          mapStyleButton.setAttribute("aria-pressed", "true");
+        } else {
+          map.removeLayer(darkStreetMap);
+          lightStreetMap.addTo(map);
+          activeStreetMap = "light";
+          mapStyleButton.textContent = "Dark map";
+          mapStyleButton.setAttribute("aria-label", "Switch to dark map colours");
+          mapStyleButton.setAttribute("aria-pressed", "false");
+        }
+      });
+    }
 
     const busStopsLayer = L.layerGroup().addTo(map);
     const busStopRenderer = L.canvas({ padding: 0.5 });
