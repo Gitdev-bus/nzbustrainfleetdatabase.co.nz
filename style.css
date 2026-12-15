@@ -1529,23 +1529,38 @@ body:has(.operator-page) .operator-page {
 :root[data-theme="dark"] .christmas-announcement h3 {
   color: #9ce1c0;
 }
-:root[data-theme="dark"] .change-request,
-:root[data-theme="dark"] .operator-page .operator-controls a {
+:root[data-theme="dark"] .change-request {
   background: #203b43;
   border-color: #365b63;
   color: #a9e7e8;
+}
+:root[data-theme="dark"] .operator-page .operator-controls a {
+  background: #075467;
+  border-color: #075467;
+  color: #fff;
+}
+:root[data-theme="dark"] .operator-page .operator-controls a:hover {
+  background: #087a8f;
+  border-color: #087a8f;
+  color: #fff;
 }
 :root[data-theme="dark"] .operator-button {
-  background: var(--card);
-  border-color: var(--line);
+  background: #075467;
+  border-color: #075467;
+  color: #fff;
+}
+:root[data-theme="dark"] .operator-button:hover {
+  background: #087a8f;
+  border-color: #087a8f;
+  color: #fff;
 }
 :root[data-theme="dark"] .operator-button .operator-name {
-  color: #a9e7e8;
+  color: #fff;
 }
 :root[data-theme="dark"] .operator-button .operator-prefix {
-  background: #203b43;
-  border-color: #365b63;
-  color: #a9e7e8;
+  background: #087a8f;
+  border-color: #10a0a7;
+  color: #fff;
 }
 :root[data-theme="dark"] .contact-shell {
   background: var(--paper);
