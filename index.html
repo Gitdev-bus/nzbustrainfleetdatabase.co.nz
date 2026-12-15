@@ -1605,8 +1605,8 @@ if (operatorLinks) {
       const routeMetadata = [routeId, routeName].map(value => String(value || "").trim());
       // Route 38 is not the AirportLink service, even when its headsign mentions the airport.
       const isRoute38 = routeMetadata.some(value =>
-        /^(?:route\\s*)?38(?:\\b|[-_]|$)/i.test(value) ||
-        /\\broute\\s+38\\b/i.test(value)
+        /^(?:route\s*)?38(?:\b|[-_]|$)/i.test(value) ||
+        /\broute\s+38\b/i.test(value)
       );
       const isLineCode = code => new RegExp("(^|[^A-Z0-9])" + code[0] + "[\\s_-]?" + code[1] + "($|[^A-Z0-9])", "i").test(routeText);
       // Rail labels always use their train-line colour.
