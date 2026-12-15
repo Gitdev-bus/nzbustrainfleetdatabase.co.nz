@@ -1411,7 +1411,8 @@ if (operatorLinks) {
         const name = document.createElement("strong");
         name.textContent = stopName;
         const id = document.createElement("div");
-        id.textContent = "AT Stop ID: " + stopId;
+        const stopNumber = stopId.split("-")[0].match(/^\d{4}/)?.[0] || stopId.split("-")[0];
+        id.textContent = "Stop Number: " + stopNumber;
         popup.append(name, id);
         stopMarker.bindPopup(popup);
         stopMarker.addTo(busStopsLayer);
@@ -1601,14 +1602,16 @@ if (operatorLinks) {
           const stopTimeUpdates = tripUpdate?.stop_time_update ?? tripUpdate?.stopTimeUpdate ?? [];
 
           // AirportLink's airport-bound sequence is:
-          // 11: Stop B Auckland Domestic Airport (#2206)
-          // 12: Stop A International Airport (#2008)
-          // Prefer live Trip Update sequences and use the current GTFS route order
-          // as a fallback when AT omits one or both terminal stops from updates.
+          // Domestic Airport is stop 2206; International Airport is stop 2008.
+          // AT stop IDs may carry a suffix after "-", so comparisons use the four-digit stop number.
+          // Prefer live Trip Update sequences and the vehicle's current stop/sequence.
+          // AT stop IDs can include a platform suffix after a hyphen (for example 2008-...).
+          // Compare the public four-digit stop number as well as the stop name.
+          const getStopNumber = stopId => String(stopId || "").trim().split("-")[0].match(/^\d{4}/)?.[0] || "";
           const isDomesticAirportStop = (stopId, stopName) =>
-            stopId === "2206" || /domestic.*airport/i.test(stopName);
+            getStopNumber(stopId) === "2206" || /domestic.*airport/i.test(String(stopName || ""));
           const isInternationalAirportStop = (stopId, stopName) =>
-            stopId === "2008" || /international.*airport/i.test(stopName);
+            getStopNumber(stopId) === "2008" || /international.*airport/i.test(String(stopName || ""));
           const domesticUpdate = Array.isArray(stopTimeUpdates)
             ? stopTimeUpdates.find(update => {
                 const stopId = String(update?.stop_id || "");
