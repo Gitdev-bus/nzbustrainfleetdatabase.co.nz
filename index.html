@@ -1545,9 +1545,13 @@ if (operatorLinks) {
           marker._liveRouteLabelColors = getRouteLabelColors(routeName || routeId);
           applyRouteLabelColor(marker);
 
+          // Show the destination beside the fleet number on the live map,
+          // not only inside the vehicle popup.
+          const mapLabel = [label, destination].filter(Boolean).join(" · ");
+
           if (label) {
             if (!marker.getTooltip()) {
-              marker.bindTooltip(label, {
+              marker.bindTooltip(mapLabel, {
                 permanent: true, interactive: true, direction: "top",
                 offset: [0, -10], className: "live-vehicle-fleet-label"
               });
@@ -1562,13 +1566,14 @@ if (operatorLinks) {
                   });
                 }
               });
-            } else if (marker._liveLabel !== label) {
-              marker.setTooltipContent(label);
+            } else if (marker._liveMapLabel !== mapLabel) {
+              marker.setTooltipContent(mapLabel);
             }
           } else if (marker.getTooltip()) {
             marker.unbindTooltip();
           }
           marker._liveLabel = label;
+          marker._liveMapLabel = mapLabel;
         }
 
         for (const [id, marker] of markerById) {
