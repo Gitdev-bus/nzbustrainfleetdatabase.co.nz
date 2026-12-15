@@ -2632,3 +2632,112 @@ body:has(.settings-page) .settings-page {
   display: block;
   line-height: 1.25;
 }
+
+
+/* Full operator-colour identity across operator records and search results. */
+.operator-page[class*="operator-page-"] > h1 {
+  color: var(--operator-page-colour) !important;
+}
+
+.operator-page[class*="operator-page-"] .page-intro {
+  color: color-mix(in srgb, var(--operator-page-colour) 42%, var(--ink));
+}
+
+.operator-page[class*="operator-page-"] .result-bar {
+  border-color: color-mix(in srgb, var(--operator-page-colour) 28%, var(--line));
+  background: color-mix(in srgb, var(--card) 91%, var(--operator-page-colour));
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+
+.operator-page[class*="operator-page-"] .result-bar strong {
+  color: var(--operator-page-colour);
+}
+
+.operator-page[class*="operator-page-"] .operator-controls input {
+  border-color: color-mix(in srgb, var(--operator-page-colour) 35%, var(--line));
+}
+
+.operator-page[class*="operator-page-"] .operator-controls input:focus {
+  border-color: var(--operator-page-colour);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--operator-page-colour) 16%, transparent);
+}
+
+.operator-page[class*="operator-page-"] .record {
+  background: color-mix(in srgb, var(--card) 93%, var(--operator-page-colour));
+  border-color: color-mix(in srgb, var(--operator-page-colour) 28%, var(--line));
+  border-left: 5px solid var(--operator-page-colour);
+  box-shadow: 0 5px 18px color-mix(in srgb, var(--operator-page-colour) 10%, transparent);
+}
+
+.operator-page[class*="operator-page-"] .record:hover {
+  border-color: var(--operator-page-colour);
+  border-left-color: var(--operator-page-colour-dark);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--operator-page-colour) 17%, transparent);
+}
+
+.operator-page[class*="operator-page-"] .record-main h3 {
+  color: var(--operator-page-colour);
+}
+
+.operator-page[class*="operator-page-"] .record-main p {
+  color: color-mix(in srgb, var(--operator-page-colour) 42%, var(--ink));
+}
+
+.operator-page[class*="operator-page-"] .record-actions .tag {
+  background: color-mix(in srgb, var(--operator-page-colour) 13%, var(--card));
+  border-color: color-mix(in srgb, var(--operator-page-colour) 38%, var(--line));
+  color: var(--operator-page-colour);
+}
+
+:root[data-theme="dark"] .operator-page[class*="operator-page-"] .record {
+  background: color-mix(in srgb, var(--card) 86%, var(--operator-page-colour));
+  border-color: color-mix(in srgb, var(--operator-page-colour) 42%, var(--line));
+  border-left-color: var(--operator-page-colour);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--operator-page-colour) 12%, transparent);
+}
+
+:root[data-theme="dark"] .operator-page[class*="operator-page-"] .record-main h3,
+:root[data-theme="dark"] .operator-page[class*="operator-page-"] .result-bar strong {
+  color: color-mix(in srgb, var(--operator-page-colour) 72%, white);
+}
+
+:root[data-theme="dark"] .operator-page[class*="operator-page-"] .record-main p {
+  color: color-mix(in srgb, var(--operator-page-colour) 52%, white);
+}
+
+/* Find a Vehicle: colour the whole result card, not only its fleet button. */
+.database .record[class*="operator-result--"] {
+  background: color-mix(in srgb, var(--card) 94%, var(--result-operator-colour));
+  border-color: color-mix(in srgb, var(--result-operator-colour) 30%, var(--line));
+  border-left: 5px solid var(--result-operator-colour);
+  box-shadow: 0 5px 18px color-mix(in srgb, var(--result-operator-colour) 9%, transparent);
+}
+
+.database .record[class*="operator-result--"]:hover {
+  border-color: var(--result-operator-colour);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--result-operator-colour) 17%, transparent);
+}
+
+.database .record[class*="operator-result--"] .record-main h3 {
+  color: var(--result-operator-colour);
+}
+
+.database .record[class*="operator-result--"] .record-main p {
+  color: color-mix(in srgb, var(--result-operator-colour) 40%, var(--ink));
+}
+
+:root[data-theme="dark"] .database .record[class*="operator-result--"] {
+  background: color-mix(in srgb, var(--card) 86%, var(--result-operator-colour));
+  border-color: color-mix(in srgb, var(--result-operator-colour) 44%, var(--line));
+  border-left-color: var(--result-operator-colour);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--result-operator-colour) 12%, transparent);
+}
+
+:root[data-theme="dark"] .database .record[class*="operator-result--"] .record-main h3 {
+  color: color-mix(in srgb, var(--result-operator-colour) 72%, white);
+}
+
+:root[data-theme="dark"] .database .record[class*="operator-result--"] .record-main p {
+  color: color-mix(in srgb, var(--result-operator-colour) 52%, white);
+}
