@@ -49,7 +49,7 @@
   <meta name="twitter:image"
     content="https://gitdev-bus.github.io/nzbustrainfleetdatabase.co.nz/nzbustfd-logo-512.png">
 
-  <link rel="stylesheet" href="./style.css?v=at-deep-navy-8">
+  <link rel="stylesheet" href="./style.css?v=larger-stop-hit-areas-9">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <script src="./theme.js" defer></script>
 </head>
@@ -1484,7 +1484,26 @@ if (operatorLinks) {
         if (!stopId || !stopName || !Number.isFinite(lat) || !Number.isFinite(lon)) continue;
         if (!bounds.contains([lat, lon])) continue;
 
+        // Keep the visible stop dot small, but give it a much larger invisible
+        // click target. Increase the target at lower zoom levels where precision
+        // clicking is harder, without making the map look crowded.
+        const zoom = map.getZoom();
+        const hitRadius = zoom <= 10 ? 12 : zoom <= 12 ? 10 : 7;
+
         const stopMarker = L.circleMarker([lat, lon], {
+          renderer: busStopRenderer,
+          radius: hitRadius,
+          color: "#38566b",
+          weight: 1,
+          opacity: 0,
+          fill: true,
+          fillColor: "#eaf4fa",
+          fillOpacity: 0,
+          bubblingMouseEvents: false,
+          interactive: true
+        });
+
+        const visibleStopDot = L.circleMarker([lat, lon], {
           renderer: busStopRenderer,
           radius: 2.7,
           color: "#38566b",
@@ -1492,18 +1511,19 @@ if (operatorLinks) {
           opacity: 0.85,
           fillColor: "#eaf4fa",
           fillOpacity: 0.95,
-          bubblingMouseEvents: false
+          interactive: false
         });
 
         const popup = document.createElement("div");
         const name = document.createElement("strong");
         name.textContent = stopName;
         const id = document.createElement("div");
-        const stopNumber = stopId.split("-")[0].match(/^\d{4}/)?.[0] || stopId.split("-")[0];
+        const stopNumber = stopId.split("-")[0].match(/^\\d{4}/)?.[0] || stopId.split("-")[0];
         id.textContent = "Stop Number: " + stopNumber;
         popup.append(name, id);
         stopMarker.bindPopup(popup);
         stopMarker.addTo(busStopsLayer);
+        visibleStopDot.addTo(busStopsLayer);
         busStopMarkerById.set(stopId, stopMarker);
       }
     }
