@@ -1876,6 +1876,33 @@ body:has(.settings-page) .settings-page {
   border-top-color: var(--route-label-border, #c4e2e5) !important;
 }
 
+/* Expand the fleet label with route and destination details on hover. */
+.live-vehicle-fleet-label.live-vehicle-hover-expanded {
+  min-width: 150px;
+  max-width: 230px;
+  padding: 8px 11px !important;
+  border-radius: 12px !important;
+  white-space: normal !important;
+  text-align: left !important;
+}
+.live-vehicle-hover-info {
+  display: grid;
+  gap: 4px;
+  white-space: normal;
+  text-align: left;
+}
+.live-vehicle-hover-info strong {
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.25;
+}
+.live-vehicle-hover-info div {
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+
 
 /* Current-location button positioned directly over the map */
 .live-map-container {
@@ -2815,7 +2842,7 @@ body:has(.settings-page) .settings-page {
 .rapid-route-airportlink { background: #B45309; }
 .rapid-route-tamakilink { background: #1D4ED8; }
 .rapid-route-waihekelink { background: #0F766E; }
-.rapid-route-nx1 { background: #1E293B; }
+.rapid-route-nx1 { background: #334155; }
 .rapid-route-nx2 { background: #0891B2; }
 .rapid-route-wx1 { background: #14532D; }
 
