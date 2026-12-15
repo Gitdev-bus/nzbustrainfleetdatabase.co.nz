@@ -191,7 +191,7 @@
     <div id="live-vehicle-map" aria-label="Map showing live Auckland public transport vehicle positions"></div>
     <button class="live-map-location-button" id="live-map-location" type="button" title="Go to current location" aria-label="Go to current location">◎</button>
   </div>
-  <p class="live-vehicles-note">Positions refresh approximately every 10 seconds.</p>
+  <p class="live-vehicles-note">Positions refresh approximately every 10 seconds. Bus stop locations and IDs: Auckland Transport GTFS (CC BY 4.0).</p>
 </section>
 
 <section class="latest-fleet-updates" id="latestFleetUpdates">
@@ -1306,6 +1306,10 @@ if (operatorLinks) {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(map);
 
+    const busStopsLayer = L.layerGroup().addTo(map);
+    const busStopRenderer = L.canvas({ padding: 0.5 });
+    const busStopMarkerById = new Map();
+    let busStopsLoaded = false;
     const markers = L.layerGroup().addTo(map);
     const markerById = new Map();
     const findInput = document.getElementById("live-map-find-input");
@@ -1373,6 +1377,38 @@ if (operatorLinks) {
     function showError(message) {
       statusEl.textContent = message;
       statusEl.dataset.state = "error";
+    }
+
+    function renderBusStops(busStops) {
+      for (const stop of busStops) {
+        const stopId = String(stop?.stop_id || "").trim();
+        const stopName = String(stop?.stop_name || "").trim();
+        const lat = Number(stop?.stop_lat);
+        const lon = Number(stop?.stop_lon);
+        if (!stopId || !stopName || !Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+        if (busStopMarkerById.has(stopId)) continue;
+
+        const stopMarker = L.circleMarker([lat, lon], {
+          renderer: busStopRenderer,
+          radius: 2.7,
+          color: "#38566b",
+          weight: 1,
+          opacity: 0.85,
+          fillColor: "#eaf4fa",
+          fillOpacity: 0.95,
+          bubblingMouseEvents: false
+        });
+
+        const popup = document.createElement("div");
+        const name = document.createElement("strong");
+        name.textContent = stopName;
+        const id = document.createElement("div");
+        id.textContent = "AT Stop ID: " + stopId;
+        popup.append(name, id);
+        stopMarker.bindPopup(popup);
+        stopMarker.addTo(busStopsLayer);
+        busStopMarkerById.set(stopId, stopMarker);
+      }
     }
 
     function makePopup(info) {
@@ -1456,8 +1492,14 @@ if (operatorLinks) {
         refreshButton.textContent = "Updating…";
       }
       try {
-        const { data, error } = await supabase.functions.invoke("at-realtime-vehicles");
+        const { data, error } = await supabase.functions.invoke("at-realtime-vehicles", {
+          body: { includeStops: !busStopsLoaded }
+        });
         if (error) throw error;
+        if (!busStopsLoaded && Array.isArray(data?.busStops) && data.busStops.length) {
+          renderBusStops(data.busStops);
+          busStopsLoaded = true;
+        }
         const feed = data?.response ?? data;
         const entities = Array.isArray(feed?.entity) ? feed.entity : [];
         const tripUpdateFeed = data?.tripUpdates?.response ?? data?.tripUpdates ?? {};
@@ -1570,16 +1612,20 @@ if (operatorLinks) {
           const domesticStopSequences = data?.tripDomesticStopSequences && typeof data.tripDomesticStopSequences === "object"
             ? data.tripDomesticStopSequences
             : {};
+          const internationalStopSequences = data?.tripInternationalStopSequences && typeof data.tripInternationalStopSequences === "object"
+            ? data.tripInternationalStopSequences
+            : {};
           const domesticStopSequence = Number(
             domesticUpdate?.stop_sequence ??
             domesticUpdate?.stopSequence ??
             domesticStopSequences[tripId] ??
-            (isAirportLink ? 11 : NaN)
+            NaN
           );
           const internationalStopSequence = Number(
             internationalUpdate?.stop_sequence ??
             internationalUpdate?.stopSequence ??
-            (isAirportLink ? 12 : NaN)
+            internationalStopSequences[tripId] ??
+            NaN
           );
 
           // Find the furthest stop whose live arrival/departure event has occurred.
