@@ -84,6 +84,27 @@ const search = document.getElementById("operatorSearch");
 const count = document.getElementById("operatorCount");
 const noResults = document.getElementById("operatorNoResults");
 
+
+// Merge multiple status/category rows for the same fleet number into one vehicle record.
+function mergeFleetRecords(list) {
+  const grouped = new Map();
+  for (const item of list) {
+    const key = String(item.fleet).trim().toLowerCase();
+    if (!grouped.has(key)) {
+      grouped.set(key, { ...item, categories: [item.category].filter(Boolean) });
+      continue;
+    }
+    const existing = grouped.get(key);
+    if (item.category && !existing.categories.includes(item.category)) existing.categories.push(item.category);
+    for (const field of ["detail", "rego", "livery"]) {
+      if ((!existing[field] || existing[field] === "Details not recorded" || existing[field] === "-") && item[field] && item[field] !== "Details not recorded" && item[field] !== "-") existing[field] = item[field];
+    }
+  }
+  return [...grouped.values()].map(item => ({ ...item, category: item.categories.join(" • ") }));
+}
+
+records.splice(0, records.length, ...mergeFleetRecords(records));
+
 function render() {
   const q = search.value.trim().toLowerCase();
   const filtered = records.filter(r =>
