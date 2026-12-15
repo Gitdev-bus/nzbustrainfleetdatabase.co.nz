@@ -1601,17 +1601,11 @@ if (operatorLinks) {
           const tripUpdate = tripId ? tripUpdatesById.get(tripId) : null;
           const stopTimeUpdates = tripUpdate?.stop_time_update ?? tripUpdate?.stopTimeUpdate ?? [];
 
-          // AirportLink's airport-bound sequence is:
-          // Domestic Airport is stop 2206; International Airport is stop 2008.
-          // AT stop IDs may carry a suffix after "-", so comparisons use the four-digit stop number.
-          // Prefer live Trip Update sequences and the vehicle's current stop/sequence.
-          // AT stop IDs can include a platform suffix after a hyphen (for example 2008-...).
-          // Compare the public four-digit stop number as well as the stop name.
-          const getStopNumber = stopId => String(stopId || "").trim().split("-")[0].match(/^\d{4}/)?.[0] || "";
+          // Match the current GTFS stop names instead of relying on guessed stop IDs.
           const isDomesticAirportStop = (stopId, stopName) =>
-            getStopNumber(stopId) === "2206" || /domestic.*airport/i.test(String(stopName || ""));
+            /domestic.*(?:airport|terminal)|(?:airport|terminal).*domestic/i.test(String(stopName || ""));
           const isInternationalAirportStop = (stopId, stopName) =>
-            getStopNumber(stopId) === "2008" || /international.*airport/i.test(String(stopName || ""));
+            /international.*(?:airport|terminal)|(?:airport|terminal).*international/i.test(String(stopName || ""));
           const domesticUpdate = Array.isArray(stopTimeUpdates)
             ? stopTimeUpdates.find(update => {
                 const stopId = String(update?.stop_id || "");
@@ -1641,6 +1635,13 @@ if (operatorLinks) {
             internationalUpdate?.stopSequence ??
             internationalStopSequences[tripId] ??
             NaN
+          );
+          // Keep the International Airport sequence after AT drops the passed stop update.
+          if (Number.isFinite(internationalStopSequence) && internationalStopSequence > 0) {
+            marker._airportLinkInternationalStopSequence = internationalStopSequence;
+          }
+          const rememberedInternationalStopSequence = Number(
+            marker._airportLinkInternationalStopSequence ?? internationalStopSequence
           );
 
           // Find the furthest stop whose live arrival/departure event has occurred.
@@ -1674,8 +1675,8 @@ if (operatorLinks) {
              progressSequence >= domesticStopSequence);
           const hasReachedInternational = isAtInternationalStop ||
             (Number.isFinite(progressSequence) &&
-             Number.isFinite(internationalStopSequence) &&
-             progressSequence >= internationalStopSequence);
+             Number.isFinite(rememberedInternationalStopSequence) &&
+             progressSequence >= rememberedInternationalStopSequence);
 
           if (isAirportLink) {
             // Keep the post-International destination state for this vehicle
