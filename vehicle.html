@@ -17,7 +17,18 @@
     .vehicle-card { background:#fff; border:1px solid var(--line); border-radius:18px; padding:clamp(22px,4vw,40px); box-shadow:0 12px 35px rgba(9,51,62,.07); }
     .vehicle-eyebrow { margin:0 0 10px; color:var(--accent); font-size:.75rem; font-weight:900; letter-spacing:.13em; text-transform:uppercase; }
     .vehicle-card h1 { display:block; position:static; width:100%; max-width:none; color:var(--ink); background:transparent; padding:0; border:0; border-radius:0; font-size:clamp(2rem,5vw,3rem); line-height:1.15; letter-spacing:-.04em; overflow-wrap:anywhere; margin:0 0 12px; }
+    .vehicle-operator-badge { display:inline-flex; align-items:center; margin:0 0 12px; padding:6px 12px; border-radius:999px; background:var(--vehicle-operator-colour,#075467); color:#fff; font-size:.76rem; font-weight:900; letter-spacing:.04em; }
+    .vehicle-card { border-top:6px solid var(--vehicle-operator-colour,#075467); }
+    .vehicle-card h1 { color:var(--vehicle-operator-colour,var(--ink)); }
     .vehicle-summary { color:var(--muted); font-size:1.08rem; margin:0 0 28px; }
+    .vehicle-detail:first-child { border-left:4px solid var(--vehicle-operator-colour,#075467); }
+    .vehicle-detail:first-child strong { color:var(--vehicle-operator-colour,var(--ink)); }
+    .vehicle-primary { color:#fff; background:var(--vehicle-operator-colour,#075467); border:1px solid var(--vehicle-operator-colour,#075467); }
+    .vehicle-primary:hover { color:#fff; background:var(--vehicle-operator-colour-dark,#063f4d); border-color:var(--vehicle-operator-colour-dark,#063f4d); }
+    :root[data-theme="dark"] .vehicle-card { background:var(--card); border-color:var(--line); border-top-color:var(--vehicle-operator-colour,#075467); }
+    :root[data-theme="dark"] .vehicle-detail { background:#20343c; border-color:var(--line); }
+    :root[data-theme="dark"] .vehicle-detail:first-child { border-left-color:var(--vehicle-operator-colour,#075467); }
+    :root[data-theme="dark"] .vehicle-detail:first-child strong { color:var(--vehicle-operator-colour,#fff); }
     .vehicle-details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:28px 0; }
     .vehicle-detail { min-width:0; background:#f3f7f8; border:1px solid var(--line); border-radius:12px; padding:16px; }
     .vehicle-detail span { display:block; color:var(--muted); font-size:.75rem; font-weight:800; text-transform:uppercase; letter-spacing:.07em; margin-bottom:6px; }
@@ -49,6 +60,7 @@
 </header>
 <main class="vehicle-shell">
   <section class="vehicle-card" aria-live="polite">
+    <p class="vehicle-operator-badge" id="vehicleOperatorBadge" hidden></p>
     <h1 id="vehicleFleet">Loading...</h1>
     <p class="vehicle-summary" id="vehicleSummary">Loading vehicle information from the fleet database.</p>
     <div class="vehicle-details">
@@ -557,6 +569,26 @@ function mergeFleetRecords(list) {
     AM: "Auckland - Auckland Transport"
   };
   const operatorLabel = operatorLabels[fleetPrefix];
+  const operatorColours = {
+    AT: ["#1d4ed8", "#1e40af", "Auckland Transport"],
+    BA: ["#a16207", "#854d0e", "Bayes Coachlines"],
+    CW: ["#475569", "#334155", "Coachways"],
+    HE: ["#c2410c", "#9a3412", "Howick & Eastern"],
+    GB: ["#15803d", "#166534", "Kinetic (Go Bus)"],
+    NB: ["#0f766e", "#115e59", "Kinetic (NZ Bus)"],
+    RT: ["#b91c1c", "#991b1b", "Ritchies Transport"],
+    TR: ["#6d28d9", "#5b21b6", "Tranzurban"],
+    UZ: ["#be185d", "#9d174d", "Uzabus"],
+    WB: ["#0369a1", "#075985", "Waiheke Bus Company"]
+  };
+  const operatorColour = operatorColours[fleetPrefix];
+  if (operatorColour) {
+    document.documentElement.style.setProperty("--vehicle-operator-colour", operatorColour[0]);
+    document.documentElement.style.setProperty("--vehicle-operator-colour-dark", operatorColour[1]);
+    const badge = document.getElementById("vehicleOperatorBadge");
+    badge.textContent = operatorColour[2];
+    badge.hidden = false;
+  }
   summary.textContent = record.detail
     ? (source === "find" && operatorLabel ? operatorLabel + " - " : "") + record.detail
     : "No additional vehicle details have been provided for this record.";
