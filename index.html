@@ -1389,6 +1389,30 @@ if (operatorLinks) {
       return popup;
     }
 
+    function getRouteLabelColors(routeKey) {
+      const key = String(routeKey || "unknown").trim().toUpperCase();
+      let hash = 0;
+      for (let i = 0; i < key.length; i++) {
+        hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+      }
+      // A stable hue gives every route its own repeatable NZBTFD label colour.
+      const hue = hash % 360;
+      return {
+        background: "hsl(" + hue + " 78% 91%)",
+        border: "hsl(" + hue + " 52% 68%)",
+        text: "hsl(" + hue + " 75% 25%)"
+      };
+    }
+
+    function applyRouteLabelColor(marker) {
+      const element = marker.getTooltip()?.getElement();
+      const colors = marker._liveRouteLabelColors;
+      if (!element || !colors) return;
+      element.style.setProperty("--route-label-background", colors.background);
+      element.style.setProperty("--route-label-border", colors.border);
+      element.style.setProperty("--route-label-text", colors.text);
+    }
+
     function makeIcon(iconKey) {
       const isArrow = iconKey !== "dot";
       const degrees = isArrow ? Number(iconKey.slice(6)) : 0;
@@ -1515,6 +1539,8 @@ if (operatorLinks) {
             routeName: routeName || routeId,
             destination
           };
+          marker._liveRouteLabelColors = getRouteLabelColors(routeName || routeId);
+          applyRouteLabelColor(marker);
 
           if (label) {
             if (!marker.getTooltip()) {
@@ -1523,6 +1549,7 @@ if (operatorLinks) {
                 offset: [0, -10], className: "live-vehicle-fleet-label"
               });
               marker.on("tooltipopen", event => {
+                applyRouteLabelColor(marker);
                 const element = event.tooltip.getElement();
                 if (element && !element.dataset.popupClickBound) {
                   element.dataset.popupClickBound = "true";
