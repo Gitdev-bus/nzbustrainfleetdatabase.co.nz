@@ -1876,30 +1876,40 @@ body:has(.settings-page) .settings-page {
   border-top-color: var(--route-label-border, #c4e2e5) !important;
 }
 
-/* Expand the fleet label with route and destination details on hover. */
-.live-vehicle-fleet-label.live-vehicle-hover-expanded {
-  min-width: 150px;
-  max-width: 230px;
-  padding: 8px 11px !important;
-  border-radius: 12px !important;
+/* Separate, compact hover card: the permanent fleet-number pill never stretches. */
+.leaflet-tooltip.live-vehicle-hover-card {
+  width: 190px;
+  max-width: 220px;
+  padding: 10px 12px !important;
+  border: 1px solid #cbdde2 !important;
+  border-radius: 11px !important;
+  background: #ffffff !important;
+  color: #12232d !important;
+  box-shadow: 0 8px 24px rgba(9, 51, 62, .2) !important;
   white-space: normal !important;
-  text-align: left !important;
+  opacity: 1 !important;
+  pointer-events: none !important;
+}
+.leaflet-tooltip.live-vehicle-hover-card::before {
+  border-right-color: #ffffff !important;
 }
 .live-vehicle-hover-info {
   display: grid;
-  gap: 4px;
+  gap: 5px;
   white-space: normal;
   text-align: left;
 }
 .live-vehicle-hover-info strong {
+  color: #075467;
   font-size: 12px;
   font-weight: 900;
-  line-height: 1.25;
+  line-height: 1.3;
 }
 .live-vehicle-hover-info div {
+  color: #465b65;
   font-size: 11px;
   font-weight: 650;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 
