@@ -1482,6 +1482,17 @@ if (operatorLinks) {
       element.style.setProperty("--route-label-background", colors.background);
       element.style.setProperty("--route-label-border", colors.border);
       element.style.setProperty("--route-label-text", colors.text);
+
+      // Apply the actual colour directly to the Leaflet tooltip as well as
+      // the CSS variables, so no inherited/default tooltip styling can fade it.
+      element.style.setProperty("background", colors.background, "important");
+      element.style.setProperty("background-color", colors.background, "important");
+      element.style.setProperty("background-image", "none", "important");
+      element.style.setProperty("opacity", "1", "important");
+      element.style.setProperty("filter", "none", "important");
+      element.style.setProperty("backdrop-filter", "none", "important");
+      element.style.setProperty("-webkit-backdrop-filter", "none", "important");
+      element.style.setProperty("mix-blend-mode", "normal", "important");
     }
 
     function makeIcon(iconKey) {
