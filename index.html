@@ -1602,6 +1602,12 @@ if (operatorLinks) {
     function getOperatorLabelColors(fleetLabel, isRailRoute, routeName, routeId, headsign, isAirportLink) {
       const prefix = String(fleetLabel || "").match(/^([A-Za-z]{1,4})/)?.[1]?.toUpperCase() || "";
       const routeText = [routeId, routeName, headsign].map(value => String(value || "")).join(" ");
+      const routeMetadata = [routeId, routeName].map(value => String(value || "").trim());
+      // Route 38 is not the AirportLink service, even when its headsign mentions the airport.
+      const isRoute38 = routeMetadata.some(value =>
+        /^(?:route\\s*)?38(?:\\b|[-_]|$)/i.test(value) ||
+        /\\broute\\s+38\\b/i.test(value)
+      );
       const isLineCode = code => new RegExp("(^|[^A-Z0-9])" + code[0] + "[\\s_-]?" + code[1] + "($|[^A-Z0-9])", "i").test(routeText);
       // Rail labels always use their train-line colour.
       if (isRailRoute) {
@@ -1618,7 +1624,7 @@ if (operatorLinks) {
 
       // Link and express services use their own solid colours, separate from train lines.
       const routeColours = [
-        { match: isAirportLink || /\bAIR\b|AIRPORT[\s_-]*LINK/i.test(routeText), colours: { background: "#B45309", border: "#92400E", text: "#ffffff" } },
+        { match: !isRoute38 && (isAirportLink || /\bAIR\b|AIRPORT[\s_-]*LINK/i.test(routeText)), colours: { background: "#B45309", border: "#92400E", text: "#ffffff" } },
         { match: /CITY[\s_-]*LINK/i.test(routeText), colours: { background: "#7F1D1D", border: "#450A0A", text: "#ffffff" } },
         { match: /INNER[\s_-]*LINK/i.test(routeText), colours: { background: "#65A30D", border: "#4D7C0F", text: "#ffffff" } },
         { match: /OUTER[\s_-]*LINK/i.test(routeText), colours: { background: "#EA580C", border: "#C2410C", text: "#ffffff" } },
