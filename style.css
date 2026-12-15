@@ -2809,7 +2809,7 @@ body:has(.settings-page) .settings-page {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 3px 8px rgba(9, 51, 62, .10);
 }
 
-.rapid-route-citylink { background: #BE185D; }
+.rapid-route-citylink { background: #7F1D1D; }
 .rapid-route-innerlink { background: #65A30D; }
 .rapid-route-outerlink { background: #EA580C; }
 .rapid-route-airportlink { background: #B45309; }
