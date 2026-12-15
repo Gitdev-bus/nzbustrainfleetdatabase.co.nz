@@ -1542,7 +1542,7 @@ if (operatorLinks) {
           const routeName = routeNames[routeId] || "";
           const routeIdentity = String(routeName) + " " + String(routeId) + " " + headsign;
           // The trip headsign can identify AirportLink even when route metadata is abbreviated.
-          const isAirportLink = /\bAIR\b/i.test(routeIdentity) || /airport\s*link/i.test(routeIdentity);
+          const isAirportLink = /\bAIR\b/i.test(routeIdentity) || /airport/i.test(routeIdentity);
           const tripUpdate = tripId ? tripUpdatesById.get(tripId) : null;
           const stopTimeUpdates = tripUpdate?.stop_time_update ?? tripUpdate?.stopTimeUpdate ?? [];
 
@@ -1617,14 +1617,12 @@ if (operatorLinks) {
              progressSequence >= internationalStopSequence);
 
           if (isAirportLink) {
-            // Airport-bound trips show Airport until the International Terminal stop.
-            // After that stop, the loop is heading back to Manukau.
-            const explicitlyToManukau = /manukau/i.test(destination);
-            if (explicitlyToManukau || hasReachedInternational) {
-              destination = "Manukau";
-            } else {
-              destination = "Airport";
+            // Keep the post-International destination state for this vehicle
+            // even when later Trip Updates omit the already-passed terminal stop.
+            if (hasReachedInternational || /manukau/i.test(destination)) {
+              marker._airportLinkPastInternational = true;
             }
+            destination = marker._airportLinkPastInternational ? "Manukau" : "Airport";
           }
 
           marker._liveInfo = {
