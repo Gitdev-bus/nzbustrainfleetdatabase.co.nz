@@ -1618,15 +1618,15 @@ if (operatorLinks) {
 
       // Link and express services use their own solid colours, separate from train lines.
       const routeColours = [
-        { match: isAirportLink || /\\bAIR\\b|AIRPORT[\\s_-]*LINK/i.test(routeText), colours: { background: "#B45309", border: "#92400E", text: "#ffffff" } },
-        { match: /CITY[\\s_-]*LINK/i.test(routeText), colours: { background: "#BE185D", border: "#9D174D", text: "#ffffff" } },
-        { match: /INNER[\\s_-]*LINK/i.test(routeText), colours: { background: "#65A30D", border: "#4D7C0F", text: "#ffffff" } },
-        { match: /OUTER[\\s_-]*LINK/i.test(routeText), colours: { background: "#EA580C", border: "#C2410C", text: "#ffffff" } },
-        { match: /T[ĀA]MAKI[\\s_-]*LINK/i.test(routeText), colours: { background: "#1D4ED8", border: "#1E40AF", text: "#ffffff" } },
-        { match: /WAIHEKE[\\s_-]*LINK/i.test(routeText), colours: { background: "#0F766E", border: "#115E59", text: "#ffffff" } },
-        { match: /\\bNX[\\s_-]*1\\b|NORTHERN[\\s_-]*EXPRESS[\\s_-]*1\\b/i.test(routeText), colours: { background: "#1E293B", border: "#0F172A", text: "#ffffff" } },
-        { match: /\\bNX[\\s_-]*2\\b|NORTHERN[\\s_-]*EXPRESS[\\s_-]*2\\b/i.test(routeText), colours: { background: "#0891B2", border: "#0E7490", text: "#ffffff" } },
-        { match: /\\bWX[\\s_-]*1\\b|WESTERN[\\s_-]*EXPRESS[\\s_-]*1\\b/i.test(routeText), colours: { background: "#7C3AED", border: "#6D28D9", text: "#ffffff" } }
+        { match: isAirportLink || /\bAIR\b|AIRPORT[\s_-]*LINK/i.test(routeText), colours: { background: "#B45309", border: "#92400E", text: "#ffffff" } },
+        { match: /CITY[\s_-]*LINK/i.test(routeText), colours: { background: "#BE185D", border: "#9D174D", text: "#ffffff" } },
+        { match: /INNER[\s_-]*LINK/i.test(routeText), colours: { background: "#65A30D", border: "#4D7C0F", text: "#ffffff" } },
+        { match: /OUTER[\s_-]*LINK/i.test(routeText), colours: { background: "#EA580C", border: "#C2410C", text: "#ffffff" } },
+        { match: /T[ĀA]MAKI[\s_-]*LINK/i.test(routeText), colours: { background: "#1D4ED8", border: "#1E40AF", text: "#ffffff" } },
+        { match: /WAIHEKE[\s_-]*LINK/i.test(routeText), colours: { background: "#0F766E", border: "#115E59", text: "#ffffff" } },
+        { match: /\bNX[\s_-]*1\b|NORTHERN[\s_-]*EXPRESS[\s_-]*1\b/i.test(routeText), colours: { background: "#1E293B", border: "#0F172A", text: "#ffffff" } },
+        { match: /\bNX[\s_-]*2\b|NORTHERN[\s_-]*EXPRESS[\s_-]*2\b/i.test(routeText), colours: { background: "#0891B2", border: "#0E7490", text: "#ffffff" } },
+        { match: /\bWX[\s_-]*1\b|WESTERN[\s_-]*EXPRESS[\s_-]*1\b/i.test(routeText), colours: { background: "#7C3AED", border: "#6D28D9", text: "#ffffff" } }
       ];
       const routeColour = routeColours.find(item => item.match);
       if (routeColour) return routeColour.colours;
