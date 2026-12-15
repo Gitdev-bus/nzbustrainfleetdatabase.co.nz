@@ -1446,13 +1446,13 @@ if (operatorLinks) {
       // Rail labels use their line colour; bus labels keep their operator colour.
       if (isRailRoute) {
         if (isLineCode("SC") || /southern.*city/i.test(routeText)) {
-          return { background: "#df9292", border: "#df9292", text: "#812b2b" };
+          return { background: "#dc2626", border: "#b91c1c", text: "#ffffff" };
         }
         if (isLineCode("OW") || /onehunga.*western/i.test(routeText)) {
-          return { background: "#78a8e8", border: "#78a8e8", text: "#174a83" };
+          return { background: "#2563eb", border: "#1d4ed8", text: "#ffffff" };
         }
         if (isLineCode("EW") || /eastern.*western/i.test(routeText)) {
-          return { background: "#83bd7d", border: "#83bd7d", text: "#245d29" };
+          return { background: "#16a34a", border: "#15803d", text: "#ffffff" };
         }
       }
       // One consistent, recognisable colour per operator; unknown operators stay neutral.
