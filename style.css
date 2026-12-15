@@ -3009,3 +3009,15 @@ body:has(.settings-page) .settings-page {
   outline: none !important;
   box-shadow: none !important;
 }
+
+
+/* Leaflet applies its focus state to the map element itself (not a child). */
+#live-vehicle-map:focus,
+#live-vehicle-map:focus-visible,
+#live-vehicle-map.leaflet-container:focus,
+#live-vehicle-map.leaflet-container:focus-visible,
+#live-vehicle-map .leaflet-container:focus,
+#live-vehicle-map .leaflet-interactive:focus {
+  outline: 0 !important;
+  box-shadow: none !important;
+}
