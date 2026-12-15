@@ -77,13 +77,29 @@ const noResults = document.getElementById("operatorNoResults");
 function mergeFleetRecords(list) {
   const grouped = new Map();
   for (const item of list) {
-    const key = String(item.fleet).trim().toLowerCase();
-    if (!grouped.has(key)) { grouped.set(key, { ...item, categories: [item.category].filter(Boolean) }); continue; }
+    const key = String(item.fleet || "").trim().toLowerCase();
+    if (!key) continue;
+    const incomingCategories = Array.isArray(item.categories)
+      ? item.categories
+      : String(item.category || "").split(" • ").map(value => value.trim()).filter(Boolean);
+    if (!grouped.has(key)) {
+      grouped.set(key, { ...item, categories: [...new Set(incomingCategories)] });
+      continue;
+    }
     const existing = grouped.get(key);
-    if (item.category && !existing.categories.includes(item.category)) existing.categories.push(item.category);
-    for (const field of ["detail", "rego", "livery"]) if ((!existing[field] || existing[field] === "Details not recorded" || existing[field] === "-") && item[field] && item[field] !== "Details not recorded" && item[field] !== "-") existing[field] = item[field];
+    for (const status of incomingCategories) {
+      if (status && !existing.categories.includes(status)) existing.categories.push(status);
+    }
+    for (const field of ["detail", "rego", "livery"]) {
+      if ((!existing[field] || existing[field] === "Details not recorded" || existing[field] === "-") &&
+          item[field] && item[field] !== "Details not recorded" && item[field] !== "-") existing[field] = item[field];
+    }
   }
-  return [...grouped.values()].map(item => ({ ...item, category: item.categories.join(" • ") }));
+  return [...grouped.values()].map(item => ({
+    ...item,
+    categories: [...new Set(item.categories)],
+    category: [...new Set(item.categories)].join(" • ")
+  }));
 }
 
 records.splice(0, records.length, ...mergeFleetRecords(records));
