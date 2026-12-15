@@ -1385,7 +1385,8 @@ if (operatorLinks) {
       if (info.label) addInfo(info.labelName || "Fleet Number", info.label);
       const route = info.routeName || info.routeId || "";
       const destination = info.destination || "";
-      addInfo("Route", route && destination ? route + " to " + destination : route || "Not available");
+      addInfo("Route", route || "Not available");
+      if (destination) addInfo("Destination", destination);
       return popup;
     }
 
@@ -1544,10 +1545,26 @@ if (operatorLinks) {
           const tripUpdate = tripId ? tripUpdatesById.get(tripId) : null;
           const stopTimeUpdates = tripUpdate?.stop_time_update ?? tripUpdate?.stopTimeUpdate ?? [];
 
-          // AT's Vehicle Position feed omits stop_id/current stop details. Use the
-          // matching Trip Update, which carries stop IDs, sequences and live events.
+          // AirportLink's airport-bound sequence is:
+          // 11: Stop B Auckland Domestic Airport (#2206)
+          // 12: Stop A International Airport (#2008)
+          // Prefer live Trip Update sequences and use the current GTFS route order
+          // as a fallback when AT omits one or both terminal stops from updates.
+          const isDomesticAirportStop = (stopId, stopName) =>
+            stopId === "2206" || /domestic.*airport/i.test(stopName);
+          const isInternationalAirportStop = (stopId, stopName) =>
+            stopId === "2008" || /international.*airport/i.test(stopName);
           const domesticUpdate = Array.isArray(stopTimeUpdates)
-            ? stopTimeUpdates.find(update => /domestic/i.test(stopNames[String(update?.stop_id || "")] || ""))
+            ? stopTimeUpdates.find(update => {
+                const stopId = String(update?.stop_id || "");
+                return isDomesticAirportStop(stopId, stopNames[stopId] || "");
+              })
+            : null;
+          const internationalUpdate = Array.isArray(stopTimeUpdates)
+            ? stopTimeUpdates.find(update => {
+                const stopId = String(update?.stop_id || "");
+                return isInternationalAirportStop(stopId, stopNames[stopId] || "");
+              })
             : null;
           const domesticStopSequences = data?.tripDomesticStopSequences && typeof data.tripDomesticStopSequences === "object"
             ? data.tripDomesticStopSequences
@@ -1555,11 +1572,16 @@ if (operatorLinks) {
           const domesticStopSequence = Number(
             domesticUpdate?.stop_sequence ??
             domesticUpdate?.stopSequence ??
-            domesticStopSequences[tripId]
+            domesticStopSequences[tripId] ??
+            (isAirportLink ? 11 : NaN)
+          );
+          const internationalStopSequence = Number(
+            internationalUpdate?.stop_sequence ??
+            internationalUpdate?.stopSequence ??
+            (isAirportLink ? 12 : NaN)
           );
 
-          // AT supplies arrival/departure event times as a stop is entered/exited.
-          // Find the furthest stop sequence whose live event has occurred.
+          // Find the furthest stop whose live arrival/departure event has occurred.
           const nowSeconds = Date.now() / 1000;
           let lastPassedStopSequence = Number.NEGATIVE_INFINITY;
           if (Array.isArray(stopTimeUpdates)) {
@@ -1576,20 +1598,33 @@ if (operatorLinks) {
             }
           }
           const currentStopSequence = Number(vehicle?.current_stop_sequence);
-          const hasReachedDomestic = (
-            Number.isFinite(lastPassedStopSequence) &&
-            Number.isFinite(domesticStopSequence) &&
-            lastPassedStopSequence >= domesticStopSequence
-          ) || (
-            Number.isFinite(currentStopSequence) &&
-            Number.isFinite(domesticStopSequence) &&
-            currentStopSequence >= domesticStopSequence
+          const progressSequence = Math.max(
+            Number.isFinite(currentStopSequence) ? currentStopSequence : Number.NEGATIVE_INFINITY,
+            lastPassedStopSequence
           );
-          const currentStopName = stopNames[String(vehicle?.stop_id || "")] || "";
-          const isAtDomesticStop = /domestic/i.test(currentStopName);
-          const destinationIsAirportBound = /airport/i.test(destination) || /^domestic$/i.test(destination);
-          if (isAirportLink && destinationIsAirportBound && (isAtDomesticStop || hasReachedDomestic)) {
-            destination = "Manukau";
+          const currentStopId = String(vehicle?.stop_id || "");
+          const currentStopName = stopNames[currentStopId] || "";
+          const isAtDomesticStop = isDomesticAirportStop(currentStopId, currentStopName);
+          const isAtInternationalStop = isInternationalAirportStop(currentStopId, currentStopName);
+          const hasReachedDomestic = isAtDomesticStop ||
+            (Number.isFinite(progressSequence) &&
+             Number.isFinite(domesticStopSequence) &&
+             progressSequence >= domesticStopSequence);
+          const hasReachedInternational = isAtInternationalStop ||
+            (Number.isFinite(progressSequence) &&
+             Number.isFinite(internationalStopSequence) &&
+             progressSequence >= internationalStopSequence);
+
+          if (isAirportLink) {
+            // A specific Manukau headsign takes priority for the return journey.
+            const explicitlyToManukau = /manukau/i.test(destination);
+            if (!explicitlyToManukau) {
+              if (hasReachedInternational) destination = "Manukau";
+              else if (hasReachedDomestic) destination = "International Airport";
+              else if (!destination || /^(airport\s*link|airport|air)$/i.test(destination)) {
+                destination = "Domestic Airport";
+              }
+            }
           }
 
           marker._liveInfo = {
