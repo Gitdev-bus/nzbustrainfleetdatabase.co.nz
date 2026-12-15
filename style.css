@@ -2143,11 +2143,11 @@ body:has(.settings-page) .settings-page {
 
 /* Train line fleet labels: flat, solid styling rather than Liquid Glass.
    Keep the existing South City, Onehunga West and East West line colours. */
-/* Train line labels: fully opaque, solid fills using the existing line colours. */
+/* Train line labels: solid, fully opaque fills with the original rounded pill shape. */
 .leaflet-tooltip.live-vehicle-rail-label,
 .live-vehicle-rail-label.leaflet-tooltip {
   padding: 5px 11px !important;
-  border-radius: 8px !important;
+  border-radius: 999px !important;
   background: var(--route-label-background) !important;
   background-color: var(--route-label-background) !important;
   background-image: none !important;
