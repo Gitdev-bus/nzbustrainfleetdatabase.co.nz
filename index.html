@@ -1540,7 +1540,8 @@ if (operatorLinks) {
               : withoutVia;
           }
           const routeName = routeNames[routeId] || "";
-          const routeIdentity = String(routeName) + " " + String(routeId);
+          const routeIdentity = String(routeName) + " " + String(routeId) + " " + headsign;
+          // The trip headsign can identify AirportLink even when route metadata is abbreviated.
           const isAirportLink = /\bAIR\b/i.test(routeIdentity) || /airport\s*link/i.test(routeIdentity);
           const tripUpdate = tripId ? tripUpdatesById.get(tripId) : null;
           const stopTimeUpdates = tripUpdate?.stop_time_update ?? tripUpdate?.stopTimeUpdate ?? [];
@@ -1616,14 +1617,13 @@ if (operatorLinks) {
              progressSequence >= internationalStopSequence);
 
           if (isAirportLink) {
-            // A specific Manukau headsign takes priority for the return journey.
+            // Airport-bound trips show Airport until the International Terminal stop.
+            // After that stop, the loop is heading back to Manukau.
             const explicitlyToManukau = /manukau/i.test(destination);
-            if (!explicitlyToManukau) {
-              if (hasReachedInternational) destination = "Manukau";
-              else if (hasReachedDomestic) destination = "International Airport";
-              else if (!destination || /^(airport\s*link|airport|air)$/i.test(destination)) {
-                destination = "Domestic Airport";
-              }
+            if (explicitlyToManukau || hasReachedInternational) {
+              destination = "Manukau";
+            } else {
+              destination = "Airport";
             }
           }
 
@@ -1648,9 +1648,23 @@ if (operatorLinks) {
                 const element = event.tooltip.getElement();
                 if (element && !element.dataset.popupClickBound) {
                   element.dataset.popupClickBound = "true";
-                  element.addEventListener("click", clickEvent => {
+                  element.style.pointerEvents = "auto";
+                  element.style.cursor = "pointer";
+                  element.setAttribute("role", "button");
+                  element.setAttribute("tabindex", "0");
+                  element.setAttribute("aria-label", "Open vehicle details for " + (marker._liveInfo?.label || "this vehicle"));
+                  const openVehicleDetails = clickEvent => {
                     L.DomEvent.stopPropagation(clickEvent);
-                    marker.fire("click");
+                    if (marker._liveInfo) {
+                      marker.bindPopup(makePopup(marker._liveInfo)).openPopup();
+                    }
+                  };
+                  element.addEventListener("click", openVehicleDetails);
+                  element.addEventListener("keydown", keyEvent => {
+                    if (keyEvent.key === "Enter" || keyEvent.key === " ") {
+                      keyEvent.preventDefault();
+                      openVehicleDetails(keyEvent);
+                    }
                   });
                 }
               });
