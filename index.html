@@ -1389,8 +1389,22 @@ if (operatorLinks) {
       return popup;
     }
 
-    function getOperatorLabelColors(fleetLabel, isRailRoute) {
+    function getOperatorLabelColors(fleetLabel, isRailRoute, routeName, routeId) {
       const prefix = String(fleetLabel || "").match(/^([A-Za-z]{1,4})/)?.[1]?.toUpperCase() || "";
+      const routeText = String(routeId || "") + " " + String(routeName || "");
+      const isLineCode = code => new RegExp("(^|[^A-Z0-9])" + code[0] + "[\\s_-]?" + code[1] + "($|[^A-Z0-9])", "i").test(routeText);
+      // Rail labels use their line colour; bus labels keep their operator colour.
+      if (isRailRoute) {
+        if (isLineCode("SC") || /southern.*city/i.test(routeText)) {
+          return { background: "#fbe1e1", border: "#df9292", text: "#812b2b" };
+        }
+        if (isLineCode("OW") || /onehunga.*western/i.test(routeText)) {
+          return { background: "#dceafe", border: "#78a8e8", text: "#174a83" };
+        }
+        if (isLineCode("EW") || /eastern.*western/i.test(routeText)) {
+          return { background: "#e0f2df", border: "#83bd7d", text: "#245d29" };
+        }
+      }
       // One consistent, recognisable colour per operator; unknown operators stay neutral.
       const palette = {
         AT: { background: "#dceafe", border: "#78a8e8", text: "#174a83" },
@@ -1404,15 +1418,15 @@ if (operatorLinks) {
         UZ: { background: "#f8e1f0", border: "#d99ac0", text: "#78345e" },
         WB: { background: "#dff0fa", border: "#86bad7", text: "#245875" }
       };
-      return palette[isRailRoute ? "AT" : prefix] || {
+      return palette[prefix] || {
         background: "#edf0f2",
         border: "#b8c0c7",
         text: "#46515a"
       };
     }
 
-    function applyRouteLabelColor(marker) {
-      const element = marker.getTooltip()?.getElement();
+    function applyRouteLabelColor(marker, tooltip) {
+      const element = tooltip?.getElement() || marker.getTooltip()?.getElement();
       const colors = marker._liveRouteLabelColors;
       if (!element || !colors) return;
       element.style.setProperty("--route-label-background", colors.background);
@@ -1549,7 +1563,7 @@ if (operatorLinks) {
             routeName: routeName || routeId,
             destination
           };
-          marker._liveRouteLabelColors = getOperatorLabelColors(label, isRailRoute);
+          marker._liveRouteLabelColors = getOperatorLabelColors(label, isRailRoute, routeName, routeId);
           applyRouteLabelColor(marker);
 
           // Show the destination beside the fleet number on the live map,
@@ -1558,12 +1572,9 @@ if (operatorLinks) {
 
           if (label) {
             if (!marker.getTooltip()) {
-              marker.bindTooltip(mapLabel, {
-                permanent: true, interactive: true, direction: "top",
-                offset: [0, -10], className: "live-vehicle-fleet-label"
-              });
+              // Register before binding: permanent tooltips can open immediately.
               marker.on("tooltipopen", event => {
-                applyRouteLabelColor(marker);
+                applyRouteLabelColor(marker, event.tooltip);
                 const element = event.tooltip.getElement();
                 if (element && !element.dataset.popupClickBound) {
                   element.dataset.popupClickBound = "true";
@@ -1573,6 +1584,12 @@ if (operatorLinks) {
                   });
                 }
               });
+              marker.bindTooltip(mapLabel, {
+                permanent: true, interactive: true, direction: "top",
+                offset: [0, -10], className: "live-vehicle-fleet-label"
+              });
+              // Apply again after binding so the first visible frame is already coloured.
+              applyRouteLabelColor(marker);
             } else if (marker._liveMapLabel !== mapLabel) {
               marker.setTooltipContent(mapLabel);
             }
