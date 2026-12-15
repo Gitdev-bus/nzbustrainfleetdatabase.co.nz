@@ -3000,3 +3000,12 @@ body:has(.settings-page) .settings-page {
     width: 100%;
   }
 }
+
+
+/* Prevent the browser's blue focus ring from appearing around the map after dragging or clicking it. */
+#live-vehicle-map .leaflet-container,
+#live-vehicle-map .leaflet-container:focus,
+#live-vehicle-map .leaflet-container:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
