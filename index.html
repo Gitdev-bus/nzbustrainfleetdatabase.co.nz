@@ -1832,6 +1832,15 @@ if (operatorLinks) {
             destination = marker._airportLinkPastInternational ? "Manukau" : "Airport";
           }
 
+          // Rail trip headsigns can include a platform number after the station name
+          // (for example, "Maungawhau 2"). Keep the station name only in the popup.
+          // This is deliberately limited to trains so bus destinations are unchanged.
+          if (isRailRoute && destination) {
+            destination = destination
+              .replace(/\\s*\\(?\\s*(?:platform\\s*)?#?\\d+[A-Za-z]?\\s*\\)?\\s*$/i, "")
+              .trim();
+          }
+
           marker._liveInfo = {
             label,
             labelName,
