@@ -49,7 +49,7 @@
   <meta name="twitter:image"
     content="https://gitdev-bus.github.io/nzbustrainfleetdatabase.co.nz/nzbustfd-logo-512.png">
 
-  <link rel="stylesheet" href="./style.css?v=larger-stop-hit-areas-9">
+  <link rel="stylesheet" href="./style.css?v=all-he-legacy-records-10">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <script src="./theme.js" defer></script>
 </head>
@@ -1169,8 +1169,34 @@ function getFleetOperatorPrefix(fleet) {
   if (directPrefix) return directPrefix;
 
   const legacyFleetOperators = {
+    "73": "HE",
+    "74": "HE",
+    "75": "HE",
+    "214": "HE",
     "215": "HE",
-    "217": "HE"
+    "216": "HE",
+    "217": "HE",
+    "229": "HE",
+    "232": "HE",
+    "233": "HE",
+    "234": "HE",
+    "241": "HE",
+    "401": "HE",
+    "403": "HE",
+    "404": "HE",
+    "405": "HE",
+    "406": "HE",
+    "407": "HE",
+    "408": "HE",
+    "409": "HE",
+    "410": "HE",
+    "411": "HE",
+    "412": "HE",
+    "413": "HE",
+    "414": "HE",
+    "415": "HE",
+    "416": "HE",
+    "418": "HE"
   };
   return legacyFleetOperators[normalizedFleet] || "";
 }
