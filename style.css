@@ -987,7 +987,7 @@ footer span {
   box-shadow: 0 3px 9px rgba(9, 51, 62, .16);
   transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
 }
-.operator-button--at { --operator-colour:#1d4ed8; --operator-colour-dark:#1e40af; }
+.operator-button--at { --operator-colour:#2563eb; --operator-colour-dark:#1d4ed8; }
 .operator-button--ba { --operator-colour:#a16207; --operator-colour-dark:#854d0e; }
 .operator-button--cw { --operator-colour:#475569; --operator-colour-dark:#334155; }
 .operator-button--he { --operator-colour:#c2410c; --operator-colour-dark:#9a3412; }
@@ -2207,7 +2207,7 @@ body:has(.settings-page) .settings-page {
 
 
 /* Operator-specific solid button colours. The fleet-record interiors stay neutral. */
-.operator-page-at { --operator-page-colour:#1d4ed8; --operator-page-colour-dark:#1e40af; }
+.operator-page-at { --operator-page-colour:#2563eb; --operator-page-colour-dark:#1d4ed8; }
 .operator-page-ba { --operator-page-colour:#a16207; --operator-page-colour-dark:#854d0e; }
 .operator-page-cw { --operator-page-colour:#475569; --operator-page-colour-dark:#334155; }
 .operator-page-gb { --operator-page-colour:#15803d; --operator-page-colour-dark:#166534; }
@@ -2243,8 +2243,8 @@ body:has(.settings-page) .settings-page {
 
 /* Find a Vehicle: carry the operator's own solid colour onto its result controls.
    Keep the result card and vehicle description neutral. */
-.database .record.operator-result--at { --result-operator-colour:#1d4ed8; --result-operator-hover:#1e40af; }
-.database .record.operator-result--am { --result-operator-colour:#1d4ed8; --result-operator-hover:#1e40af; }
+.database .record.operator-result--at { --result-operator-colour:#2563eb; --result-operator-hover:#1d4ed8; }
+.database .record.operator-result--am { --result-operator-colour:#2563eb; --result-operator-hover:#1d4ed8; }
 .database .record.operator-result--ba { --result-operator-colour:#a16207; --result-operator-hover:#854d0e; }
 .database .record.operator-result--cw { --result-operator-colour:#475569; --result-operator-hover:#334155; }
 .database .record.operator-result--he { --result-operator-colour:#c2410c; --result-operator-hover:#9a3412; }
@@ -2406,7 +2406,7 @@ body:has(.settings-page) .settings-page {
   color: var(--ink);
 }
 
-.operator-colour-at { --operator-guide-colour: #1d4ed8; }
+.operator-colour-at { --operator-guide-colour: #2563eb; }
 .operator-colour-ba { --operator-guide-colour: #a16207; }
 .operator-colour-cw { --operator-guide-colour: #475569; }
 .operator-colour-he { --operator-guide-colour: #c2410c; }
@@ -2518,5 +2518,108 @@ body:has(.settings-page) .settings-page {
   .operator-colour-example {
     align-items: flex-start;
     flex-direction: column;
+  }
+}
+
+
+/* Train line colour key — use the same solid colours as the live map labels. */
+.train-line-colour-guide {
+  margin: 22px 0 0;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--card);
+  box-shadow: 0 5px 18px rgba(9, 51, 62, .045);
+}
+
+.train-line-colour-heading {
+  margin-bottom: 16px;
+}
+
+.train-line-colour-heading h3 {
+  margin: 0 0 7px;
+  color: var(--ink);
+  font-size: 1.08rem;
+  letter-spacing: -.02em;
+}
+
+.train-line-colour-heading p {
+  max-width: 850px;
+  margin: 0;
+  color: var(--muted);
+  font-size: .88rem;
+  line-height: 1.6;
+}
+
+.train-line-colour-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.train-line-colour-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface, var(--paper));
+}
+
+.train-line-colour-swatch {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(0, 0, 0, .12);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 3px 8px rgba(9, 51, 62, .10);
+}
+
+.train-line-ew { background: #16a34a; }
+.train-line-sc { background: #dc2626; }
+.train-line-ow { background: #2563eb; }
+
+.train-line-colour-card > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+}
+
+.train-line-colour-card strong {
+  color: var(--ink);
+  font-size: .96rem;
+  font-weight: 900;
+}
+
+.train-line-colour-card span:not(.train-line-colour-swatch) {
+  color: var(--muted);
+  font-size: .82rem;
+}
+
+.train-line-colour-card code {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 700;
+}
+
+:root[data-theme="dark"] .train-line-colour-guide {
+  background: var(--card);
+  border-color: var(--line);
+  box-shadow: 0 5px 18px rgba(0, 0, 0, .14);
+}
+
+:root[data-theme="dark"] .train-line-colour-card {
+  background: var(--surface, #132b3d);
+  border-color: var(--line);
+}
+
+@media (max-width: 760px) {
+  .train-line-colour-grid {
+    grid-template-columns: 1fr;
   }
 }
