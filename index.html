@@ -1709,20 +1709,37 @@ if (operatorLinks) {
       return content;
     }
 
-    // Use the exact same compact card for both hover and click interactions.
+    // Keep a clicked vehicle card in exactly the same position and style as the hover card.
+    // Clicking the same vehicle again closes it; clicking another vehicle moves the card.
     function openVehicleCard(marker) {
       if (!marker?._liveInfo) return;
-      L.popup({
-        className: "live-vehicle-click-card",
-        closeButton: true,
-        autoPan: false,
-        maxWidth: 220,
-        minWidth: 190,
-        offset: [14, 0]
+
+      if (marker._liveHoverTooltip) {
+        map.removeLayer(marker._liveHoverTooltip);
+        marker._liveHoverTooltip = null;
+      }
+
+      if (map._activeVehicleCardMarker === marker && map._activeVehicleCard) {
+        map.removeLayer(map._activeVehicleCard);
+        map._activeVehicleCard = null;
+        map._activeVehicleCardMarker = null;
+        return;
+      }
+
+      if (map._activeVehicleCard) map.removeLayer(map._activeVehicleCard);
+
+      map._activeVehicleCard = L.tooltip({
+        permanent: true,
+        interactive: true,
+        direction: "right",
+        offset: [14, 0],
+        opacity: 1,
+        className: "live-vehicle-hover-card"
       })
         .setLatLng(marker.getLatLng())
         .setContent(makeHoverTooltip(marker._liveInfo))
-        .openOn(map);
+        .addTo(map);
+      map._activeVehicleCardMarker = marker;
     }
 
     function getOperatorLabelColors(fleetLabel, isRailRoute, routeName, routeId, headsign, isAirportLink) {
