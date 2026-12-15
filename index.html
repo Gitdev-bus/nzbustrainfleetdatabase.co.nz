@@ -1440,13 +1440,22 @@ if (operatorLinks) {
   const mapEl = document.getElementById("live-vehicle-map");
 
   if (mapEl && window.L) {
-    const map = L.map(mapEl, { preferCanvas: true, zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false, wheelDebounceTime: 80, wheelPxPerZoomLevel: 90 }).setView([-36.8485, 174.7633], 11);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
+    const map = L.map(mapEl, {
+      preferCanvas: true,
+      zoomAnimation: true,
+      fadeAnimation: true,
+      markerZoomAnimation: true,
+      zoomSnap: 0.25,
+      zoomDelta: 0.5,
+      wheelDebounceTime: 80,
+      wheelPxPerZoomLevel: 150
+    }).setView([-36.8485, 174.7633], 11);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+      maxZoom: 20,
       updateWhenIdle: true,
       updateWhenZooming: false,
-      keepBuffer: 2,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      keepBuffer: 3,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
     }).addTo(map);
 
     const busStopsLayer = L.layerGroup().addTo(map);
