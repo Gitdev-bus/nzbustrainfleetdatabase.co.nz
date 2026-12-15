@@ -1835,15 +1835,28 @@ body:has(.settings-page) .settings-page {
   background: transparent;
   border: 0;
 }
-.live-vehicle-arrow {
-  display: block;
-  color: #075467;
-  font-size: 22px;
+.live-vehicle-direction-arrow {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  margin-right: 5px;
+  color: var(--route-label-text, #075467);
+  font-size: 12px;
   font-weight: 900;
-  line-height: 26px;
+  line-height: 12px;
   text-align: center;
-  text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff;
-  transform-origin: center;
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 0 1px rgba(255,255,255,.75));
+}
+.live-vehicle-fleet-label-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+.live-vehicle-fleet-number {
+  display: inline-block;
 }
 .live-vehicle-dot {
   display: block;
