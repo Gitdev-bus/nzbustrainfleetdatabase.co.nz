@@ -1837,7 +1837,7 @@ if (operatorLinks) {
           // This is deliberately limited to trains so bus destinations are unchanged.
           if (isRailRoute && destination) {
             destination = destination
-              .replace(/\\s*\\(?\\s*(?:platform\\s*)?#?\\d+[A-Za-z]?\\s*\\)?\\s*$/i, "")
+              .replace(/\s*\(?\s*(?:platform\s*)?#?\d+[A-Za-z]?\s*\)?\s*$/i, "")
               .trim();
           }
 
