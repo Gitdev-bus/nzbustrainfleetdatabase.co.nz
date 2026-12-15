@@ -1742,6 +1742,16 @@ if (operatorLinks) {
       map._activeVehicleCardMarker = marker;
     }
 
+    // Clicking an empty area of the map closes the selected vehicle card.
+    // Marker clicks remain handled by openVehicleCard().
+    map.on("click", () => {
+      if (map._activeVehicleCard) {
+        map.removeLayer(map._activeVehicleCard);
+        map._activeVehicleCard = null;
+        map._activeVehicleCardMarker = null;
+      }
+    });
+
     function getOperatorLabelColors(fleetLabel, isRailRoute, routeName, routeId, headsign, isAirportLink) {
       const prefix = String(fleetLabel || "").match(/^([A-Za-z]{1,4})/)?.[1]?.toUpperCase() || "";
       const routeText = [routeId, routeName, headsign].map(value => String(value || "")).join(" ");
