@@ -1844,17 +1844,27 @@ if (operatorLinks) {
       element.style.setProperty("mix-blend-mode", "normal", "important");
     }
 
-    function makeIcon(iconKey) {
-      const isArrow = iconKey !== "dot";
-      const degrees = isArrow ? Number(iconKey.slice(6)) : 0;
+    function makeIcon() {
+      // Keep a small, clean position dot at the GPS coordinate.
+      // Direction is shown in the fleet-number badge instead of as a separate arrow.
       return L.divIcon({
         className: "live-vehicle-marker-icon",
-        html: isArrow
-          ? '<span class="live-vehicle-arrow" style="transform:rotate(' + degrees + 'deg)">↑</span>'
-          : '<span class="live-vehicle-dot"></span>',
+        html: '<span class="live-vehicle-dot"></span>',
         iconSize: [26, 26],
         iconAnchor: [13, 13]
       });
+    }
+
+    function makeFleetLabelContent(label, bearing) {
+      const safeLabel = String(label || "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[character]);
+      const hasDirection = Number.isFinite(bearing);
+      const arrow = hasDirection
+        ? '<span class="live-vehicle-direction-arrow" aria-hidden="true" style="transform:rotate(' + bearing + 'deg)">➤</span>'
+        : "";
+      return '<span class="live-vehicle-fleet-label-content">' + arrow +
+        '<span class="live-vehicle-fleet-number">' + safeLabel + '</span></span>';
     }
 
     async function refreshVehicles() {
@@ -1922,12 +1932,11 @@ if (operatorLinks) {
           const usesTrainId = !fleetLabel && isRailRoute && !!trainVehicleId;
           const label = fleetLabel || (usesTrainId ? trainVehicleId : "");
           const labelName = usesTrainId ? "AT Train Vehicle ID" : "Fleet Number";
-          const iconBearing = hasBearing ? Math.round(bearing / 10) * 10 % 360 : null;
-          const iconKey = hasBearing ? "arrow-" + iconBearing : "dot";
+          const iconKey = "dot";
 
           let marker = markerById.get(id);
           if (!marker) {
-            marker = L.marker([lat, lon], { icon: makeIcon(iconKey) }).addTo(markers);
+            marker = L.marker([lat, lon], { icon: makeIcon() }).addTo(markers);
             markerById.set(id, marker);
             marker._liveIconKey = iconKey;
             marker._liveLabel = label;
@@ -1958,7 +1967,7 @@ if (operatorLinks) {
             // Ignore tiny GPS jitter; update only after a meaningful movement (~8 metres).
             if (map.distance(old, L.latLng(lat, lon)) >= 8) marker.setLatLng([lat, lon]);
             if (marker._liveIconKey !== iconKey) {
-              marker.setIcon(makeIcon(iconKey));
+              marker.setIcon(makeIcon());
               marker._liveIconKey = iconKey;
             }
           }
@@ -2096,7 +2105,7 @@ if (operatorLinks) {
           applyRouteLabelColor(marker);
 
           // Keep permanent map labels to fleet numbers only; destinations stay in the popup.
-          const mapLabel = label;
+          const mapLabel = label ? makeFleetLabelContent(label, bearing) : "";
 
           if (label) {
             if (!marker.getTooltip()) {
