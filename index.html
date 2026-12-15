@@ -1789,6 +1789,8 @@ if (operatorLinks) {
           }
           const routeName = routeNames[routeId] || "";
           const routeIdentity = String(routeName) + " " + String(routeId) + " " + headsign;
+          // Identify WX1 from its route metadata so its destination can use the full station name.
+          const isWX1 = /\bWX[\s_-]*1\b|WESTERN[\s_-]*EXPRESS[\s_-]*1\b/i.test(String(routeId) + " " + String(routeName));
           // The trip headsign can identify AirportLink even when route metadata is abbreviated.
           const isAirportLink = /\bAIR\b/i.test(routeIdentity) || /airport/i.test(routeIdentity);
           const tripUpdate = tripId ? tripUpdatesById.get(tripId) : null;
@@ -1878,6 +1880,11 @@ if (operatorLinks) {
               marker._airportLinkPastInternational = true;
             }
             destination = marker._airportLinkPastInternational ? "Manukau" : "Airport";
+          }
+
+          // Use the full station name instead of the shortened "Northwest" headsign on WX1.
+          if (isWX1 && !isRailRoute) {
+            destination = "Westgate Te Waiarohia Station";
           }
 
           // Rail trip headsigns can include a platform number after the station name
