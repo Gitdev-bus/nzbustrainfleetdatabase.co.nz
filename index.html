@@ -49,7 +49,7 @@
   <meta name="twitter:image"
     content="https://gitdev-bus.github.io/nzbustrainfleetdatabase.co.nz/nzbustfd-logo-512.png">
 
-  <link rel="stylesheet" href="./style.css?v=link-express-route-key-2">
+  <link rel="stylesheet" href="./style.css?v=link-express-route-key-3">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <script src="./theme.js" defer></script>
 </head>
@@ -356,7 +356,7 @@
     <div class="rapid-route-colour-group">
       <h4>Link Services</h4>
       <div class="rapid-route-colour-grid">
-        <article class="rapid-route-colour-card"><span class="rapid-route-colour-swatch rapid-route-citylink" aria-hidden="true"></span><div><strong>CityLink</strong><span>Raspberry</span></div></article>
+        <article class="rapid-route-colour-card"><span class="rapid-route-colour-swatch rapid-route-citylink" aria-hidden="true"></span><div><strong>CityLink</strong><span>Dark red</span></div></article>
         <article class="rapid-route-colour-card"><span class="rapid-route-colour-swatch rapid-route-innerlink" aria-hidden="true"></span><div><strong>InnerLink</strong><span>Lime green</span></div></article>
         <article class="rapid-route-colour-card"><span class="rapid-route-colour-swatch rapid-route-outerlink" aria-hidden="true"></span><div><strong>OuterLink</strong><span>Orange</span></div></article>
         <article class="rapid-route-colour-card"><span class="rapid-route-colour-swatch rapid-route-airportlink" aria-hidden="true"></span><div><strong>AirportLink</strong><span>Amber</span></div></article>
@@ -1619,7 +1619,7 @@ if (operatorLinks) {
       // Link and express services use their own solid colours, separate from train lines.
       const routeColours = [
         { match: isAirportLink || /\bAIR\b|AIRPORT[\s_-]*LINK/i.test(routeText), colours: { background: "#B45309", border: "#92400E", text: "#ffffff" } },
-        { match: /CITY[\s_-]*LINK/i.test(routeText), colours: { background: "#BE185D", border: "#9D174D", text: "#ffffff" } },
+        { match: /CITY[\s_-]*LINK/i.test(routeText), colours: { background: "#7F1D1D", border: "#450A0A", text: "#ffffff" } },
         { match: /INNER[\s_-]*LINK/i.test(routeText), colours: { background: "#65A30D", border: "#4D7C0F", text: "#ffffff" } },
         { match: /OUTER[\s_-]*LINK/i.test(routeText), colours: { background: "#EA580C", border: "#C2410C", text: "#ffffff" } },
         { match: /T[ĀA]MAKI[\s_-]*LINK/i.test(routeText), colours: { background: "#1D4ED8", border: "#1E40AF", text: "#ffffff" } },
