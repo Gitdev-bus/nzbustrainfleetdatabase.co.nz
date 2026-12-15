@@ -1127,6 +1127,11 @@ function render() {
   const hasSearch = q.length > 0 || cat !== "all";
 
   results.innerHTML = hasSearch ? filtered.map(r => {
+    const fleetPrefix = String(r.fleet).match(/^[A-Z]+/)?.[0] || "";
+    const operatorResultPrefixes = ["AT", "AM", "BA", "CW", "GB", "HE", "NB", "RT", "TR", "UZ", "WB"];
+    const operatorResultClass = operatorResultPrefixes.includes(fleetPrefix)
+      ? " operator-result--" + fleetPrefix.toLowerCase()
+      : "";
     const type = r.category.includes("Hanover") ? "DISPLAY" :
                  r.category.includes("Mobitec") ? "DISPLAY" :
                  r.category.includes("Audio") ? "AUDIO" :
@@ -1136,13 +1141,12 @@ function render() {
                  r.category.includes("Livery") ? "LIVERY" : "RECORD";
 
     return `
-      <article class="record">
+      <article class="record${operatorResultClass}">
         <a class="fleet fleet-link" href="./vehicle.html?fleet=${encodeURIComponent(r.fleet)}&category=${encodeURIComponent(r.category)}&source=find">${["HE516","HE518","HE506","HE606","HE611"].includes(r.fleet) ? "🎄 " : ""}${r.fleet}</a>
 
         <div class="record-main">
           <h3>${r.category}</h3>
           ${r.detail ? `<p>${(() => {
-            const fleetPrefix = r.fleet.match(/^[A-Z]+/)?.[0] || "";
             const operatorLabels = {
               HE: "Auckland - Howick & Eastern",
               GB: "Auckland - Kinetic (Go Bus)",
