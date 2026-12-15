@@ -2741,3 +2741,117 @@ body:has(.settings-page) .settings-page {
 :root[data-theme="dark"] .database .record[class*="operator-result--"] .record-main p {
   color: color-mix(in srgb, var(--result-operator-colour) 52%, white);
 }
+
+
+/* Link and express route key, placed above the train-line key. */
+.rapid-route-colour-guide {
+  margin: 22px 0 0;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--card);
+  box-shadow: 0 5px 18px rgba(9, 51, 62, .045);
+}
+
+.rapid-route-colour-heading {
+  margin-bottom: 18px;
+}
+
+.rapid-route-colour-heading h3 {
+  margin: 0 0 7px;
+  color: var(--ink);
+  font-size: 1.08rem;
+  letter-spacing: -.02em;
+}
+
+.rapid-route-colour-heading p {
+  max-width: 850px;
+  margin: 0;
+  color: var(--muted);
+  font-size: .88rem;
+  line-height: 1.6;
+}
+
+.rapid-route-colour-group + .rapid-route-colour-group {
+  margin-top: 20px;
+}
+
+.rapid-route-colour-group h4 {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: .94rem;
+  font-weight: 850;
+}
+
+.rapid-route-colour-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rapid-route-colour-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface, var(--paper));
+}
+
+.rapid-route-colour-swatch {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(0, 0, 0, .12);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 3px 8px rgba(9, 51, 62, .10);
+}
+
+.rapid-route-citylink { background: #BE185D; }
+.rapid-route-innerlink { background: #65A30D; }
+.rapid-route-outerlink { background: #EA580C; }
+.rapid-route-airportlink { background: #B45309; }
+.rapid-route-tamakilink { background: #1D4ED8; }
+.rapid-route-waihekelink { background: #0F766E; }
+.rapid-route-nx1 { background: #1E293B; }
+.rapid-route-nx2 { background: #0891B2; }
+.rapid-route-wx1 { background: #7C3AED; }
+
+.rapid-route-colour-card > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+
+.rapid-route-colour-card strong {
+  color: var(--ink);
+  font-size: .96rem;
+  font-weight: 900;
+}
+
+.rapid-route-colour-card span:not(.rapid-route-colour-swatch) {
+  color: var(--muted);
+  font-size: .82rem;
+  line-height: 1.25;
+}
+
+:root[data-theme="dark"] .rapid-route-colour-guide {
+  background: var(--card);
+  border-color: var(--line);
+  box-shadow: 0 5px 18px rgba(0, 0, 0, .14);
+}
+
+:root[data-theme="dark"] .rapid-route-colour-card {
+  background: var(--surface, #132b3d);
+  border-color: var(--line);
+}
+
+@media (max-width: 760px) {
+  .rapid-route-colour-grid {
+    grid-template-columns: 1fr;
+  }
+}
