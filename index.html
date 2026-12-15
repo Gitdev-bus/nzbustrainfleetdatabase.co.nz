@@ -1863,8 +1863,12 @@ if (operatorLinks) {
       const arrow = hasDirection
         ? '<span class="live-vehicle-direction-arrow" aria-hidden="true" style="transform:rotate(' + bearing + 'deg)">➤</span>'
         : "";
+      const christmasFleet = new Set(["HE506", "HE516", "HE518", "HE606", "HE611"]);
+      const christmasTree = christmasFleet.has(String(label || "").toUpperCase())
+        ? '<span class="live-vehicle-christmas-tree" aria-label="Christmas bus">🎄</span>'
+        : "";
       return '<span class="live-vehicle-fleet-label-content">' + arrow +
-        '<span class="live-vehicle-fleet-number">' + safeLabel + '</span></span>';
+        '<span class="live-vehicle-fleet-number">' + safeLabel + '</span>' + christmasTree + '</span>';
     }
 
     async function refreshVehicles() {
