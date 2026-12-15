@@ -1389,18 +1389,25 @@ if (operatorLinks) {
       return popup;
     }
 
-    function getRouteLabelColors(routeKey) {
-      const key = String(routeKey || "unknown").trim().toUpperCase();
-      let hash = 0;
-      for (let i = 0; i < key.length; i++) {
-        hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
-      }
-      // A stable hue gives every route its own repeatable NZBTFD label colour.
-      const hue = hash % 360;
-      return {
-        background: "hsl(" + hue + " 78% 91%)",
-        border: "hsl(" + hue + " 52% 68%)",
-        text: "hsl(" + hue + " 75% 25%)"
+    function getOperatorLabelColors(fleetLabel, isRailRoute) {
+      const prefix = String(fleetLabel || "").match(/^([A-Za-z]{1,4})/)?.[1]?.toUpperCase() || "";
+      // One consistent, recognisable colour per operator; unknown operators stay neutral.
+      const palette = {
+        AT: { background: "#dceafe", border: "#78a8e8", text: "#174a83" },
+        HE: { background: "#ffead5", border: "#e9a45d", text: "#81400d" },
+        GB: { background: "#e0f2df", border: "#83bd7d", text: "#245d29" },
+        NB: { background: "#d9f0ed", border: "#72bdb4", text: "#145c55" },
+        RT: { background: "#fbe1e1", border: "#df9292", text: "#812b2b" },
+        TR: { background: "#eee4fa", border: "#b49ad8", text: "#56377f" },
+        BA: { background: "#fff1cc", border: "#dfbd64", text: "#74520a" },
+        CW: { background: "#e7eaf0", border: "#a3adbd", text: "#3e4b60" },
+        UZ: { background: "#f8e1f0", border: "#d99ac0", text: "#78345e" },
+        WB: { background: "#dff0fa", border: "#86bad7", text: "#245875" }
+      };
+      return palette[isRailRoute ? "AT" : prefix] || {
+        background: "#edf0f2",
+        border: "#b8c0c7",
+        text: "#46515a"
       };
     }
 
@@ -1542,7 +1549,7 @@ if (operatorLinks) {
             routeName: routeName || routeId,
             destination
           };
-          marker._liveRouteLabelColors = getRouteLabelColors(routeName || routeId);
+          marker._liveRouteLabelColors = getOperatorLabelColors(label, isRailRoute);
           applyRouteLabelColor(marker);
 
           // Show the destination beside the fleet number on the live map,
