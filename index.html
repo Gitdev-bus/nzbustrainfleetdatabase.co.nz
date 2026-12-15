@@ -1109,7 +1109,9 @@ function render() {
   const q = search.value.trim().toLowerCase();
   const cat = category.value;
 
-  // Re-merge at the Find a Vehicle layer as well, so each fleet number can only produce one result card.\n  const searchableRecords = mergeFleetRecords(records);\n  const filtered = searchableRecords.filter(r => {
+  // Re-merge at the Find a Vehicle layer as well, so each fleet number can only produce one result card.
+  const searchableRecords = mergeFleetRecords(records);
+  const filtered = searchableRecords.filter(r => {
     const matchesCategory =
       cat === "all" ||
       r.categories.includes(categoryNames[Number(cat)]);
