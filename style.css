@@ -2855,3 +2855,35 @@ body:has(.settings-page) .settings-page {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Smoother, more reliable live map sizing and touch interaction on desktop and mobile. */
+#live-vehicle-map {
+  min-width: 0;
+  contain: layout paint;
+  touch-action: pan-x pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+#live-vehicle-map .leaflet-container {
+  font-family: inherit;
+}
+@media (max-width: 700px) {
+  #live-vehicle-map {
+    height: min(68svh, 520px);
+    min-height: 380px;
+    border-radius: 10px;
+  }
+  #live-vehicle-map .leaflet-control-zoom a {
+    width: 42px;
+    height: 42px;
+    line-height: 42px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #live-vehicle-map *,
+  #live-vehicle-map *::before,
+  #live-vehicle-map *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
