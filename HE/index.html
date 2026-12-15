@@ -108,7 +108,6 @@ const records = [
   {"fleet":"HE222","category":"Super X Hanover Displays Type 1","detail":"2006 MAN 17.223 - Designline"},
   {"fleet":"HE223","category":"Non Super X Hanover Displays","detail":"2006 MAN 17.223 - Designline"},
   {"fleet":"HE224","category":"Super X Hanover Displays Type 1","detail":"2007 MAN 18.223 - Designline"},
-  {"fleet":"HE225","category":"Super X Hanover Displays Type 1","detail":"2007 MAN 18.223 - Designline"},
   {"fleet":"HE226","category":"Non Super X Hanover Displays","detail":"2007 MAN 18.223 - Designline"},
   {"fleet":"229","category":"Non Super X Hanover Displays","detail":"2008 MAN 18.280 - Designline"},
   {"fleet":"232","category":"Non Super X Hanover Displays","detail":"2008 Scania K270UB6 - Kiwi Bus Builders"},
@@ -117,7 +116,6 @@ const records = [
   {"fleet":"HE235","category":"Super X Hanover Displays Type 1","detail":"2009 Scania K280UB6 - Kiwi Bus Builders"},
   {"fleet":"HE236","category":"Non Functional Hanover Displays (REAR)","detail":"2009 Scania K280UB6 - Kiwi Bus Builders"},
   {"fleet":"HE236","category":"Super X Hanover Displays Type 1","detail":"2009 Scania K280UB6 - Kiwi Bus Builders"},
-  {"fleet":"HE237","category":"Super X Hanover Displays Type 1","detail":"2009 Scania K280UB6 - Kiwi Bus Builders"},
   {"fleet":"HE238","category":"Super X Hanover Displays Type 1","detail":"2009 Scania K280UB6 - Kiwi Bus Builders"},
   {"fleet":"HE239","category":"Super X Hanover Displays Type 1","detail":"2009 Scania K280UB6 - Kiwi Bus Builders"},
   {"fleet":"HE240","category":"Glitching Hanover Displays (REAR)","detail":"2009 Scania K280UB6 - Kiwi Bus Builders"},
@@ -155,7 +153,6 @@ const records = [
   {"fleet":"HE265","category":"Super X Hanover Displays Type 2","detail":"2015 Scania K320UB6 - Kiwi Bus Builders"},
   {"fleet":"HE266","category":"Super X Hanover Displays Type 1","detail":"2015 Scania K320UB6 - Kiwi Bus Builders"},
   {"fleet":"HE267","category":"Super X Hanover Displays Type 1","detail":"2015 Scania K320UB6 - Kiwi Bus Builders"},
-  {"fleet":"HE268","category":"Super X Hanover Displays Type 1","detail":"2015 Scania K320UB6 - Kiwi Bus Builders"},
   {"fleet":"HE269","category":"Super X Hanover Displays Type 1","detail":"2015 Scania K320UB6 - Kiwi Bus Builders"},
   {"fleet":"HE270","category":"Super X Hanover Displays Type 1","detail":"2015 Scania K320UB6 - Kiwi Bus Builders"},
   {"fleet":"HE271","category":"Super X Hanover Displays Type 1","detail":"2015 Scania K320UB6 - Kiwi Bus Builders"},
@@ -212,9 +209,10 @@ const records = [
   {"fleet":"HE610","category":"Non Super X Hanover Displays","detail":"2025 Yutong ZK6135BEVG (E13) - Yutong"},
   {"fleet":"HE611","category":"Non Super X Hanover Displays","detail":"2025 Yutong ZK6135BEVG (E13) - Yutong"},
   {"fleet":"HE648","category":"Demonstrator Buses In New Zealand","detail":"2026 CRRC CSR6127GLEV3 (eT12 MAX) - CRRC"},
-,
-  {"fleet":"217","category":"Super X Hanover Displays Type 1","detail":"2005 MAN 17.223 - Designline","rego":"CMT337"},,
-  {"fleet":"HE268","category":"Glitching Hanover Displays (REAR)","detail":"2015 Scania K320UB6 - Kiwi Bus Builders","rego":"JCB239"},];
+  {"fleet":"217","category":"Super X Hanover Displays Type 1","detail":"2005 MAN 17.223 - Designline","rego":"CMT337"},  {"fleet":"HE268","category":"Non Functional Audio","detail":"2015 Scania K320UB6 - Kiwi Bus Builders"},
+  {"fleet":"HE237","category":"Non Functional Audio","detail":"2009 Scania K280UB6 - Kiwi Bus Builders"},
+  {"fleet":"HE225","category":"Non Functional Audio","detail":"2007 MAN 18.223 - Designline"}
+];
 
 records.sort((a, b) => {
   const numberA = Number((a.fleet.match(/\d+/) || [0])[0]);
