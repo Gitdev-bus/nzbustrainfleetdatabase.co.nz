@@ -17,9 +17,11 @@
     .account-heading h1 { margin:0 0 6px; color:#075467; font-size:clamp(1.8rem,3.5vw,2.35rem); letter-spacing:-.04em; }
     .account-heading p { margin:0; color:#657680; }
     .account-user { color:#657680; font-size:14px; margin-top:5px; }
-    .account-button { border:0; border-radius:999px; padding:11px 18px; background:#087a8f; color:#fff; font:inherit; font-weight:750; cursor:pointer; }
-    .account-button.secondary { color:#075467; background:#e8f5f6; border:1px solid #c4e2e5; }
-    .account-button.danger { color:#a12c2c; background:#fff0f0; border:1px solid #f0caca; }
+    .account-button { border:1px solid #075467; border-radius:999px; padding:11px 18px; background:#075467; color:#fff; font:inherit; font-weight:800; cursor:pointer; box-shadow:0 3px 9px rgba(9,51,62,.16); transition:transform .18s ease,background .18s ease,box-shadow .18s ease; }
+    .account-button:hover:not(:disabled) { background:#087a8f; border-color:#087a8f; transform:translateY(-1px); box-shadow:0 6px 14px rgba(9,51,62,.2); }
+    .account-button.secondary { color:#fff; background:#075467; border:1px solid #075467; }
+    .account-button.danger { color:#fff; background:#b42318; border:1px solid #8f1d15; }
+    .account-button.danger:hover:not(:disabled) { background:#8f1d15; border-color:#8f1d15; }
     .account-button:disabled { opacity:.55; cursor:wait; }
     .account-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:stretch; }
     .account-panel { background:#fff; border:1px solid #dce7ea; border-radius:13px; padding:16px; box-shadow:0 7px 24px rgba(9,51,62,.045); min-width:0; display:flex; flex-direction:column; }
@@ -39,8 +41,10 @@
     .account-item strong { display:block; color:#19343e; overflow-wrap:anywhere; }
     .account-item small { display:block; color:#71818a; margin-top:3px; overflow-wrap:anywhere; }
     .account-item-actions { display:flex; flex-wrap:wrap; gap:7px; }
-    .small-button { border:1px solid #c4e2e5; border-radius:8px; padding:7px 10px; color:#075467; background:#f0f8f8; font:inherit; font-size:12px; font-weight:750; cursor:pointer; }
-    .small-button.remove { color:#9b3333; border-color:#efcccc; background:#fff6f6; }
+    .small-button { display:inline-flex; align-items:center; justify-content:center; border:1px solid #075467; border-radius:999px; padding:7px 12px; color:#fff; background:#075467; font:inherit; font-size:12px; font-weight:800; cursor:pointer; text-decoration:none; box-shadow:0 2px 6px rgba(9,51,62,.14); transition:transform .18s ease,background .18s ease; }
+    .small-button:hover { color:#fff; background:#087a8f; border-color:#087a8f; transform:translateY(-1px); }
+    .small-button.remove { color:#fff; border-color:#8f1d15; background:#b42318; }
+    .small-button.remove:hover { color:#fff; border-color:#8f1d15; background:#8f1d15; }
     .empty-state { color:#71818a; font-size:13px; padding:13px 0 2px; }
     .toggle-row { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:12px 0; border-bottom:1px solid #edf1f2; }
     .toggle-row:last-of-type { border-bottom:0; }
@@ -59,7 +63,8 @@
 
     .settings-centre { grid-column:1/-1; }
     .settings-nav { display:flex; flex-wrap:wrap; gap:8px; padding:0 0 12px; border-bottom:1px solid #e5edef; }
-    .settings-nav a { color:#075467; background:#eef7f8; border:1px solid #d5e9eb; border-radius:999px; padding:8px 12px; font-size:12px; font-weight:750; text-decoration:none; }
+    .settings-nav a { display:inline-flex; align-items:center; color:#fff; background:#075467; border:1px solid #075467; border-radius:999px; padding:8px 13px; font-size:12px; font-weight:800; text-decoration:none; box-shadow:0 2px 6px rgba(9,51,62,.12); transition:background .18s ease,transform .18s ease; }
+    .settings-nav a:hover { color:#fff; background:#087a8f; border-color:#087a8f; transform:translateY(-1px); }
     .settings-section { padding:14px 0; border-bottom:1px solid #e5edef; scroll-margin-top:20px; }
     .settings-section:last-child { border-bottom:0; padding-bottom:0; }
     .settings-section h3 { color:#075467; margin:0 0 8px; font-size:1.08rem; }
@@ -67,18 +72,22 @@
     .account-avatar { width:88px; height:88px; object-fit:cover; border-radius:50%; border:2px solid #dcebed; background:#eef7f8; }
     .account-field small { color:#71818a; font-size:12px; }
     .account-link-button { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; }
-    .account-accent-blue { --account-accent:#2367b1; --account-accent-soft:#edf4fc; }
-    .account-accent-purple { --account-accent:#7451a6; --account-accent-soft:#f3eff9; }
-    .account-accent-green { --account-accent:#287a52; --account-accent-soft:#edf7f1; }
-    .account-accent-orange { --account-accent:#b56a20; --account-accent-soft:#fff5e9; }
+    .account-accent-blue { --account-accent:#1d4ed8; --account-accent-soft:#edf4fc; }
+    .account-accent-purple { --account-accent:#6d28d9; --account-accent-soft:#f3eff9; }
+    .account-accent-green { --account-accent:#15803d; --account-accent-soft:#edf7f1; }
+    .account-accent-orange { --account-accent:#93450b; --account-accent-soft:#fff5e9; }
     .account-shell { --account-accent:#087a8f; --account-accent-soft:#e8f5f6; }
     .account-shell .account-heading h1,.account-shell .account-panel h2,.settings-section h3 { color:var(--account-accent); }
-    .account-shell .account-button:not(.danger) { background:var(--account-accent); }
-    .account-shell .account-button.secondary,.settings-nav a { color:var(--account-accent); background:var(--account-accent-soft); border-color:color-mix(in srgb,var(--account-accent) 20%, white); }
+    .account-shell .account-button:not(.danger),
+    .account-shell .small-button:not(.remove),
+    .account-shell .settings-nav a { background:var(--account-accent); border-color:var(--account-accent); color:#fff; }
+    .account-shell .account-button:not(.danger):hover,
+    .account-shell .small-button:not(.remove):hover,
+    .account-shell .settings-nav a:hover { background:#087a8f; border-color:#087a8f; color:#fff; }
 
-    .compact-account .account-grid { gap:12px; }
-    .compact-account .account-panel { padding:16px; }
-    .compact-account .account-item { padding:9px; }
+    .compact-account .account-grid { gap:9px; }
+    .compact-account .account-panel { padding:13px; }
+    .compact-account .account-item { padding:8px; }
     .recent-vehicle-link { color:#075467; font-weight:800; text-decoration:none; }
     .recent-vehicle-link:hover { text-decoration:underline; }
     .account-footer-links { margin-top:22px; display:flex; flex-wrap:wrap; gap:18px; }
@@ -105,7 +114,10 @@
     :root[data-theme="dark"] .settings-nav { border-color:#30464e; }
     :root[data-theme="dark"] .settings-nav a,
     :root[data-theme="dark"] .account-button.secondary,
-    :root[data-theme="dark"] .small-button { background:#203b43; color:#a9e7e8; border-color:#365b63; }
+    :root[data-theme="dark"] .account-button:not(.danger),
+    :root[data-theme="dark"] .small-button:not(.remove) { background:var(--account-accent); color:#fff; border-color:var(--account-accent); }
+    :root[data-theme="dark"] .account-button.danger,
+    :root[data-theme="dark"] .small-button.remove { background:#b42318; color:#fff; border-color:#8f1d15; }
     :root[data-theme="dark"] .toggle-row { border-color:#30464e; }
     :root[data-theme="dark"] .history-table th,
     :root[data-theme="dark"] .history-table td { color:#c4d4d8; border-color:#30464e; }
@@ -391,7 +403,7 @@
   }
 
   async function loadSavedVehicles() {
-    const { data, error } = await supabase.from("saved_vehicles").select("*").order("created_at", { ascending:false });
+    const { data, error } = await supabase.from("saved_vehicles").select("*").eq("user_id", currentUser.id).order("created_at", { ascending:false });
     if (error) throw error;
     savedVehicles = data || [];
     const list = $("savedVehiclesList");
@@ -406,7 +418,7 @@
       const remove = addText(actions, "button", "Remove", "small-button remove");
       remove.type = "button";
       remove.addEventListener("click", async () => {
-        const { error } = await supabase.from("saved_vehicles").delete().eq("id", vehicle.id);
+        const { error } = await supabase.from("saved_vehicles").delete().eq("id", vehicle.id).eq("user_id", currentUser.id);
         if (error) return setMessage("savedStatus", error.message, true);
         await loadAll();
       });
@@ -419,7 +431,7 @@
   }
 
   async function loadCollections() {
-    const { data, error } = await supabase.from("collections").select("*").order("created_at", { ascending:true });
+    const { data, error } = await supabase.from("collections").select("*").eq("user_id", currentUser.id).order("created_at", { ascending:true });
     if (error) throw error;
     collections = data || [];
     const select = $("collectionSelect");
@@ -441,7 +453,7 @@
     }
     const { data, error } = await supabase.from("collection_vehicles")
       .select("id, saved_vehicles(id, fleet_number, category)")
-      .eq("collection_id", collectionId);
+      .eq("collection_id", collectionId).eq("user_id", currentUser.id);
     if (error) throw error;
     if (!data?.length) addText(list, "p", "No vehicles in this collection yet.", "empty-state");
     (data || []).forEach(row => {
@@ -453,7 +465,7 @@
       const remove = addText(item, "button", "Remove", "small-button remove");
       remove.type = "button";
       remove.addEventListener("click", async () => {
-        const { error } = await supabase.from("collection_vehicles").delete().eq("id", row.id);
+        const { error } = await supabase.from("collection_vehicles").delete().eq("id", row.id).eq("user_id", currentUser.id);
         if (error) return setMessage("collectionStatus", error.message, true);
         await loadCollectionVehicles();
       });
@@ -565,6 +577,7 @@
   async function loadHistory() {
     const { data, error } = await supabase.from("change_request_history")
       .select("id, fleet_number, category, change_type, status, submitted_at")
+      .eq("user_id", currentUser.id)
       .order("submitted_at", { ascending:false }).limit(50);
     if (error) throw error;
     const body = $("requestHistoryBody"); body.replaceChildren();
@@ -584,6 +597,25 @@
 
   async function loadAll() {
     await Promise.all([loadSavedVehicles(), loadCollections(), loadPreferences(), loadHistory()]);
+  }
+
+  function applyDefaultAccountView() {
+    const preferred = currentUser.user_metadata?.default_account_view || "savedVehiclesList";
+    const targets = {
+      savedVehiclesList: $("savedVehiclesList").closest(".account-panel"),
+      collectionSelect: $("collectionSelect").closest(".account-panel"),
+      recentlyViewedList: $("recently-viewed-section"),
+      requestHistoryBody: $("change-history-section"),
+      "account-settings": $("account-settings")
+    };
+    const target = targets[preferred];
+    // Respect explicit links and any scrolling the member has already done.
+    if (!target || preferred === "savedVehiclesList" || window.location.hash || window.scrollY > 40) return;
+    requestAnimationFrame(() => {
+      if (window.location.hash || window.scrollY > 40) return;
+      const top = target.getBoundingClientRect().top + window.scrollY - 18;
+      window.scrollTo({ top, behavior: "auto" });
+    });
   }
 
   $("saveVehicleForm").addEventListener("submit", async event => {
@@ -616,7 +648,7 @@
     if (!collectionId) return setMessage("collectionStatus", "Choose a collection first.", true);
     const selected = collections.find(c => c.id === collectionId);
     if (!selected || !window.confirm('Delete the collection "' + selected.name + '"? Saved vehicles themselves will not be deleted.')) return;
-    const { error } = await supabase.from("collections").delete().eq("id", collectionId);
+    const { error } = await supabase.from("collections").delete().eq("id", collectionId).eq("user_id", currentUser.id);
     if (error) return setMessage("collectionStatus", error.message, true);
     setMessage("collectionStatus", "Collection deleted.");
     await loadCollections();
@@ -648,9 +680,13 @@
 
   async function saveMetadata(changes, statusId, successText) {
     const { data, error } = await supabase.auth.updateUser({ data: { ...(currentUser.user_metadata || {}), ...changes } });
-    if (error) return setMessage(statusId,error.message,true);
-    currentUser=data.user;
-    setMessage(statusId,successText);
+    if (error) {
+      setMessage(statusId, error.message, true);
+      return false;
+    }
+    currentUser = data.user;
+    setMessage(statusId, successText);
+    return true;
   }
 
   $("saveProfileSettings").addEventListener("click", () => saveMetadata({
@@ -659,26 +695,28 @@
   },"profileSettingsStatus","Profile details saved."));
 
   $("savePrivacySettings").addEventListener("click", async () => {
-    await saveMetadata({
+    const saved = await saveMetadata({
       public_profile:$("publicProfileToggle").checked,
       keep_recently_viewed:$("keepRecentlyViewedToggle").checked
     },"privacyStatus","Privacy preferences saved.");
+    if (!saved) return;
     if (!$("keepRecentlyViewedToggle").checked) {
-      await saveMetadata({recently_viewed:[]},"privacyStatus","Privacy preferences saved. Recently viewed history is disabled and cleared.");
-      await loadRecentlyViewed();
+      const cleared = await saveMetadata({recently_viewed:[]},"privacyStatus","Privacy preferences saved. Recently viewed history is disabled and cleared.");
+      if (cleared) await loadRecentlyViewed();
     }
   });
 
   $("saveAppearanceSettings").addEventListener("click", async () => {
     const accent=$("accentColour").value;
     const limit=Number($("recentLimit").value);
-    await saveMetadata({
+    const saved = await saveMetadata({
       account_accent:accent,
       default_account_view:$("defaultAccountView").value,
       recently_viewed_limit:limit,
       compact_dashboard:$("compactDashboardToggle").checked,
       recently_viewed:(currentUser.user_metadata?.recently_viewed || []).slice(0,limit)
     },"appearanceStatus","Appearance and account preferences saved.");
+    if (!saved) return;
     document.body.classList.toggle("compact-account",$("compactDashboardToggle").checked);
     const shell=document.querySelector(".account-shell");
     shell.classList.remove("account-accent-blue","account-accent-purple","account-accent-green","account-accent-orange");
@@ -697,7 +735,11 @@
     if(uploadError) return setMessage("profileSettingsStatus","Avatar upload failed. Run the account settings SQL setup, then try again. "+uploadError.message,true);
     const {data}=supabase.storage.from("avatars").getPublicUrl(path);
     const url=data.publicUrl+"?v="+Date.now();
-    await saveMetadata({avatar_url:url},"profileSettingsStatus","Profile picture updated.");
+    const saved=await saveMetadata({avatar_url:url},"profileSettingsStatus","Profile picture updated.");
+    if(!saved) {
+      await supabase.storage.from("avatars").remove([path]);
+      return;
+    }
     $("avatarPreview").src=url;
   });
 
@@ -705,9 +747,13 @@
     const url=currentUser.user_metadata?.avatar_url;
     if(url) {
       const match=url.match(/avatars\/(.+?)(?:\?|$)/);
-      if(match) await supabase.storage.from("avatars").remove([decodeURIComponent(match[1])]);
+      if(match) {
+        const {error:removeError}=await supabase.storage.from("avatars").remove([decodeURIComponent(match[1])]);
+        if(removeError) return setMessage("profileSettingsStatus",removeError.message,true);
+      }
     }
-    await saveMetadata({avatar_url:""},"profileSettingsStatus","Profile picture removed.");
+    const saved=await saveMetadata({avatar_url:""},"profileSettingsStatus","Profile picture removed.");
+    if(!saved) return;
     $("avatarPreview").src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'%3E%3Crect width='88' height='88' rx='44' fill='%23e8f5f6'/%3E%3Ctext x='44' y='55' text-anchor='middle' font-size='34' fill='%23075467' font-family='Arial'%3E%3F%3C/text%3E%3C/svg%3E";
   });
 
@@ -744,7 +790,7 @@
     try {
       const tables=["saved_vehicles","collections","collection_vehicles","fleet_notification_preferences","change_request_history"];
       const results=await Promise.all(tables.map(async table=>{
-        const {data,error}=await supabase.from(table).select("*");
+        const {data,error}=await supabase.from(table).select("*").eq("user_id",currentUser.id);
         if(error) throw error;
         return [table,data||[]];
       }));
@@ -803,9 +849,7 @@
       subscribeToFleetNotifications();
       await sendPendingFleetEmails();
       await loadRecentlyViewed();
-      // Do not automatically scroll to a saved dashboard section during page load.
-      // Delayed Supabase responses can otherwise pull the page away from the
-      // position the user has already scrolled to.
+      applyDefaultAccountView();
     } catch (error) {
       console.error(error);
       document.querySelectorAll(".status-message").forEach(node => {
