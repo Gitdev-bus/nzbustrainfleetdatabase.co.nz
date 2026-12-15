@@ -1309,6 +1309,7 @@ if (operatorLinks) {
     const busStopsLayer = L.layerGroup().addTo(map);
     const busStopRenderer = L.canvas({ padding: 0.5 });
     const busStopMarkerById = new Map();
+    let busStopsData = [];
     let busStopsLoaded = false;
     const markers = L.layerGroup().addTo(map);
     const markerById = new Map();
@@ -1380,13 +1381,20 @@ if (operatorLinks) {
     }
 
     function renderBusStops(busStops) {
-      for (const stop of busStops) {
+      // Keep the full Auckland stop list in memory, but only create map layers
+      // for stops inside the current viewport so thousands of off-screen points
+      // cannot freeze the live vehicle map.
+      busStopsData = Array.isArray(busStops) ? busStops : [];
+      busStopsLayer.clearLayers();
+      busStopMarkerById.clear();
+      const bounds = map.getBounds();
+      for (const stop of busStopsData) {
         const stopId = String(stop?.stop_id || "").trim();
         const stopName = String(stop?.stop_name || "").trim();
         const lat = Number(stop?.stop_lat);
         const lon = Number(stop?.stop_lon);
         if (!stopId || !stopName || !Number.isFinite(lat) || !Number.isFinite(lon)) continue;
-        if (busStopMarkerById.has(stopId)) continue;
+        if (!bounds.contains([lat, lon])) continue;
 
         const stopMarker = L.circleMarker([lat, lon], {
           renderer: busStopRenderer,
@@ -1410,6 +1418,10 @@ if (operatorLinks) {
         busStopMarkerById.set(stopId, stopMarker);
       }
     }
+
+    map.on("moveend", () => {
+      if (busStopsLoaded && busStopsData.length) renderBusStops(busStopsData);
+    });
 
     function makePopup(info) {
       const popup = document.createElement("div");
