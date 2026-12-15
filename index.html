@@ -1512,7 +1512,7 @@ if (operatorLinks) {
               : withoutVia;
           }
           const routeName = routeNames[routeId] || "";
-          const isAirportLink = /airport\\s*link/i.test(routeName) ||
+          const isAirportLink = /airport\s*link/i.test(routeName) ||
             /^AIR$/i.test(routeName) || /^AIR$/i.test(routeId);
 
           // Keep the airport terminal as the destination while approaching it.
