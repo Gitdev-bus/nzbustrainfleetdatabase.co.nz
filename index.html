@@ -1513,12 +1513,12 @@ if (operatorLinks) {
       zoomAnimation: false,
       fadeAnimation: false,
       markerZoomAnimation: false,
-      zoomSnap: 1,
-      zoomDelta: 1,
-      zoomAnimationDuration: 180,
-      easeLinearity: 0.25,
-      wheelDebounceTime: 40,
-      wheelPxPerZoomLevel: 45,
+      zoomSnap: 0.5,
+      zoomDelta: 0.5,
+      zoomAnimationDuration: 220,
+      easeLinearity: 0.3,
+      wheelDebounceTime: 80,
+      wheelPxPerZoomLevel: 120,
       tap: true,
       touchZoom: true,
       bounceAtZoomLimits: false
@@ -2002,7 +2002,7 @@ if (operatorLinks) {
         // Permanent fleet-number tooltips are DOM elements. Cap them to keep
         // Leaflet responsive when the live feed contains well over 1,000 vehicles.
         let renderedFleetLabels = 0;
-        const fleetLabelLimit = 180;
+        const fleetLabelLimit = 300;
         const visibleMapBounds = map.getBounds();
         const currentMapZoom = map.getZoom();
 
@@ -2246,7 +2246,7 @@ if (operatorLinks) {
 
           const isInsideMapView = visibleMapBounds.contains([lat, lon]);
           const showFleetLabel = Boolean(label) && isInsideMapView &&
-            renderedFleetLabels < fleetLabelLimit && currentMapZoom >= 13;
+            renderedFleetLabels < fleetLabelLimit && currentMapZoom >= 12;
           if (showFleetLabel) {
             renderedFleetLabels++;
             if (!marker.getTooltip()) {
@@ -2363,6 +2363,16 @@ if (operatorLinks) {
       if (findStatus) findStatus.textContent = "Found " + liveMatches.length + " live matches for " + query + ".";
       
     }
+
+    // Refresh once after a zoom gesture so fleet labels appear/disappear
+    // immediately at the correct zoom level, without waiting for the 30s poll.
+    let zoomRefreshTimer = null;
+    map.on("zoomend", () => {
+      window.clearTimeout(zoomRefreshTimer);
+      zoomRefreshTimer = window.setTimeout(() => {
+        if (!document.hidden) refreshVehicles();
+      }, 750);
+    });
 
     findButton?.addEventListener("click", findLiveVehicle);
     findInput?.addEventListener("keydown", event => {
