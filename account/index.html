@@ -569,7 +569,6 @@
         if(duplicateError){setMessage("addFleetRecordStatus","Could not check duplicates: "+duplicateError.message,true);save.disabled=false;save.textContent="Save Changes";return;}
         if(duplicates?.length&&!window.confirm("Another record already uses "+patch.fleet_number+". Save this duplicate anyway?")){save.disabled=false;save.textContent="Save Changes";return;}
         patch.updated_at=new Date().toISOString();
-        patch.updated_at=new Date().toISOString();
         const {error:updateError}=await supabase.from("fleet_records").update(patch).eq("id",record.id);
         save.disabled=false;save.textContent="Save Changes";
         if(updateError){setMessage("addFleetRecordStatus","Could not update record: "+updateError.message,true);return;}
