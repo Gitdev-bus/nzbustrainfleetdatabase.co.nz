@@ -1517,7 +1517,7 @@ if (operatorLinks) {
       zoomDelta: 0.5,
       easeLinearity: 0.25,
       wheelDebounceTime: 40,
-      wheelPxPerZoomLevel: 80,
+      wheelPxPerZoomLevel: 60,
       tap: true,
       touchZoom: true,
       bounceAtZoomLimits: false
@@ -2001,7 +2001,7 @@ if (operatorLinks) {
         // Permanent fleet-number tooltips are DOM elements. Cap them to keep
         // Leaflet responsive when the live feed contains well over 1,000 vehicles.
         let renderedFleetLabels = 0;
-        const fleetLabelLimit = 300;
+        const fleetLabelLimit = 1500;
         const visibleMapBounds = map.getBounds();
         const currentMapZoom = map.getZoom();
 
@@ -2245,7 +2245,7 @@ if (operatorLinks) {
 
           const isInsideMapView = visibleMapBounds.contains([lat, lon]);
           const showFleetLabel = Boolean(label) && isInsideMapView &&
-            renderedFleetLabels < fleetLabelLimit && currentMapZoom >= 12;
+            renderedFleetLabels < fleetLabelLimit && currentMapZoom >= 10;
           if (showFleetLabel) {
             renderedFleetLabels++;
             if (!marker.getTooltip()) {
