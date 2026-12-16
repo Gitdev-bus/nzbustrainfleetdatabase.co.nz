@@ -2375,46 +2375,51 @@ body:has(.settings-page) .settings-page {
 
 /* Find a Vehicle: carry the operator's own solid colour onto its result controls.
    Keep the result card and vehicle description neutral. */
-.database .record.operator-result--at { --result-operator-colour:#00A6A6; --result-operator-hover:#007F83; }
-.database .record.operator-result--am { --result-operator-colour:#00A6A6; --result-operator-hover:#007F83; }
-.database .record.operator-result--ba { --result-operator-colour:#a16207; --result-operator-hover:#854d0e; }
-.database .record.operator-result--cw { --result-operator-colour:#475569; --result-operator-hover:#334155; }
-.database .record.operator-result--he { --result-operator-colour:#c2410c; --result-operator-hover:#9a3412; }
-.database .record.operator-result--gb { --result-operator-colour:#15803d; --result-operator-hover:#166534; }
-.database .record.operator-result--nb { --result-operator-colour:#0f766e; --result-operator-hover:#115e59; }
-.database .record.operator-result--rt { --result-operator-colour:#b91c1c; --result-operator-hover:#991b1b; }
-.database .record.operator-result--tr { --result-operator-colour:#6d28d9; --result-operator-hover:#5b21b6; }
-.database .record.operator-result--uz { --result-operator-colour:#be185d; --result-operator-hover:#9d174d; }
-.database .record.operator-result--wb { --result-operator-colour:#0369a1; --result-operator-hover:#075985; }
+.record.operator-result--at { --result-operator-colour:#00A6A6; --result-operator-hover:#007F83; }
+.record.operator-result--am { --result-operator-colour:#00A6A6; --result-operator-hover:#007F83; }
+.record.operator-result--ba { --result-operator-colour:#a16207; --result-operator-hover:#854d0e; }
+.record.operator-result--cw { --result-operator-colour:#475569; --result-operator-hover:#334155; }
+.record.operator-result--he { --result-operator-colour:#c2410c; --result-operator-hover:#9a3412; }
+.record.operator-result--gb { --result-operator-colour:#15803d; --result-operator-hover:#166534; }
+.record.operator-result--nb { --result-operator-colour:#0f766e; --result-operator-hover:#115e59; }
+.record.operator-result--rt { --result-operator-colour:#b91c1c; --result-operator-hover:#991b1b; }
+.record.operator-result--tr { --result-operator-colour:#6d28d9; --result-operator-hover:#5b21b6; }
+.record.operator-result--uz { --result-operator-colour:#be185d; --result-operator-hover:#9d174d; }
+.record.operator-result--wb { --result-operator-colour:#0369a1; --result-operator-hover:#075985; }
 
-.database .record[class*="operator-result--"] > a.fleet-link,
-.database .record[class*="operator-result--"] .record-actions .tag,
-.database .record[class*="operator-result--"] .record-actions .change-request {
+.record[class*="operator-result--"] > a.fleet-link,
+.record[class*="operator-result--"] .record-actions .tag,
+.record[class*="operator-result--"] .record-actions .change-request {
   background:var(--result-operator-colour) !important;
   background-color:var(--result-operator-colour) !important;
   border-color:var(--result-operator-colour) !important;
   color:#fff !important;
 }
-.database .record[class*="operator-result--"] .record-actions .tag {
+.record[class*="operator-result--"] .record-actions .tag {
   letter-spacing:.08em;
 }
-.database .record[class*="operator-result--"] > a.fleet-link:hover,
-.database .record[class*="operator-result--"] .record-actions .change-request:hover {
+.record[class*="operator-result--"] > a.fleet-link:hover,
+.record[class*="operator-result--"] .record-actions .change-request:hover {
   background:var(--result-operator-hover) !important;
   background-color:var(--result-operator-hover) !important;
   border-color:var(--result-operator-hover) !important;
   color:#fff !important;
 }
-:root[data-theme="dark"] .database .record[class*="operator-result--"] > a.fleet-link,
-:root[data-theme="dark"] .database .record[class*="operator-result--"] .record-actions .tag,
-:root[data-theme="dark"] .database .record[class*="operator-result--"] .record-actions .change-request {
+:root[data-theme="dark"] .record[class*="operator-result--"] > a.fleet-link,
+:root[data-theme="dark"] .record[class*="operator-result--"] .record-actions .tag,
+:root[data-theme="dark"] .record[class*="operator-result--"] .record-actions .change-request {
   background:var(--result-operator-colour) !important;
   background-color:var(--result-operator-colour) !important;
   border-color:var(--result-operator-colour) !important;
   color:#fff !important;
 }
-:root[data-theme="dark"] .database .record[class*="operator-result--"] > a.fleet-link:hover,
-:root[data-theme="dark"] .database .record[class*="operator-result--"] .record-actions .change-request:hover {
+:root[data-theme="dark"] .record[class*="operator-result--"] > a.fleet-link:hover,
+:root[data-theme="dark"] .record[class*="operator-result--"] .record-actions .change-request:hover {
+  background:var(--result-operator-hover) !important;
+  background-color:var(--result-operator-hover) !important;
+  border-color:var(--result-operator-hover) !important;
+  color:#fff !important;
+}.change-request:hover {
   background:var(--result-operator-hover) !important;
   background-color:var(--result-operator-hover) !important;
   border-color:var(--result-operator-hover) !important;
