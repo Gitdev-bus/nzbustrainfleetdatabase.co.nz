@@ -1803,6 +1803,11 @@ if (operatorLinks) {
     function openVehicleCard(marker) {
       if (!marker?._liveInfo) return;
 
+      if (map._liveSharedHoverTooltip && map.hasLayer(map._liveSharedHoverTooltip)) {
+        map.removeLayer(map._liveSharedHoverTooltip);
+      }
+      map._liveHoverMarker = null;
+
       if (marker._liveHoverTooltip) {
         map.removeLayer(marker._liveHoverTooltip);
         marker._liveHoverTooltip = null;
