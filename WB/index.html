@@ -113,11 +113,15 @@ function mergeFleetRecords(list) {
           item[field] && item[field] !== "Details not recorded" && item[field] !== "-") existing[field] = item[field];
     }
   }
-  return [...grouped.values()].map(item => ({
-    ...item,
-    categories: [...new Set(item.categories)],
-    category: [...new Set(item.categories)].join(" • ")
-  }));
+  return [...grouped.values()].map(item => {
+    const sortedCategories = [...new Set(item.categories)]
+      .sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
+    return {
+      ...item,
+      categories: sortedCategories,
+      category: sortedCategories.join(" • ")
+    };
+  });
 }
 
 records.splice(0, records.length, ...mergeFleetRecords(records));
@@ -131,22 +135,25 @@ function render() {
   count.textContent = `${filtered.length} Record${filtered.length === 1 ? "" : "s"}`;
 
   results.innerHTML = filtered.map(r => {
-    const type = r.category.includes("Hanover") || r.category.includes("Mobitec") ? "DISPLAY" :
-      r.category.includes("Audio") ? "AUDIO" :
-      r.category.includes("Refurbished") ? "REFURBISHMENT" :
-      r.category.includes("Loan") ? "ON LOAN" :
-      r.category.includes("Demonstrator") ? "DEMONSTRATOR" :
-      r.category.includes("Livery") ? "LIVERY" : "RECORD";
+    const types = [...new Set(r.categories.map(category => {
+      if (/Hanover|Mobitec/i.test(category)) return "DISPLAY";
+      if (/Audio/i.test(category)) return "AUDIO";
+      if (/Refurbished/i.test(category)) return "REFURBISHMENT";
+      if (/Loan/i.test(category)) return "ON LOAN";
+      if (/Demonstrator/i.test(category)) return "DEMONSTRATOR";
+      if (/Livery/i.test(category)) return "LIVERY";
+      return "RECORD";
+    }))].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
 
     return `
-      <article class="record">
+      <article class="record operator-result--wb">
         <a class="fleet fleet-link" href="../vehicle.html?fleet=${encodeURIComponent(r.fleet)}&category=${encodeURIComponent(r.category)}&operator=WB">${r.fleet}</a>
         <div class="record-main">
-          <h3>${r.category}</h3>
+          <h3>${r.categories.join(" • ")}</h3>
           ${r.detail ? `<p>${r.detail}</p>` : ""}
         </div>
         <div class="record-actions">
-          <span class="tag">${type}</span><span class="operator-live-status" data-fleet="${r.fleet}">Checking live feed…</span>
+          ${types.map(type => `<span class="tag">${type}</span>`).join("")}<span class="operator-live-status" data-fleet="${r.fleet}">Checking live feed…</span>
           <a class="change-request" href="../request.html?fleet=${encodeURIComponent(r.fleet)}&category=${encodeURIComponent(r.category)}&operator=WB">Submit Change Request</a>
         </div>
       </article>
