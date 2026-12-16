@@ -9,6 +9,7 @@
   <link rel="canonical" href="https://gitdev-bus.github.io/nzbustrainfleetdatabase.co.nz/vehicle.html">
   <link rel="icon" type="image/png" sizes="512x512" href="./nzbustfd-logo-512.png?v=5">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <style>
     body:has(.vehicle-shell) .hero { min-height:0; height:auto; padding-bottom:0; }
     body:has(.vehicle-shell) .hero::after { display:none; }
@@ -30,6 +31,12 @@
     :root[data-theme="dark"] .vehicle-detail:first-child { border-left-color:var(--vehicle-operator-colour,#075467); }
     :root[data-theme="dark"] .vehicle-detail:first-child strong { color:var(--vehicle-operator-colour,#fff); }
     .vehicle-details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:28px 0; }
+    .vehicle-live-tracker { margin:24px 0 8px; padding:18px; border:1px solid var(--line); border-radius:14px; background:#f3f7f8; }
+    .vehicle-live-tracker h2 { margin:0 0 6px; font-size:1.15rem; color:var(--vehicle-operator-colour,var(--ink)); }
+    .vehicle-live-tracker p { margin:0 0 12px; color:var(--muted); font-size:.92rem; }
+    #vehicleLiveMap { width:100%; height:300px; border-radius:10px; background:#e8eef0; overflow:hidden; }
+    :root[data-theme="dark"] .vehicle-live-tracker { background:#20343c; border-color:var(--line); }
+    @media (max-width:600px) { #vehicleLiveMap { height:240px; } }
     .vehicle-detail { min-width:0; background:#f3f7f8; border:1px solid var(--line); border-radius:12px; padding:16px; }
     .vehicle-detail span { display:block; color:var(--muted); font-size:.75rem; font-weight:800; text-transform:uppercase; letter-spacing:.07em; margin-bottom:6px; }
     .vehicle-detail strong { display:block; overflow-wrap:anywhere; }
@@ -149,6 +156,11 @@
       <div class="vehicle-detail"><span>Livery:</span><strong id="liveryValue">Not recorded</strong></div>
       <div class="vehicle-detail"><span>Rego:</span><strong id="regoValue">-</strong></div>
     </div>
+    <section class="vehicle-live-tracker" aria-labelledby="vehicleLiveHeading">
+      <h2 id="vehicleLiveHeading">Live Vehicle Tracking</h2>
+      <p id="vehicleLiveStatus" role="status" aria-live="polite">Checking the live vehicle feed…</p>
+      <div id="vehicleLiveMap" aria-label="Map showing this vehicle's live position"></div>
+    </section>
     <div class="vehicle-actions" id="vehicleActions" hidden>
       <a class="vehicle-primary" id="changeLink" href="#">Submit a Change Request</a>
       <button class="vehicle-secondary" id="saveVehicleButton" type="button" style="border-radius:10px;padding:12px 18px;font:inherit;font-weight:800;cursor:pointer">Save Vehicle</button>
@@ -696,6 +708,83 @@ function mergeFleetRecords(list) {
   actions.hidden = false;
   message.textContent = "This vehicle record is from the published fleet database.";
 });
+</script>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script type="module">
+  import { supabase } from "./supabase-client.js";
+
+  const liveStatus = document.getElementById("vehicleLiveStatus");
+  const liveMapElement = document.getElementById("vehicleLiveMap");
+  const requestedFleet = (new URLSearchParams(window.location.search).get("fleet") || "").trim();
+  const normalizeFleet = value => {
+    const raw = String(value || "").trim().toUpperCase().replace(/\s+/g, "");
+    const match = raw.match(/^([A-Z]{1,4})0*(\d+)([A-Z]?)$/);
+    return match ? match[1] + String(Number(match[2])) + match[3] : raw;
+  };
+  const targetFleet = normalizeFleet(requestedFleet);
+  const targetAliases = new Set([targetFleet]);
+  if (/^\d+$/.test(targetFleet)) targetAliases.add("HE" + String(Number(targetFleet)));
+
+  let vehicleMap = null;
+  let vehicleMarker = null;
+  if (liveMapElement && window.L) {
+    vehicleMap = L.map(liveMapElement, { scrollWheelZoom: false, zoomControl: true }).setView([-36.8485, 174.7633], 11);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(vehicleMap);
+  }
+
+  async function refreshIndividualVehiclePosition() {
+    if (!targetFleet || !vehicleMap) return;
+    try {
+      const { data, error } = await supabase.functions.invoke("at-realtime-vehicles", {
+        body: { includeStops: false }
+      });
+      if (error) throw error;
+      const feed = data?.response ?? data;
+      const entities = Array.isArray(feed?.entity) ? feed.entity : [];
+      let match = null;
+      for (const item of entities) {
+        const vehicle = item?.vehicle;
+        const position = vehicle?.position;
+        const rawLabel = String(vehicle?.vehicle?.label || "").trim();
+        const normalizedLabel = normalizeFleet(rawLabel);
+        const lat = Number(position?.latitude);
+        const lon = Number(position?.longitude);
+        if (!item?.is_deleted && targetAliases.has(normalizedLabel) &&
+            Number.isFinite(lat) && Number.isFinite(lon) &&
+            lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) {
+          match = { lat, lon };
+          break;
+        }
+      }
+      if (!match) {
+        liveStatus.textContent = "Currently not detected in the live vehicle feed.";
+        return;
+      }
+      const position = [match.lat, match.lon];
+      if (!vehicleMarker) {
+        vehicleMarker = L.circleMarker(position, {
+          radius: 9, color: "#ffffff", weight: 2,
+          fillColor: "#087a8f", fillOpacity: 1
+        }).addTo(vehicleMap);
+      } else {
+        vehicleMarker.setLatLng(position);
+      }
+      vehicleMarker.bindPopup("<strong>" + targetFleet + "</strong><br>Live position");
+      vehicleMap.setView(position, Math.max(vehicleMap.getZoom(), 15));
+      liveStatus.textContent = "Live position found. Map updates every 30 seconds.";
+      setTimeout(() => vehicleMap && vehicleMap.invalidateSize(), 100);
+    } catch (error) {
+      console.error("Individual vehicle tracking:", error);
+      liveStatus.textContent = "Live tracking is temporarily unavailable. Please try again later.";
+    }
+  }
+
+  refreshIndividualVehiclePosition();
+  window.setInterval(refreshIndividualVehiclePosition, 30000);
 </script>
 
 <script type="module">
