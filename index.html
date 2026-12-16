@@ -1978,9 +1978,14 @@ if (operatorLinks) {
             const old = marker.getLatLng();
             const nextPosition = L.latLng(lat, lon);
             const movementMetres = map.distance(old, nextPosition);
-            // Derive direction from actual GPS movement so the arrow follows the
-            // vehicle's path instead of relying only on a potentially stale feed bearing.
-            if (movementMetres >= 8) {
+
+            // Prefer the vehicle feed's compass bearing: a straight line between
+            // two GPS updates can cut across bends, parks or the harbour.
+            // Only derive a fallback heading when the feed has no usable bearing,
+            // and ignore unusually large GPS jumps that could create false arrows.
+            if (Number.isFinite(bearing)) {
+              marker._liveBearing = bearing;
+            } else if (movementMetres >= 12 && movementMetres <= 180) {
               const toRadians = value => value * Math.PI / 180;
               const toDegrees = value => value * 180 / Math.PI;
               const lat1 = toRadians(old.lat);
@@ -1990,11 +1995,9 @@ if (operatorLinks) {
               const x = Math.cos(lat1) * Math.sin(lat2) -
                 Math.sin(lat1) * Math.cos(lat2) * Math.cos(deltaLon);
               marker._liveBearing = (toDegrees(Math.atan2(y, x)) + 360) % 360;
-              marker.setLatLng(nextPosition);
-            } else if (!Number.isFinite(marker._liveBearing) && Number.isFinite(bearing)) {
-              marker._liveBearing = bearing;
             }
-            displayBearing = Number.isFinite(marker._liveBearing) ? marker._liveBearing : bearing;
+            marker.setLatLng(nextPosition);
+            displayBearing = Number.isFinite(marker._liveBearing) ? marker._liveBearing : null;
             if (marker._liveIconKey !== iconKey) {
               marker.setIcon(makeIcon());
               marker._liveIconKey = iconKey;
