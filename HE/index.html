@@ -332,17 +332,17 @@ render();
   const status = document.getElementById("operatorLiveStatus");
   const mapElement = document.getElementById("operatorLiveMap");
   const normalizeFleet = value => {
-    const raw = String(value || "").trim().toUpperCase().replace(/\\s+/g, "");
-    const match = raw.match(/^([A-Z]{1,4})0*(\\d+)([A-Z]?)$/);
+    const raw = String(value || "").trim().toUpperCase().replace(/\s+/g, "");
+    const match = raw.match(/^([A-Z]{1,4})0*(\d+)([A-Z]?)$/);
     return match ? match[1] + String(Number(match[2])) + match[3] : raw;
   };
   const fleetLinks = [...document.querySelectorAll(".fleet-link")];
   const fleetAliases = new Map();
   for (const link of fleetLinks) {
-    const fleet = normalizeFleet(link.textContent.replace(/^🎄\\s*/, ""));
+    const fleet = normalizeFleet(link.textContent.replace(/^🎄\s*/, ""));
     if (!fleet) continue;
     const aliases = new Set([fleet]);
-    if (/^\\d+$/.test(fleet)) aliases.add("HE" + String(Number(fleet)));
+    if (location.pathname.split("/").filter(Boolean).includes("HE") && /^\d+$/.test(fleet)) aliases.add("HE" + String(Number(fleet)));
     fleetAliases.set(fleet, aliases);
   }
   const map = window.L ? L.map(mapElement,{scrollWheelZoom:false}).setView([-36.8485,174.7633],11) : null;
@@ -368,7 +368,7 @@ render();
         }
       }
       for(const [fleet,aliases] of fleetAliases){
-        const chip=fleetLinks.find(a=>normalizeFleet(a.textContent.replace(/^🎄\\s*/,""))===fleet)?.closest(".record")?.querySelector(".operator-live-status");
+        const chip=fleetLinks.find(a=>normalizeFleet(a.textContent.replace(/^🎄\s*/,""))===fleet)?.closest(".record")?.querySelector(".operator-live-status");
         const position=found.get(fleet);
         if(chip){
           chip.textContent=position?"● Live — position available":"Not currently detected";
@@ -380,7 +380,7 @@ render();
           if(!markers.has(fleet)){
             markers.set(fleet,L.circleMarker(point,{radius:8,color:"#fff",weight:2,fillColor:"#087a8f",fillOpacity:1}).addTo(map));
           }else markers.get(fleet).setLatLng(point);
-          const vehicleLink=fleetLinks.find(a=>normalizeFleet(a.textContent.replace(/^🎄\\s*/,""))===fleet);
+          const vehicleLink=fleetLinks.find(a=>normalizeFleet(a.textContent.replace(/^🎄\s*/,""))===fleet);
           const destination=vehicleLink?.href||"#";
           markers.get(fleet).bindPopup('<strong>'+fleet+'</strong><br><a href="'+destination+'">Open vehicle record</a>');
         }else if(markers.has(fleet)){
