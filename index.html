@@ -1528,7 +1528,7 @@ if (operatorLinks) {
     const lightStreetMap = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       updateWhenIdle: true,
-      updateWhenZooming: false,
+      updateWhenZooming: true,
       keepBuffer: 3,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     });
@@ -2062,24 +2062,33 @@ if (operatorLinks) {
             marker._liveBearing = bearing;
             marker.on("click", () => openVehicleCard(marker));
             marker.on("mouseover", () => {
-              if (!marker._liveInfo) return;
-              if (marker._liveHoverTooltip) map.removeLayer(marker._liveHoverTooltip);
-              marker._liveHoverTooltip = L.tooltip({
-                permanent: false,
-                interactive: false,
-                direction: "right",
-                offset: [14, 0],
-                opacity: 1,
-                className: "live-vehicle-hover-card"
-              })
+              if (!marker._liveInfo || map._activeVehicleCard) return;
+              // Reuse one tooltip instead of creating/removing a new Leaflet
+              // layer for every vehicle as the pointer moves across the map.
+              if (!map._liveSharedHoverTooltip) {
+                map._liveSharedHoverTooltip = L.tooltip({
+                  permanent: false,
+                  interactive: false,
+                  direction: "right",
+                  offset: [14, 0],
+                  opacity: 1,
+                  className: "live-vehicle-hover-card"
+                });
+              }
+              map._liveHoverMarker = marker;
+              map._liveSharedHoverTooltip
                 .setLatLng(marker.getLatLng())
-                .setContent(makeHoverTooltip(marker._liveInfo))
-                .addTo(map);
+                .setContent(makeHoverTooltip(marker._liveInfo));
+              if (!map.hasLayer(map._liveSharedHoverTooltip)) {
+                map._liveSharedHoverTooltip.addTo(map);
+              }
             });
             marker.on("mouseout", () => {
-              if (marker._liveHoverTooltip) {
-                map.removeLayer(marker._liveHoverTooltip);
-                marker._liveHoverTooltip = null;
+              if (map._liveHoverMarker === marker) {
+                map._liveHoverMarker = null;
+                if (map._liveSharedHoverTooltip && map.hasLayer(map._liveSharedHoverTooltip)) {
+                  map.removeLayer(map._liveSharedHoverTooltip);
+                }
               }
             });
           } else {
@@ -2370,7 +2379,7 @@ if (operatorLinks) {
       window.clearTimeout(zoomRefreshTimer);
       zoomRefreshTimer = window.setTimeout(() => {
         if (!document.hidden) refreshVehicles();
-      }, 750);
+      }, 150);
     });
 
     findButton?.addEventListener("click", findLiveVehicle);
