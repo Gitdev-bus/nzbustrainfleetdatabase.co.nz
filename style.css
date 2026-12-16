@@ -950,7 +950,7 @@ footer span {
   display: none !important;
 }
 .christmas-options-heading {
-  margin: 0 0 10px !important;
+  margin: 0 0 6px !important;
   color: #176b3b !important;
   font-size: .86rem !important;
   font-weight: 800;
@@ -959,7 +959,7 @@ footer span {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 13px;
+  margin-top: 0;
 }
 .christmas-fleet-list .fleet {
   display: inline-flex;
