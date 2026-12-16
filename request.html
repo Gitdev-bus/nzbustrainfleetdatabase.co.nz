@@ -429,6 +429,33 @@ document.addEventListener("DOMContentLoaded", async function () {
       return;
     }
 
+    // Match the request page accent colours to the selected vehicle's operator.
+    const fleetPrefix = String(record.fleet || requestedFleet)
+      .trim()
+      .match(/^[A-Z]+/)?.[0] || String(params.get("operator") || "").trim().toUpperCase();
+
+    const operatorColours = {
+      AT: ["#00A6A6", "#007F83"],
+      AM: ["#00A6A6", "#007F83"],
+      BA: ["#a16207", "#854d0e"],
+      CW: ["#475569", "#334155"],
+      HE: ["#c2410c", "#9a3412"],
+      GB: ["#15803d", "#166534"],
+      NB: ["#0f766e", "#115e59"],
+      RT: ["#b91c1c", "#991b1b"],
+      TR: ["#6d28d9", "#5b21b6"],
+      UZ: ["#be185d", "#9d174d"],
+      WB: ["#0369a1", "#075985"]
+    };
+
+    const operatorColour = operatorColours[fleetPrefix];
+    if (operatorColour) {
+      document.documentElement.style.setProperty("--accent", operatorColour[0]);
+      document.documentElement.style.setProperty("--accent-dark", operatorColour[1]);
+      document.documentElement.style.setProperty("--vehicle-operator-colour", operatorColour[0]);
+      document.documentElement.style.setProperty("--vehicle-operator-colour-dark", operatorColour[1]);
+    }
+
     // Verification successful.
     vehicleVerified = true;
     setStatus(
