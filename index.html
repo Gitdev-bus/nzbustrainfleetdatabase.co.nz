@@ -1476,9 +1476,9 @@ if (operatorLinks) {
     const isTouchMap = window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 700;
     const map = L.map(mapEl, {
       preferCanvas: true,
-      zoomAnimation: !isTouchMap,
+      zoomAnimation: false,
       fadeAnimation: false,
-      markerZoomAnimation: !isTouchMap,
+      markerZoomAnimation: false,
       zoomSnap: 1,
       zoomDelta: 1,
       zoomAnimationDuration: 180,
@@ -1635,8 +1635,8 @@ if (operatorLinks) {
       const zoom = map.getZoom();
       const hitRadius = zoom <= 10 ? 12 : zoom <= 12 ? 10 : 7;
 
-      // On phones, avoid drawing hundreds of stop markers until the user zooms in.
-      if (isTouchMap && zoom < 13) {
+      // Keep the map responsive at city-wide zoom levels on both desktop and phones.
+      if (zoom < 13) {
         for (const [stopId, stopLayers] of busStopMarkerById) {
           busStopsLayer.removeLayer(stopLayers.hit);
           busStopsLayer.removeLayer(stopLayers.dot);
@@ -1646,7 +1646,7 @@ if (operatorLinks) {
       }
 
       let renderedStops = 0;
-      const stopLimit = isTouchMap ? 250 : 400;
+      const stopLimit = 200;
       for (const stop of busStopsData) {
         if (renderedStops >= stopLimit) break;
         const stopId = String(stop?.stop_id || "").trim();
@@ -1966,7 +1966,7 @@ if (operatorLinks) {
         // Permanent fleet-number tooltips are DOM elements. Cap them to keep
         // Leaflet responsive when the live feed contains well over 1,000 vehicles.
         let renderedFleetLabels = 0;
-        const fleetLabelLimit = isTouchMap ? 220 : 450;
+        const fleetLabelLimit = 250;
         const visibleMapBounds = map.getBounds();
         const currentMapZoom = map.getZoom();
 
