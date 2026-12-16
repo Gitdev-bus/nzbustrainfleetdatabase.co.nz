@@ -25,10 +25,13 @@ const makeDetailUrl = row => {
     operator: classify(row),
     source: "find"
   });
+  if (row.id) params.set("record", row.id);
   const rootPrefix = /\/(AT|HE|GB|NB|RT|TR|UZ|BA|CW|WB)\/?$/i.test(location.pathname) ? "../" : "./";
   return rootPrefix + "vehicle.html?" + params.toString();
 };
 const makeTypes = category => {
+  if (/engine/i.test(category)) return "ENGINE";
+  if (/(problem|fault|defect)/i.test(category)) return "FAULT";
   if (/Hanover|Mobitec/i.test(category)) return "DISPLAY";
   if (/Audio/i.test(category)) return "AUDIO";
   if (/Refurbished/i.test(category)) return "REFURBISHMENT";
@@ -37,9 +40,30 @@ const makeTypes = category => {
   if (/Livery/i.test(category)) return "LIVERY";
   return "RECORD";
 };
+async function loadPublicRecentChanges() {
+  const result = await supabase.from("fleet_public_change_events").select("fleet_number,vehicle_type,event_type,details,created_at").order("created_at",{ascending:false}).limit(100);
+  if (result.error) throw result.error;
+  const cutoff = new Date(); cutoff.setHours(0,0,0,0); cutoff.setDate(cutoff.getDate()-6);
+  const targets = {added:{bus:"recentBusAdditionsBody",train:"recentTrainAdditionsBody"},updated:{bus:"recentBusUpdatesBody",train:"recentTrainUpdatesBody"},removed:{bus:"recentBusRemovalsBody",train:"recentTrainRemovalsBody"}};
+  for (const event of result.data || []) {
+    const date = new Date(event.created_at);
+    if (!Number.isFinite(date.getTime()) || date < cutoff || date > new Date()) continue;
+    const type = event.vehicle_type === "train" ? "train" : "bus";
+    const body = document.getElementById(targets[event.event_type]?.[type] || "");
+    if (!body) continue;
+    const key = [event.event_type,type,event.fleet_number,event.created_at].join("|");
+    if ([...body.querySelectorAll("tr[data-live-change]")].some(row => row.dataset.liveChange === key)) continue;
+    const tr = document.createElement("tr"); tr.dataset.liveChange = key;
+    const fleet = document.createElement("td"); fleet.textContent = event.fleet_number;
+    const details = document.createElement("td"); details.textContent = event.details || (event.event_type === "added" ? "Fleet record added" : event.event_type === "removed" ? "Fleet record removed" : "Fleet record updated");
+    const when = document.createElement("td"); when.textContent = date.toLocaleDateString("en-NZ");
+    tr.append(fleet,details,when); body.appendChild(tr);
+  }
+}
+
 async function loadRecords() {
   const { data, error } = await supabase.from("fleet_records")
-    .select("fleet_number,vehicle_type,operator,category,vehicle_detail,chassis,registration,livery,notes,created_at")
+    .select("id,fleet_number,vehicle_type,operator,category,vehicle_detail,chassis,registration,livery,notes,created_at,updated_at")
     .order("created_at", { ascending: false });
   if (error) throw error;
   return data || [];
@@ -52,24 +76,37 @@ function operatorPage(records) {
     const prefix = classify(row);
     const typeOk = segment === "AT" ? row.vehicle_type === "train" : row.vehicle_type === "bus";
     return typeOk && prefixSet.includes(prefix);
+  }).sort((a,b) => {
+    const na = Number((String(a.fleet_number).match(/\\d+/) || ["0"])[0]);
+    const nb = Number((String(b.fleet_number).match(/\\d+/) || ["0"])[0]);
+    if (na !== nb) return na - nb;
+    const order = String(a.fleet_number).localeCompare(String(b.fleet_number), "en", {numeric:true,sensitivity:"base"});
+    return order || String(a.category).localeCompare(String(b.category), "en", {sensitivity:"base"});
   });
   const results = document.getElementById("operatorResults");
   const search = document.getElementById("operatorSearch");
   const count = document.getElementById("operatorCount");
   const noResults = document.getElementById("operatorNoResults");
   if (!results || !search || !count) return;
-  const existing = new Set([...results.querySelectorAll(".fleet-link")].map(a => normalize(a.textContent.replace(/^🎄\s*/, ""))));
+  const existing = new Set([...results.querySelectorAll(".record")].map(card => {
+    const fleet = normalize(card.querySelector(".fleet-link")?.textContent.replace(/^🎄\s*/, ""));
+    const category = normalize(card.querySelector(".record-main h3")?.textContent);
+    const detail = normalize(card.querySelector(".record-main p")?.textContent);
+    return [fleet,category,detail].join("|");
+  }));
   const dynamic = [];
   for (const row of matching) {
     const fleet = normalize(row.fleet_number);
-    if (!fleet || existing.has(fleet)) continue;
-    existing.add(fleet);
+    if (!fleet) continue;
     const category = row.category || "Record not categorised";
     const detail = row.vehicle_detail || row.chassis || "";
+    const identity = [fleet,normalize(category),normalize(detail)].join("|");
+    if (existing.has(identity)) continue;
+    existing.add(identity);
     const card = document.createElement("article");
     card.className = "record operator-result--" + (colours[segment] || segment.toLowerCase());
     card.dataset.dynamicFleet = "true";
-    card.dataset.searchText = [row.fleet_number,category,detail,row.operator,row.registration,row.livery].join(" ").toLowerCase();
+    card.dataset.searchText = [row.fleet_number,category,detail,row.operator,row.registration,row.livery,row.chassis,row.notes].join(" ").toLowerCase();
     card.innerHTML = `
       <a class="fleet fleet-link" href="${escapeHtml(makeDetailUrl(row))}">${escapeHtml(row.fleet_number)}</a>
       <div class="record-main"><h3>${escapeHtml(category)}</h3>${detail ? `<p>${escapeHtml(detail)}</p>` : ""}</div>
@@ -94,50 +131,18 @@ function operatorPage(records) {
   update();
 }
 function homepage(records) {
-  const search = document.getElementById("search");
-  const category = document.getElementById("category");
-  const results = document.getElementById("results");
-  const count = document.getElementById("resultCount");
-  const noResults = document.getElementById("noResults");
-  if (!search || !category || !results || !count) return;
-  const update = () => {
-    const q = search.value.trim().toLowerCase();
-    const cat = category.value;
-    const matches = records.filter(row => {
-      const text = [row.fleet_number,row.category,row.vehicle_detail,row.chassis,row.registration,row.operator,row.livery,row.notes].join(" ").toLowerCase();
-      const categoryMatch = cat === "all" || row.category === category.options[Number(cat) + 1]?.textContent;
-      return (!q || text.includes(q)) && (cat === "all" || categoryMatch);
-    });
-    results.querySelectorAll("[data-online-fleet]").forEach(node => node.remove());
-    if (!q && cat === "all") return;
-    const existing = new Set([...results.querySelectorAll(".fleet-link")].map(a => normalize(a.textContent.replace(/^🎄\s*/, ""))));
-    let added = 0;
-    for (const row of matches) {
-      if (existing.has(normalize(row.fleet_number))) continue;
-      existing.add(normalize(row.fleet_number));
-      const prefix = classify(row);
-      const categoryText = row.category || "Record not categorised";
-      const detail = row.vehicle_detail || row.chassis || "";
-      const card = document.createElement("article");
-      card.className = "record" + (colours[prefix] ? " operator-result--" + colours[prefix] : "");
-      card.dataset.onlineFleet = "true";
-      card.innerHTML = `<a class="fleet fleet-link" href="${escapeHtml(makeDetailUrl(row))}">${escapeHtml(row.fleet_number)}</a><div class="record-main"><h3>${escapeHtml(categoryText)}</h3>${detail ? `<p>${escapeHtml(detail)}</p>` : ""}</div><div class="record-actions"><span class="tag">${makeTypes(categoryText)}</span></div>`;
-      results.appendChild(card);
-      added++;
-    }
-    const staticCount = Math.max(0, Number.parseInt(count.textContent,10) || 0);
-    count.textContent = (staticCount + added) + " Records";
-    if (noResults) noResults.hidden = results.children.length > 0;
-  };
-  search.addEventListener("input", () => setTimeout(update, 0));
-  category.addEventListener("change", () => setTimeout(update, 0));
-  document.getElementById("clear")?.addEventListener("click", () => setTimeout(update, 0));
+  if (typeof window.NZBTFDAddOnlineFleetRecords === "function") {
+    window.NZBTFDAddOnlineFleetRecords(records);
+  }
 }
 function vehicleDetail(records) {
   const params = new URLSearchParams(location.search);
   const fleet = normalize(params.get("fleet"));
+  const recordId = params.get("record");
+  const requestedCategory = params.get("category") || "";
   if (!fleet || document.getElementById("fleetValue")?.textContent !== "—") return;
-  const row = records.find(item => normalize(item.fleet_number) === fleet);
+  const row = (recordId ? records.find(item => item.id === recordId) : null) ||
+    records.find(item => normalize(item.fleet_number) === fleet && (!requestedCategory || item.category === requestedCategory));
   if (!row) return;
   const category = row.category || "Record not categorised";
   const detail = row.vehicle_detail || row.chassis || "";
@@ -166,6 +171,7 @@ try {
   operatorPage(rows);
   homepage(rows);
   vehicleDetail(rows);
+  await loadPublicRecentChanges();
 } catch (error) {
   console.error("Could not load online fleet records:", error);
 }
