@@ -471,6 +471,7 @@
   <option value="11">Non Functional Audio</option>
   <option value="12">Buses On Loan In New Zealand</option>
   <option value="13">Demonstrator Buses In New Zealand</option>
+  <option value="14">Engine Problems</option>
 </select>
     </div>
   </div>
@@ -1001,7 +1002,8 @@ function mergeFleetRecords(list) {
   });
 }
 
-records.splice(0, records.length, ...mergeFleetRecords(records));
+// Keep every fleet/category row separate; duplicate fleet numbers are intentional.
+window.NZBTFDStaticRecords = records;
 
 records.sort((a, b) => {
   const numberA = Number((String(a.fleet).match(/\\d+/) || ["0"])[0]);
@@ -1028,9 +1030,8 @@ const categoryNames = [
   "Refurbished Diesel Buses In Auckland",
   "Non Functional Audio",
   "Buses On Loan In New Zealand",
-  "Demonstrator Buses In New Zealand"
-
-
+  "Demonstrator Buses In New Zealand",
+  "Engine Problems"
 ];
 
 const typeCards = [
@@ -1279,17 +1280,13 @@ function render() {
   const q = search.value.trim().toLowerCase();
   const cat = category.value;
 
-  // Re-merge at the Find a Vehicle layer as well, so each fleet number can only produce one result card.
-  const searchableRecords = mergeFleetRecords(records);
-  const filtered = searchableRecords.filter(r => {
-    const matchesCategory =
-      cat === "all" ||
-      r.categories.includes(categoryNames[Number(cat)]);
+  const filtered = records.filter(r => {
+    const matchesCategory = cat === "all" || r.category === categoryNames[Number(cat)];
 
     const operatorPrefix = getFleetOperatorPrefix(r.fleet);
     const operatorAlias = operatorPrefix ? `${operatorPrefix}${String(r.fleet).trim()}` : "";
     const text =
-      `${r.fleet} ${operatorAlias} ${r.category} ${r.detail} ${r.rego || ""}`.toLowerCase();
+      `${r.fleet} ${operatorAlias} ${r.category} ${r.detail || ""} ${r.rego || ""} ${r.chassis || ""} ${r.livery || ""} ${r.notes || ""} ${r.operator || ""}`.toLowerCase();
 
     return matchesCategory && (!q || text.includes(q));
   });
@@ -1317,22 +1314,15 @@ function render() {
     const operatorResultClass = operatorResultClasses[fleetPrefix]
       ? " operator-result--" + operatorResultClasses[fleetPrefix]
       : "";
-    const types = [...new Set(r.categories.map(category => {
-      if (/Hanover|Mobitec/i.test(category)) return "DISPLAY";
-      if (/Audio/i.test(category)) return "AUDIO";
-      if (/Refurbished/i.test(category)) return "REFURBISHMENT";
-      if (/Loan/i.test(category)) return "ON LOAN";
-      if (/Demonstrator/i.test(category)) return "DEMONSTRATOR";
-      if (/Livery/i.test(category)) return "LIVERY";
-      return "RECORD";
-    }))].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
+    const categoryName = String(r.category || "");
+    const types = [/engine/i.test(categoryName) ? "ENGINE" : /(problem|fault|defect)/i.test(categoryName) ? "FAULT" : /Hanover|Mobitec/i.test(categoryName) ? "DISPLAY" : /Audio/i.test(categoryName) ? "AUDIO" : /Refurbished/i.test(categoryName) ? "REFURBISHMENT" : /Loan/i.test(categoryName) ? "ON LOAN" : /Demonstrator/i.test(categoryName) ? "DEMONSTRATOR" : /Livery/i.test(categoryName) ? "LIVERY" : "RECORD"];
 
     return `
       <article class="record${operatorResultClass}">
-        <a class="fleet fleet-link" href="./vehicle.html?fleet=${encodeURIComponent(r.fleet)}&category=${encodeURIComponent(r.category)}&source=find">${["HE516","HE518","HE506","HE606","HE611"].includes(r.fleet) ? "🎄 " : ""}${r.fleet}</a>
+        <a class="fleet fleet-link" href="./vehicle.html?fleet=${encodeURIComponent(r.fleet)}&category=${encodeURIComponent(r.category)}&source=find${r.recordId ? `&record=${encodeURIComponent(r.recordId)}` : ""}">${["HE516","HE518","HE506","HE606","HE611"].includes(r.fleet) ? "🎄 " : ""}${r.fleet}</a>
 
         <div class="record-main">
-          <h3>${r.categories.join(" • ")}</h3>
+          <h3>${r.category || "Record not categorised"}</h3>
           ${r.detail ? `<p>${(() => {
             const operatorLabels = {
               HE: "Auckland - Howick & Eastern",
@@ -1374,6 +1364,53 @@ function render() {
   noResults.hidden = !hasSearch || filtered.length !== 0;
   updateVehicleLiveStatuses();
 }
+
+function fleetRecordIdentity(record) {
+  return [record.fleet,record.category,record.detail || record.chassis,record.rego,record.livery,record.notes]
+    .map(value => String(value || "").trim().toLowerCase()).join("|");
+}
+
+window.NZBTFDAddOnlineFleetRecords = onlineRows => {
+  const staticIdentities = new Set(records.filter(row => !row.recordId).map(fleetRecordIdentity));
+  const onlineIds = new Set(records.map(row => row.recordId).filter(Boolean));
+  for (const row of onlineRows || []) {
+    const record = {
+      fleet: row.fleet_number,
+      category: row.category || "Record not categorised",
+      detail: row.vehicle_detail || row.chassis || "",
+      chassis: row.chassis || "",
+      rego: row.registration || "",
+      livery: row.livery || "",
+      notes: row.notes || "",
+      operator: row.operator || "",
+      recordId: row.id || null
+    };
+    if (staticIdentities.has(fleetRecordIdentity(record))) continue;
+    if (record.recordId && onlineIds.has(record.recordId)) continue;
+    records.push(record);
+    if (record.recordId) onlineIds.add(record.recordId);
+    if (record.category && !categoryNames.includes(record.category)) {
+      categoryNames.push(record.category);
+      const option = document.createElement("option");
+      option.value = String(categoryNames.length - 1);
+      option.textContent = record.category;
+      category.appendChild(option);
+    }
+  }
+  records.sort((a,b) => {
+    const na = Number((String(a.fleet).match(/\\d+/) || ["0"])[0]);
+    const nb = Number((String(b.fleet).match(/\\d+/) || ["0"])[0]);
+    if (na !== nb) return na - nb;
+    const fleetOrder = String(a.fleet).localeCompare(String(b.fleet), "en", {numeric:true,sensitivity:"base"});
+    if (fleetOrder) return fleetOrder;
+    const categoryOrder = String(a.category).localeCompare(String(b.category), "en", {sensitivity:"base"});
+    return categoryOrder || String(a.detail).localeCompare(String(b.detail), "en", {sensitivity:"base"});
+  });
+  document.getElementById("vehicleCount").textContent = records.length.toLocaleString();
+  document.getElementById("categoryCount").textContent = categoryNames.length;
+  window.NZBTFDStaticRecords = records;
+  render();
+};
 
 function normalizeLiveFleetLabel(value) {
   const raw = String(value || "").trim().toUpperCase().replace(/\s+/g, "");
