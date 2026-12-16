@@ -1333,7 +1333,7 @@ function render() {
 
     return `
       <article class="record${operatorResultClass}">
-        <a class="fleet fleet-link" href="./vehicle.html?fleet=${encodeURIComponent(r.fleet)}&category=${encodeURIComponent(categoryNamesForCard[0])}&source=find${r.recordIds?.length ? `&record=${encodeURIComponent((r.recordIds.find(item => item.category === categoryNamesForCard[0]) || r.recordIds[0]).id)}` : r.recordId ? `&record=${encodeURIComponent(r.recordId)}` : ""}">${["HE516","HE518","HE506","HE606","HE611"].includes(r.fleet) ? "🎄 " : ""}${r.fleet}</a>
+        <a class="fleet fleet-link" href="./vehicle.html?fleet=${encodeURIComponent(r.fleet)}&category=${encodeURIComponent(categoryNamesForCard[0])}&source=find${r.recordIds?.find(item => item.category === categoryNamesForCard[0]) ? `&record=${encodeURIComponent(r.recordIds.find(item => item.category === categoryNamesForCard[0]).id)}` : r.recordId ? `&record=${encodeURIComponent(r.recordId)}` : ""}">${["HE516","HE518","HE506","HE606","HE611"].includes(r.fleet) ? "🎄 " : ""}${r.fleet}</a>
 
         <div class="record-main">
           <h3>${categoryNamesForCard.join(" · ")}</h3>
