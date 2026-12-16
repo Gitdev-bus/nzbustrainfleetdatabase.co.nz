@@ -77,8 +77,8 @@ function operatorPage(records) {
     const typeOk = segment === "AT" ? row.vehicle_type === "train" : row.vehicle_type === "bus";
     return typeOk && prefixSet.includes(prefix);
   }).sort((a,b) => {
-    const na = Number((String(a.fleet_number).match(/\\d+/) || ["0"])[0]);
-    const nb = Number((String(b.fleet_number).match(/\\d+/) || ["0"])[0]);
+    const na = Number((String(a.fleet_number).match(/\d+/) || ["0"])[0]);
+    const nb = Number((String(b.fleet_number).match(/\d+/) || ["0"])[0]);
     if (na !== nb) return na - nb;
     const order = String(a.fleet_number).localeCompare(String(b.fleet_number), "en", {numeric:true,sensitivity:"base"});
     return order || String(a.category).localeCompare(String(b.category), "en", {sensitivity:"base"});
