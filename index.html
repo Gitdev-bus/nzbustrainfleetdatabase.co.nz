@@ -990,11 +990,15 @@ function mergeFleetRecords(list) {
     }
   }
 
-  return [...grouped.values()].map(item => ({
-    ...item,
-    categories: [...new Set(item.categories)],
-    category: [...new Set(item.categories)].join(" • ")
-  }));
+  return [...grouped.values()].map(item => {
+    const sortedCategories = [...new Set(item.categories)]
+      .sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
+    return {
+      ...item,
+      categories: sortedCategories,
+      category: sortedCategories.join(" • ")
+    };
+  });
 }
 
 records.splice(0, records.length, ...mergeFleetRecords(records));
@@ -1308,20 +1312,22 @@ function render() {
     const operatorResultClass = operatorResultClasses[fleetPrefix]
       ? " operator-result--" + operatorResultClasses[fleetPrefix]
       : "";
-    const type = r.category.includes("Hanover") ? "DISPLAY" :
-                 r.category.includes("Mobitec") ? "DISPLAY" :
-                 r.category.includes("Audio") ? "AUDIO" :
-                 r.category.includes("Refurbished") ? "REFURBISHMENT" :
-                 r.category.includes("Loan") ? "ON LOAN" :
-                 r.category.includes("Demonstrator") ? "DEMONSTRATOR" :
-                 r.category.includes("Livery") ? "LIVERY" : "RECORD";
+    const types = [...new Set(r.categories.map(category => {
+      if (/Hanover|Mobitec/i.test(category)) return "DISPLAY";
+      if (/Audio/i.test(category)) return "AUDIO";
+      if (/Refurbished/i.test(category)) return "REFURBISHMENT";
+      if (/Loan/i.test(category)) return "ON LOAN";
+      if (/Demonstrator/i.test(category)) return "DEMONSTRATOR";
+      if (/Livery/i.test(category)) return "LIVERY";
+      return "RECORD";
+    }))].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
 
     return `
       <article class="record${operatorResultClass}">
         <a class="fleet fleet-link" href="./vehicle.html?fleet=${encodeURIComponent(r.fleet)}&category=${encodeURIComponent(r.category)}&source=find">${["HE516","HE518","HE506","HE606","HE611"].includes(r.fleet) ? "🎄 " : ""}${r.fleet}</a>
 
         <div class="record-main">
-          <h3>${r.category}</h3>
+          <h3>${r.categories.join(" • ")}</h3>
           ${r.detail ? `<p>${(() => {
             const operatorLabels = {
               HE: "Auckland - Howick & Eastern",
@@ -1342,7 +1348,7 @@ function render() {
         </div>
 
         <div class="record-actions">
-          <span class="tag">${type}</span>
+          ${types.map(type => `<span class="tag">${type}</span>`).join("")}
           <span class="vehicle-live-status" data-live-fleet="${String(r.fleet).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">Checking live status…</span>
 
           <a
