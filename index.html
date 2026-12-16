@@ -2259,6 +2259,11 @@ if (operatorLinks) {
             destination = "Botany Town Centre";
           }
 
+          // Route 781 displays the full Auckland Museum destination.
+          if (!isRailRoute && /(?:^|\\W)781(?:$|\\W)/i.test(routeMetadata) && /^Museum$/i.test(destination.trim())) {
+            destination = "Auckland Museum";
+          }
+
           marker._liveInfo = {
             label,
             labelName,
