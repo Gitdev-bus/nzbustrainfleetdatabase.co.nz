@@ -196,11 +196,21 @@ render();
     if (location.pathname.split("/").filter(Boolean).includes("HE") && /^\d+$/.test(fleet)) aliases.add("HE" + String(Number(fleet)));
     fleetAliases.set(fleet, aliases);
   }
-  const map = window.L ? L.map(mapElement,{scrollWheelZoom:false}).setView([-36.8485,174.7633],11) : null;
+  const christmasFleet = new Set(["HE506","HE516","HE518","HE606","HE611"]);
+  const map = window.L ? L.map(mapElement,{
+    scrollWheelZoom:true,
+    doubleClickZoom:true,
+    touchZoom:true,
+    boxZoom:true,
+    zoomControl:true,
+    zoomSnap:0.5,
+    zoomDelta:0.5
+  }).setView([-36.8485,174.7633],11) : null;
   if(map){
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
   }
   const markers = new Map();
+  let hasInitialisedOperatorMapView = false;
   async function refreshOperatorTracking(){
     try{
       const {data,error}=await supabase.functions.invoke("at-realtime-vehicles",{body:{includeStops:false}});
@@ -228,22 +238,28 @@ render();
         }
         if(position&&map){
           const point=[position.lat,position.lon];
+          const christmasBus=christmasFleet.has(fleet);
+          const trackerLabel=(christmasBus?"🎄 ":"")+fleet;
           if(!markers.has(fleet)){
-            markers.set(fleet,L.circleMarker(point,{radius:8,color:"#fff",weight:2,fillColor:"#087a8f",fillOpacity:1}).addTo(map));
-          }else markers.get(fleet).setLatLng(point);
-          const vehicleLink=fleetLinks.find(a=>normalizeFleet(a.textContent.replace(/^🎄\s*/,""))===fleet);
+            markers.set(fleet,L.circleMarker(point,{radius:8,color:"#fff",weight:2,fillColor:christmasBus?"#16834a":"#087a8f",fillOpacity:1}).addTo(map));
+          }else{
+            markers.get(fleet).setLatLng(point);
+          }
+          const vehicleLink=fleetLinks.find(a=>normalizeFleet(a.textContent.replace(/^🎄\\s*/,""))===fleet);
           const destination=vehicleLink?.href||"#";
-          markers.get(fleet).bindPopup('<strong>'+fleet+'</strong><br><a href="'+destination+'">Open vehicle record</a>');
+          markers.get(fleet).bindPopup('<strong>'+trackerLabel+'</strong><br><a href="'+destination+'">Open vehicle record</a>');
+          markers.get(fleet).bindTooltip(trackerLabel,{permanent:true,direction:"top",className:"operator-live-fleet-label",offset:[0,-9]});
         }else if(markers.has(fleet)){
           map.removeLayer(markers.get(fleet));markers.delete(fleet);
         }
       }
       const liveCount=found.size;
       status.textContent=liveCount+" of "+fleetAliases.size+" listed vehicles currently detected. Updates every 10 seconds.";
-      if(map&&liveCount){
+      if(map&&liveCount&&!hasInitialisedOperatorMapView){
         const points=[...found.values()].map(p=>[p.lat,p.lon]);
         if(points.length===1) map.setView(points[0],15);
         else map.fitBounds(L.latLngBounds(points).pad(.15),{maxZoom:14});
+        hasInitialisedOperatorMapView=true;
         setTimeout(()=>map.invalidateSize(),100);
       }
     }catch(error){
