@@ -238,7 +238,7 @@ render();
           }else{
             markers.get(fleet).setLatLng(point);
           }
-          const vehicleLink=fleetLinks.find(a=>normalizeFleet(a.textContent.replace(/^🎄\\s*/,""))===fleet);
+          const vehicleLink=fleetLinks.find(a=>normalizeFleet(a.textContent.replace(/^🎄\s*/,""))===fleet);
           const destination=vehicleLink?.href||"#";
           markers.get(fleet).bindPopup('<strong>'+trackerLabel+'</strong><br><a href="'+destination+'">Open vehicle record</a>');
           markers.get(fleet).bindTooltip(trackerLabel,{permanent:true,direction:"top",className:"operator-live-fleet-label",offset:[0,-9]});
