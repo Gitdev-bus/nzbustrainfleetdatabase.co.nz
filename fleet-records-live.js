@@ -119,7 +119,7 @@ function operatorPage(records) {
   // Combine all categories for the same fleet number into one operator-page card.
   const combinedCards = new Map();
   for (const card of [...results.querySelectorAll(".record")]) {
-    const fleetLabel = card.querySelector(".fleet-link")?.textContent.replace(/^🎄\\s*/, "") || "";
+    const fleetLabel = card.querySelector(".fleet-link")?.textContent.replace(/^🎄\s*/, "") || "";
     const fleetKey = normalize(fleetLabel);
     if (!fleetKey) continue;
     const heading = card.querySelector(".record-main h3");
@@ -143,10 +143,10 @@ function operatorPage(records) {
   }
   // Keep static and database-backed operator records in one numeric fleet order.
   [...results.querySelectorAll(".record")].sort((a,b) => {
-    const fleetA = a.querySelector(".fleet-link")?.textContent.replace(/^🎄\\s*/, "") || "";
-    const fleetB = b.querySelector(".fleet-link")?.textContent.replace(/^🎄\\s*/, "") || "";
-    const numberA = Number((fleetA.match(/\\d+/) || ["0"])[0]);
-    const numberB = Number((fleetB.match(/\\d+/) || ["0"])[0]);
+    const fleetA = a.querySelector(".fleet-link")?.textContent.replace(/^🎄\s*/, "") || "";
+    const fleetB = b.querySelector(".fleet-link")?.textContent.replace(/^🎄\s*/, "") || "";
+    const numberA = Number((fleetA.match(/\d+/) || ["0"])[0]);
+    const numberB = Number((fleetB.match(/\d+/) || ["0"])[0]);
     if (numberA !== numberB) return numberA - numberB;
     const fleetOrder = fleetA.localeCompare(fleetB, "en", {numeric:true,sensitivity:"base"});
     if (fleetOrder) return fleetOrder;
