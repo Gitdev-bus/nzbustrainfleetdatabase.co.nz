@@ -3176,3 +3176,46 @@ body:has(.settings-page) .settings-page {
     box-sizing: border-box;
   }
 }
+
+/* Mobile live-map performance and touch-friendly controls */
+@media (max-width: 700px), (pointer: coarse) {
+  #live-vehicle-map {
+    height: min(66svh, 500px);
+    min-height: 390px;
+    touch-action: pan-x pan-y;
+  }
+  #live-vehicle-map .leaflet-control-zoom a {
+    width: 46px;
+    height: 46px;
+    line-height: 46px;
+    font-size: 22px;
+  }
+  .live-map-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .live-map-actions .live-map-find-wrap {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    box-sizing: border-box;
+  }
+  .live-map-actions #live-map-find-button,
+  .live-map-actions #live-map-refresh,
+  .live-map-actions #live-map-style-toggle,
+  .live-map-actions #christmas-map-toggle {
+    width: 100%;
+    min-height: 48px;
+    box-sizing: border-box;
+    touch-action: manipulation;
+  }
+  .live-map-actions .christmas-map-control {
+    width: 100%;
+  }
+  .christmas-map-options {
+    width: min(100%, 320px);
+    box-sizing: border-box;
+  }
+}
