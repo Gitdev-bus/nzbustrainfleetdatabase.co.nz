@@ -1779,12 +1779,37 @@ if (operatorLinks) {
           });
           const popup = document.createElement("div");
           const name = document.createElement("strong");
-          // Show every stop with a Māori-first label and retain AT's original
-          // stop name after the dash. Translate the road descriptor, not the
-          // proper place name; use a neutral Māori location label for other stops.
-          const roadMatch = stopName.match(/^(.+?)\s+(Road|Street|Avenue|Drive|Lane|Crescent|Terrace|Place|Parade|Way|Highway)$/i);
-          const maoriStopName = roadMatch
-            ? "Te Huarahi o " + roadMatch[1].trim()
+          // Build a Māori-first label for road names and intersections.
+          // Keep personal/place names intact and translate the road type, following
+          // the examples in Auckland Transport's te reo Māori guidance.
+          const roadTypes = {
+            "street": { prefix: "Te Tiriti o", short: "st" },
+            "st": { prefix: "Te Tiriti o" },
+            "road": { prefix: "Te Huarahi o", short: "rd" },
+            "rd": { prefix: "Te Huarahi o" },
+            "avenue": { prefix: "Te Ara Hāngai o", short: "ave" },
+            "ave": { prefix: "Te Ara Hāngai o" },
+            "drive": { prefix: "Te Ara Āwhio o", short: "dr" },
+            "dr": { prefix: "Te Ara Āwhio o" },
+            "lane": { prefix: "Te Arakūiti o", short: "ln" },
+            "ln": { prefix: "Te Arakūiti o" },
+            "highway": { prefix: "Te Huarahi Matua o", short: "hwy" },
+            "hwy": { prefix: "Te Huarahi Matua o" }
+          };
+          const translateRoadPart = part => {
+            const cleaned = part.trim().replace(/\\s+/g, " ");
+            const match = cleaned.match(/^(.+?)\\s+(Street|St|Road|Rd|Avenue|Ave|Drive|Dr|Lane|Ln|Highway|Hwy)$/i);
+            if (!match) return "";
+            const type = roadTypes[match[2].toLowerCase()];
+            return type ? type.prefix + " " + match[1].trim() : "";
+          };
+          const intersectionParts = stopName.split(/\\s*(?:\\/|&|\\band\\b)\\s*/i).filter(Boolean);
+          const translatedParts = intersectionParts.map(translateRoadPart);
+          const hasRoadTranslation = translatedParts.length > 0 && translatedParts.every(Boolean);
+          const maoriStopName = hasRoadTranslation
+            ? translatedParts.length === 1
+              ? translatedParts[0]
+              : translatedParts.slice(0, -1).join(", ") + " me " + translatedParts[translatedParts.length - 1]
             : "Te Tūranga Pahi ki " + stopName;
           name.textContent = maoriStopName + " – " + stopName;
           const id = document.createElement("div");
