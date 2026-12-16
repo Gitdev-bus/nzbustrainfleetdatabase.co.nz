@@ -151,6 +151,75 @@
       line-height: 1.6;
     }
 
+
+    .social-links {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0 8px;
+    }
+
+    .social-link,
+    .about-card .social-link:not(.button) {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      padding: 15px;
+      border: 1px solid #d6e9ec;
+      border-radius: 13px;
+      background: linear-gradient(120deg, #f8fcfc, #eef7f8);
+      color: var(--ink);
+      text-decoration: none;
+      transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+    }
+
+    .social-link:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 18px rgba(9,51,62,.08);
+    }
+
+    .social-icon {
+      display: grid;
+      place-items: center;
+      flex: 0 0 40px;
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: #dff1f2;
+      color: #075467;
+      font-size: 1.25rem;
+      font-weight: 900;
+    }
+
+    .social-copy {
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .social-copy strong {
+      color: var(--ink);
+      font-size: .95rem;
+    }
+
+    .social-copy small {
+      color: var(--muted);
+      font-size: .78rem;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .social-visit {
+      flex: 0 0 auto;
+      color: var(--accent-dark);
+      font-size: .75rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
     /* Space between the feature cards and final paragraph */
     .feature-grid + p {
       margin-top: 32px;
@@ -163,6 +232,19 @@
 
       .feature-grid {
         grid-template-columns: 1fr;
+      }
+
+      .social-links {
+        grid-template-columns: 1fr;
+      }
+
+      .social-link,
+      .about-card .social-link:not(.button) {
+        padding: 13px;
+      }
+
+      .social-visit {
+        font-size: .7rem;
       }
     }
   </style>
@@ -222,14 +304,41 @@
     </p>
 
 
-    <h2>Follow on Social Media</h2>
+    <h2>Find Me Online</h2>
 
-    <p>
-      You can also follow my public transport photos and videos on
-      <a href="https://www.instagram.com/d3v_goes_bus_spotting/" target="_blank" rel="noopener noreferrer">Instagram</a>,
-      <a href="https://www.threads.com/@d3v_goes_bus_spotting" target="_blank" rel="noopener noreferrer">Threads</a>
-      and <a href="https://www.youtube.com/@DudeDidDeveloperGuy" target="_blank" rel="noopener noreferrer">YouTube</a>.
-    </p>
+    <p>Follow my bus spotting, public transport videos and other content across my social media channels.</p>
+
+    <div class="social-links" aria-label="Social media profiles">
+      <a class="social-link" href="https://www.youtube.com/@DudeDidDeveloperGuy" target="_blank" rel="noopener noreferrer">
+        <span class="social-icon" aria-hidden="true">▶</span>
+        <span class="social-copy"><strong>YouTube</strong><small>DudeDidDeveloperGuy · Main channel</small></span>
+        <span class="social-visit">Visit channel ↗</span>
+      </a>
+
+      <a class="social-link" href="https://www.youtube.com/@DudeDidCrazy2" target="_blank" rel="noopener noreferrer">
+        <span class="social-icon" aria-hidden="true">▶</span>
+        <span class="social-copy"><strong>YouTube</strong><small>DudeDidCrazy2 · Second channel</small></span>
+        <span class="social-visit">Visit channel ↗</span>
+      </a>
+
+      <a class="social-link" href="https://www.instagram.com/d3v_goes_bus_spotting/" target="_blank" rel="noopener noreferrer">
+        <span class="social-icon" aria-hidden="true">◎</span>
+        <span class="social-copy"><strong>Instagram</strong><small>@d3v_goes_bus_spotting</small></span>
+        <span class="social-visit">View profile ↗</span>
+      </a>
+
+      <a class="social-link" href="https://www.threads.com/@d3v_goes_bus_spotting" target="_blank" rel="noopener noreferrer">
+        <span class="social-icon" aria-hidden="true">@</span>
+        <span class="social-copy"><strong>Threads</strong><small>@d3v_goes_bus_spotting</small></span>
+        <span class="social-visit">View profile ↗</span>
+      </a>
+
+      <a class="social-link" href="https://www.tiktok.com/@dev_guy_bus_spotting" target="_blank" rel="noopener noreferrer">
+        <span class="social-icon" aria-hidden="true">♪</span>
+        <span class="social-copy"><strong>TikTok</strong><small>@dev_guy_bus_spotting</small></span>
+        <span class="social-visit">View profile ↗</span>
+      </a>
+    </div>
 
     <h2>Media Features</h2>
 
