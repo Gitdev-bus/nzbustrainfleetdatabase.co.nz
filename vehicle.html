@@ -763,6 +763,8 @@ function mergeFleetRecords(list) {
     return match ? match[1] + String(Number(match[2])) + match[3] : raw;
   };
   const targetFleet = normalizeFleet(requestedFleet);
+  const christmasFleet = new Set(["HE506","HE516","HE518","HE606","HE611"]);
+  const trackerLabel = (christmasFleet.has(targetFleet) ? "🎄 " : "") + targetFleet;
   const targetAliases = new Set([targetFleet]);
   if (/^\d+$/.test(targetFleet)) targetAliases.add("HE" + String(Number(targetFleet)));
 
@@ -824,8 +826,8 @@ function mergeFleetRecords(list) {
       } else {
         vehicleMarker.setLatLng(position);
       }
-      vehicleMarker.bindPopup("<strong>" + targetFleet + "</strong><br>Live position");
-      vehicleMarker.bindTooltip(targetFleet, {
+      vehicleMarker.bindPopup("<strong>" + trackerLabel + "</strong><br>Live position");
+      vehicleMarker.bindTooltip(trackerLabel, {
         permanent: true,
         direction: "top",
         className: "live-vehicle-fleet-label",
