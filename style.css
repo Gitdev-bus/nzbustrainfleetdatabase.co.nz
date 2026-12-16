@@ -3071,3 +3071,112 @@ body:has(.settings-page) .settings-page {
 
 /* Auckland Metro fleet colour */
 .operator-colour-am { --operator-guide-colour: #00A6A6; }
+
+
+/* Christmas buses live-map dropdown */
+.live-map-actions .christmas-map-control {
+  position: relative;
+  flex: 0 0 auto;
+}
+.live-map-actions #christmas-map-toggle {
+  min-height: 46px;
+  padding: 10px 16px;
+  border: 1px solid #b7dfc3;
+  border-radius: 10px;
+  background: #edf8f0;
+  color: #176b3b;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.live-map-actions #christmas-map-toggle:hover:not(:disabled) {
+  background: #e0f2e5;
+  border-color: #8fc9a1;
+  color: #125b32;
+}
+.christmas-map-options {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1200;
+  width: 270px;
+  padding: 12px;
+  border: 1px solid var(--line, #dce4e8);
+  border-radius: 14px;
+  background: var(--card, #fff);
+  color: var(--ink, #0b1f33);
+  box-shadow: 0 12px 32px rgba(11, 31, 51, .18);
+}
+.christmas-map-options[hidden] { display: none !important; }
+.christmas-map-options-title {
+  margin: 2px 4px 9px;
+  color: var(--ink, #0b1f33);
+  font-size: .9rem;
+  font-weight: 850;
+}
+.christmas-map-option {
+  display: grid;
+  grid-template-columns: 11px 1fr auto;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 39px;
+  padding: 7px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink, #0b1f33);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.christmas-map-option:hover {
+  background: var(--surface, #f1f6f8);
+}
+.christmas-status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #9aa5b1;
+  box-shadow: 0 0 0 3px rgba(154, 165, 177, .15);
+}
+.christmas-status-dot[data-state="out"] {
+  background: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, .15);
+}
+.christmas-status-dot[data-state="not-out"] {
+  background: #dc4545;
+  box-shadow: 0 0 0 3px rgba(220, 69, 69, .13);
+}
+.christmas-status-text {
+  color: var(--muted, #52616b);
+  font-size: .82rem;
+  font-weight: 700;
+}
+.christmas-map-legend {
+  margin: 8px 4px 2px;
+  color: var(--muted, #52616b);
+  font-size: .7rem;
+  line-height: 1.4;
+}
+:root[data-theme="dark"] .live-map-actions #christmas-map-toggle {
+  background: rgba(22, 163, 74, .14);
+  border-color: rgba(74, 190, 112, .38);
+  color: #9be2b1;
+}
+:root[data-theme="dark"] .christmas-map-option:hover {
+  background: var(--surface, #20384a);
+}
+@media (max-width: 700px) {
+  .live-map-actions .christmas-map-control {
+    width: 100%;
+  }
+  .live-map-actions #christmas-map-toggle {
+    width: 100%;
+  }
+  .christmas-map-options {
+    left: 0;
+    right: auto;
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
