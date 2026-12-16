@@ -1873,8 +1873,8 @@ if (operatorLinks) {
       const christmasTree = christmasFleet.has(String(label || "").toUpperCase())
         ? '<span class="live-vehicle-christmas-tree" aria-label="Christmas bus">🎄</span>'
         : "";
-      return '<span class="live-vehicle-fleet-label-content">' + arrow +
-        '<span class="live-vehicle-fleet-number">' + safeLabel + '</span>' + christmasTree + '</span>';
+      return '<span class="live-vehicle-fleet-label-content">' + arrow + christmasTree +
+        '<span class="live-vehicle-fleet-number">' + safeLabel + '</span></span>';
     }
 
     async function refreshVehicles() {
