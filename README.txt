@@ -8,14 +8,14 @@ A New Zealand-focused fleet research website.
 - NZ-specific vehicle-type image cards
 - Fleet numbers and special research records
 - Mobile-friendly layout
-- Custom-domain configuration for `nzbustrainfleetdatabase.co.nz`
+- GitHub Pages project site at `https://gitdev-bus.github.io/nzbustrainfleetdatabase.com/`
 
 ## Important
-The website is configured for the domain, but registering the domain itself is a separate step and cannot be completed by the website files. Check/register the domain through an accredited .nz registrar, then point it at your chosen free static host.
+The live website is hosted on GitHub Pages using the repository name in its project URL. No separately purchased custom domain is required for this address.
 
 Some visual reference cards link to external NZ transport/photo sources rather than copying their photographs into this package. Check the relevant source's image terms before republishing images.
 
 ## Free hosting
 The package is suitable for GitHub Pages, Cloudflare Pages, Netlify, or another static host.
 
-For GitHub Pages, the included `CNAME` file tells GitHub the custom domain to use.
+For GitHub Pages, enable Pages for the `main` branch and use the project URL shown in the repository's Pages settings.
