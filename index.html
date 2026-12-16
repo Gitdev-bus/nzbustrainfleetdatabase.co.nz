@@ -337,6 +337,7 @@
   </p>
 
   <div class="operator-colour-grid">
+    <article class="operator-colour-card operator-colour-am"><span class="operator-colour-swatch" aria-hidden="true"></span><div><strong>Auckland Metro</strong><span class="operator-colour-prefix">AM</span><p><b>Deep blue</b> — a much darker navy-toned blue than O-W, keeping Auckland Metro fleet records distinct from the lighter train-line blue.</p></div></article>
     
     <article class="operator-colour-card operator-colour-ba"><span class="operator-colour-swatch" aria-hidden="true"></span><div><strong>Bayes Coachlines</strong><span class="operator-colour-prefix">BA</span><p><b>Gold</b> — an earthy gold that adds a warm amber tone to the palette, without being confused with HE's orange or RT's red.</p></div></article>
     <article class="operator-colour-card operator-colour-cw"><span class="operator-colour-swatch" aria-hidden="true"></span><div><strong>Coachways</strong><span class="operator-colour-prefix">CW</span><p><b>Slate</b> — a muted blue-grey that gives Coachways a deliberately understated identity and provides a neutral contrast to the brighter operator colours.</p></div></article>
@@ -1939,11 +1940,13 @@ if (operatorLinks) {
           const iconKey = "dot";
 
           let marker = markerById.get(id);
+          let displayBearing = bearing;
           if (!marker) {
             marker = L.marker([lat, lon], { icon: makeIcon() }).addTo(markers);
             markerById.set(id, marker);
             marker._liveIconKey = iconKey;
             marker._liveLabel = label;
+            marker._liveBearing = bearing;
             marker.on("click", () => openVehicleCard(marker));
             marker.on("mouseover", () => {
               if (!marker._liveInfo) return;
@@ -1968,8 +1971,25 @@ if (operatorLinks) {
             });
           } else {
             const old = marker.getLatLng();
-            // Ignore tiny GPS jitter; update only after a meaningful movement (~8 metres).
-            if (map.distance(old, L.latLng(lat, lon)) >= 8) marker.setLatLng([lat, lon]);
+            const nextPosition = L.latLng(lat, lon);
+            const movementMetres = map.distance(old, nextPosition);
+            // Derive direction from actual GPS movement so the arrow follows the
+            // vehicle's path instead of relying only on a potentially stale feed bearing.
+            if (movementMetres >= 8) {
+              const toRadians = value => value * Math.PI / 180;
+              const toDegrees = value => value * 180 / Math.PI;
+              const lat1 = toRadians(old.lat);
+              const lat2 = toRadians(lat);
+              const deltaLon = toRadians(lon - old.lng);
+              const y = Math.sin(deltaLon) * Math.cos(lat2);
+              const x = Math.cos(lat1) * Math.sin(lat2) -
+                Math.sin(lat1) * Math.cos(lat2) * Math.cos(deltaLon);
+              marker._liveBearing = (toDegrees(Math.atan2(y, x)) + 360) % 360;
+              marker.setLatLng(nextPosition);
+            } else if (!Number.isFinite(marker._liveBearing) && Number.isFinite(bearing)) {
+              marker._liveBearing = bearing;
+            }
+            displayBearing = Number.isFinite(marker._liveBearing) ? marker._liveBearing : bearing;
             if (marker._liveIconKey !== iconKey) {
               marker.setIcon(makeIcon());
               marker._liveIconKey = iconKey;
@@ -2109,7 +2129,7 @@ if (operatorLinks) {
           applyRouteLabelColor(marker);
 
           // Keep permanent map labels to fleet numbers only; destinations stay in the popup.
-          const mapLabel = label ? makeFleetLabelContent(label, bearing) : "";
+          const mapLabel = label ? makeFleetLabelContent(label, displayBearing) : "";
 
           if (label) {
             if (!marker.getTooltip()) {
