@@ -383,8 +383,7 @@
         </button>
       </div>
 
-      <p class="notice">
-        Your message will be submitted through Formspree.
+      <p class="notice" id="contactStatus" role="status" aria-live="polite">
         Please check your details before submitting.
       </p>
     </form>
@@ -403,11 +402,17 @@
 
 
 
-<script>
+<script type="module">
 document.addEventListener("DOMContentLoaded", function () {
   const form = document.getElementById("contactForm");
   const message = document.getElementById("message");
   const submitButton = document.getElementById("contactSubmitButton");
+  const status = document.getElementById("contactStatus");
+
+  function setStatus(text, state) {
+    status.textContent = text;
+    status.dataset.state = state;
+  }
 
   function updateSubmitButton() {
     const hasMessage = message.value.trim().length > 0;
@@ -418,12 +423,47 @@ document.addEventListener("DOMContentLoaded", function () {
 
   message.addEventListener("input", updateSubmitButton);
   message.addEventListener("change", updateSubmitButton);
-  form.addEventListener("submit", function (event) {
+
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
     updateSubmitButton();
-    if (submitButton.disabled) {
-      event.preventDefault();
+
+    if (!message.value.trim()) {
+      setStatus("Please enter a message before submitting.", "error");
       message.reportValidity();
       message.focus();
+      return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Sending…";
+    setStatus("Sending your message…", "pending");
+
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        body: new FormData(form),
+        headers: { "Accept": "application/json" }
+      });
+
+      if (!response.ok) {
+        let details = "Your message could not be sent. Please try again.";
+        try {
+          const result = await response.json();
+          if (result.errors?.length) {
+            details = result.errors.map(item => item.message).join(" ");
+          }
+        } catch (_) {}
+        throw new Error(details);
+      }
+
+      setStatus("Your message has been sent successfully. Thank you for contacting us.", "success");
+      submitButton.textContent = "Message Sent";
+      form.reset();
+      message.setCustomValidity("");
+    } catch (error) {
+      setStatus(error.message || "Your message could not be sent. Please try again.", "error");
+      updateSubmitButton();
     }
   });
 
