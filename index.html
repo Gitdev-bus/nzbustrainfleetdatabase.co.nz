@@ -1280,19 +1280,32 @@ function render() {
   const q = search.value.trim().toLowerCase();
   const cat = category.value;
 
-  const filtered = records.filter(r => {
-    const matchesCategory = cat === "all" || r.category === categoryNames[Number(cat)];
-
+  const groupedRecords = new Map();
+  for (const record of records) {
+    const key = String(record.fleet || "").trim().toUpperCase();
+    if (!groupedRecords.has(key)) groupedRecords.set(key, { ...record, categories: [], recordIds: [] });
+    const group = groupedRecords.get(key);
+    const categoryName = record.category || "Record not categorised";
+    if (!group.categories.includes(categoryName)) group.categories.push(categoryName);
+    if (record.recordId) group.recordIds.push({ id: record.recordId, category: categoryName });
+    if (!group.detail && record.detail) group.detail = record.detail;
+    if (!group.rego && record.rego) group.rego = record.rego;
+    if (!group.chassis && record.chassis) group.chassis = record.chassis;
+    if (!group.livery && record.livery) group.livery = record.livery;
+    if (!group.notes && record.notes) group.notes = record.notes;
+    if (!group.operator && record.operator) group.operator = record.operator;
+  }
+  const combinedRecords = [...groupedRecords.values()];
+  const filtered = combinedRecords.filter(r => {
+    const matchesCategory = cat === "all" || r.categories.includes(categoryNames[Number(cat)]);
     const operatorPrefix = getFleetOperatorPrefix(r.fleet);
     const operatorAlias = operatorPrefix ? `${operatorPrefix}${String(r.fleet).trim()}` : "";
-    const text =
-      `${r.fleet} ${operatorAlias} ${r.category} ${r.detail || ""} ${r.rego || ""} ${r.chassis || ""} ${r.livery || ""} ${r.notes || ""} ${r.operator || ""}`.toLowerCase();
-
+    const text = `${r.fleet} ${operatorAlias} ${r.categories.join(" ")} ${r.detail || ""} ${r.rego || ""} ${r.chassis || ""} ${r.livery || ""} ${r.notes || ""} ${r.operator || ""}`.toLowerCase();
     return matchesCategory && (!q || text.includes(q));
   });
 
   resultCount.textContent =
-    `${filtered.length} Record${filtered.length === 1 ? "" : "s"}`;
+    `${filtered.length} Vehicle${filtered.length === 1 ? "" : "s"}`;
 
   const hasSearch = q.length > 0 || cat !== "all";
 
@@ -1314,15 +1327,16 @@ function render() {
     const operatorResultClass = operatorResultClasses[fleetPrefix]
       ? " operator-result--" + operatorResultClasses[fleetPrefix]
       : "";
-    const categoryName = String(r.category || "");
-    const types = [/engine/i.test(categoryName) ? "ENGINE" : /(problem|fault|defect|broken|non.?functional|glitch)/i.test(categoryName) ? "FAULT" : /Hanover|Mobitec/i.test(categoryName) ? "DISPLAY" : /Audio/i.test(categoryName) ? "AUDIO" : /Refurbished/i.test(categoryName) ? "REFURBISHMENT" : /Loan/i.test(categoryName) ? "ON LOAN" : /Demonstrator/i.test(categoryName) ? "DEMONSTRATOR" : /Livery/i.test(categoryName) ? "LIVERY" : "RECORD"];
+    const categoryNamesForCard = r.categories || [r.category || "Record not categorised"];
+    const categoryName = categoryNamesForCard.join(" · ");
+    const types = [...new Set(categoryNamesForCard.map(categoryName => /engine/i.test(categoryName) ? "ENGINE" : /(problem|fault|defect|broken|non.?functional|glitch)/i.test(categoryName) ? "FAULT" : /Hanover|Mobitec/i.test(categoryName) ? "DISPLAY" : /Audio/i.test(categoryName) ? "AUDIO" : /Refurbished/i.test(categoryName) ? "REFURBISHMENT" : /Loan/i.test(categoryName) ? "ON LOAN" : /Demonstrator/i.test(categoryName) ? "DEMONSTRATOR" : /Livery/i.test(categoryName) ? "LIVERY" : "RECORD"))];
 
     return `
       <article class="record${operatorResultClass}">
-        <a class="fleet fleet-link" href="./vehicle.html?fleet=${encodeURIComponent(r.fleet)}&category=${encodeURIComponent(r.category)}&source=find${r.recordId ? `&record=${encodeURIComponent(r.recordId)}` : ""}">${["HE516","HE518","HE506","HE606","HE611"].includes(r.fleet) ? "🎄 " : ""}${r.fleet}</a>
+        <a class="fleet fleet-link" href="./vehicle.html?fleet=${encodeURIComponent(r.fleet)}&category=${encodeURIComponent(categoryNamesForCard[0])}&source=find${r.recordIds?.length ? `&record=${encodeURIComponent((r.recordIds.find(item => item.category === categoryNamesForCard[0]) || r.recordIds[0]).id)}` : r.recordId ? `&record=${encodeURIComponent(r.recordId)}` : ""}">${["HE516","HE518","HE506","HE606","HE611"].includes(r.fleet) ? "🎄 " : ""}${r.fleet}</a>
 
         <div class="record-main">
-          <h3>${r.category || "Record not categorised"}</h3>
+          <h3>${categoryNamesForCard.join(" · ")}</h3>
           ${r.detail ? `<p>${(() => {
             const operatorLabels = {
               HE: "Auckland - Howick & Eastern",
@@ -1358,7 +1372,7 @@ function render() {
   }).join("") : "";
 
   resultCount.textContent = hasSearch
-    ? `${filtered.length} Record${filtered.length === 1 ? "" : "s"}`
+    ? `${filtered.length} Vehicle${filtered.length === 1 ? "" : "s"}`
     : "Search for a vehicle to view its fleet records. Please note that not all vehicles operating in New Zealand are listed in this database.";
 
   noResults.hidden = !hasSearch || filtered.length !== 0;
