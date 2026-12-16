@@ -105,7 +105,7 @@
     .contact-shell {
       max-width: 820px;
       margin: 0 auto;
-      padding: 52px 24px 80px;
+      padding: 52px 24px 24px;
       position: relative;
       background: var(--paper);
     }
@@ -138,6 +138,14 @@
       display: grid;
       gap: 16px;
       margin-top: 0;
+    }
+
+    #contactStatus:empty {
+      display: none;
+    }
+
+    #contactStatus:not(:empty) {
+      margin: 0;
     }
 
     .contact-form label {
@@ -243,7 +251,7 @@
 
     @media (max-width: 600px) {
       .contact-shell {
-        padding: 52px 16px 56px;
+        padding: 40px 16px 20px;
       }
 
       .contact-form .button {
