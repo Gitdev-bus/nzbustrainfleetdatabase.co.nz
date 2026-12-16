@@ -1540,6 +1540,7 @@ if (operatorLinks) {
     const busStopMarkerById = new Map();
     let busStopsData = [];
     let busStopsLoaded = false;
+    const vehicleRenderer = L.canvas({ padding: 0.5 });
     const markers = L.layerGroup().addTo(map);
     const markerById = new Map();
     const findInput = document.getElementById("live-map-find-input");
@@ -1966,7 +1967,7 @@ if (operatorLinks) {
         // Permanent fleet-number tooltips are DOM elements. Cap them to keep
         // Leaflet responsive when the live feed contains well over 1,000 vehicles.
         let renderedFleetLabels = 0;
-        const fleetLabelLimit = 250;
+        const fleetLabelLimit = 180;
         const visibleMapBounds = map.getBounds();
         const currentMapZoom = map.getZoom();
 
@@ -2009,7 +2010,15 @@ if (operatorLinks) {
           let marker = markerById.get(id);
           let displayBearing = bearing;
           if (!marker) {
-            marker = L.marker([lat, lon], { icon: makeIcon() }).addTo(markers);
+            marker = L.circleMarker([lat, lon], {
+              renderer: vehicleRenderer,
+              radius: 5,
+              color: "#ffffff",
+              weight: 1.5,
+              fillColor: "#087a8f",
+              fillOpacity: 1,
+              bubblingMouseEvents: false
+            }).addTo(markers);
             markerById.set(id, marker);
             marker._liveIconKey = iconKey;
             marker._liveLabel = label;
@@ -2060,10 +2069,6 @@ if (operatorLinks) {
             }
             marker.setLatLng(nextPosition);
             displayBearing = Number.isFinite(marker._liveBearing) ? marker._liveBearing : null;
-            if (marker._liveIconKey !== iconKey) {
-              marker.setIcon(makeIcon());
-              marker._liveIconKey = iconKey;
-            }
           }
 
           const tripId = String(vehicle?.trip?.trip_id || "").trim();
@@ -2203,7 +2208,7 @@ if (operatorLinks) {
 
           const isInsideMapView = visibleMapBounds.contains([lat, lon]);
           const showFleetLabel = Boolean(label) && isInsideMapView &&
-            renderedFleetLabels < fleetLabelLimit && (!isTouchMap || currentMapZoom >= 13);
+            renderedFleetLabels < fleetLabelLimit && currentMapZoom >= 13;
           if (showFleetLabel) {
             renderedFleetLabels++;
             if (!marker.getTooltip()) {
@@ -2303,20 +2308,20 @@ if (operatorLinks) {
       if (liveMatches.length === 1) {
         const marker = liveMatches[0];
         map.setView(marker.getLatLng(), Math.max(map.getZoom(), 16), { animate: true });
-        marker.setZIndexOffset(1000);
+        marker.bringToFront();
         if (marker._liveInfo) {
           openVehicleCard(marker);
         }
         if (findStatus) findStatus.textContent = "Found " + query + " on the live map.";
-        window.setTimeout(() => marker.setZIndexOffset(0), 5000);
+        
         return;
       }
 
       const bounds = L.latLngBounds(liveMatches.map(marker => marker.getLatLng()));
       map.fitBounds(bounds.pad(0.35), { maxZoom: 16, animate: true });
-      liveMatches.forEach(marker => marker.setZIndexOffset(1000));
+      liveMatches.forEach(marker => marker.bringToFront());
       if (findStatus) findStatus.textContent = "Found " + liveMatches.length + " live matches for " + query + ".";
-      window.setTimeout(() => liveMatches.forEach(marker => marker.setZIndexOffset(0)), 5000);
+      
     }
 
     findButton?.addEventListener("click", findLiveVehicle);
