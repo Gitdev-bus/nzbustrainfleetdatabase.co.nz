@@ -1558,11 +1558,20 @@ if (operatorLinks) {
     }
   }
 
-  const { data: initialAuthData } = await supabase.auth.getSession();
-  updateAccountNavigation(initialAuthData.session);
+  // Do not let session restoration block the live map or its controls.
+  // Register auth updates immediately, then restore the current session in the
+  // background so map setup can continue even if the auth request is slow.
   supabase.auth.onAuthStateChange((_event, session) => {
     updateAccountNavigation(session);
   });
+  supabase.auth.getSession()
+    .then(({ data, error }) => {
+      if (error) throw error;
+      updateAccountNavigation(data?.session ?? null);
+    })
+    .catch(error => {
+      console.warn("Unable to restore the account session:", error);
+    });
   const statusEl = document.getElementById("live-vehicles-status");
   const countEl = document.getElementById("live-vehicles-count");
   const mapEl = document.getElementById("live-vehicle-map");
