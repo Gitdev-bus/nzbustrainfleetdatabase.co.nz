@@ -1558,20 +1558,11 @@ if (operatorLinks) {
     }
   }
 
-  // Do not let session restoration block the live map or its controls.
-  // Register auth updates immediately, then restore the current session in the
-  // background so map setup can continue even if the auth request is slow.
+  const { data: initialAuthData } = await supabase.auth.getSession();
+  updateAccountNavigation(initialAuthData.session);
   supabase.auth.onAuthStateChange((_event, session) => {
     updateAccountNavigation(session);
   });
-  supabase.auth.getSession()
-    .then(({ data, error }) => {
-      if (error) throw error;
-      updateAccountNavigation(data?.session ?? null);
-    })
-    .catch(error => {
-      console.warn("Unable to restore the account session:", error);
-    });
   const statusEl = document.getElementById("live-vehicles-status");
   const countEl = document.getElementById("live-vehicles-count");
   const mapEl = document.getElementById("live-vehicle-map");
@@ -1649,30 +1640,6 @@ if (operatorLinks) {
     const findInput = document.getElementById("live-map-find-input");
     const findButton = document.getElementById("live-map-find-button");
     const findStatus = document.getElementById("live-map-find-status");
-    const refreshButton = document.getElementById("live-map-refresh");
-    const locationButton = document.getElementById("live-map-location");
-
-    // Bind the controls as soon as the map elements are found. These listeners
-    // are deliberately registered before the heavier vehicle/map setup below.
-    findButton?.addEventListener("click", event => {
-      event.preventDefault();
-      findLiveVehicle();
-    });
-    findInput?.addEventListener("keydown", event => {
-      if (event.key === "Enter") {
-        event.preventDefault();
-        findLiveVehicle();
-      }
-    });
-    refreshButton?.addEventListener("click", event => {
-      event.preventDefault();
-      refreshVehicles();
-    });
-    locationButton?.addEventListener("click", event => {
-      event.preventDefault();
-      event.stopPropagation();
-      findCurrentLocation(locationButton);
-    });
     const christmasMapToggle = document.getElementById("christmas-map-toggle");
     const christmasMapOptions = document.getElementById("christmas-map-options");
     const christmasBusFleet = ["HE506", "HE516", "HE518", "HE606", "HE611"];
@@ -1695,10 +1662,13 @@ if (operatorLinks) {
     const directions = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
       "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
     let refreshInProgress = false;
+    const refreshButton = document.getElementById("live-map-refresh");
     let userLocationMarker = null;
 
+    const locationButton = document.getElementById("live-map-location");
     if (locationButton) {
       L.DomEvent.disableClickPropagation(locationButton);
+      L.DomEvent.on(locationButton, "click", () => findCurrentLocation(locationButton));
     }
 
     function findCurrentLocation(locationButton) {
@@ -1809,39 +1779,7 @@ if (operatorLinks) {
           });
           const popup = document.createElement("div");
           const name = document.createElement("strong");
-          // Build a Māori-first label for road names and intersections.
-          // Keep personal/place names intact and translate the road type, following
-          // the examples in Auckland Transport's te reo Māori guidance.
-          const roadTypes = {
-            "street": { prefix: "Te Tiriti o", short: "st" },
-            "st": { prefix: "Te Tiriti o" },
-            "road": { prefix: "Te Huarahi o", short: "rd" },
-            "rd": { prefix: "Te Huarahi o" },
-            "avenue": { prefix: "Te Ara Hāngai o", short: "ave" },
-            "ave": { prefix: "Te Ara Hāngai o" },
-            "drive": { prefix: "Te Ara Āwhio o", short: "dr" },
-            "dr": { prefix: "Te Ara Āwhio o" },
-            "lane": { prefix: "Te Arakūiti o", short: "ln" },
-            "ln": { prefix: "Te Arakūiti o" },
-            "highway": { prefix: "Te Huarahi Matua o", short: "hwy" },
-            "hwy": { prefix: "Te Huarahi Matua o" }
-          };
-          const translateRoadPart = part => {
-            const cleaned = part.trim().replace(/\\s+/g, " ");
-            const match = cleaned.match(/^(.+?)\\s+(Street|St|Road|Rd|Avenue|Ave|Drive|Dr|Lane|Ln|Highway|Hwy)$/i);
-            if (!match) return "";
-            const type = roadTypes[match[2].toLowerCase()];
-            return type ? type.prefix + " " + match[1].trim() : "";
-          };
-          const intersectionParts = stopName.split(/\\s*(?:\\/|&|\\band\\b)\\s*/i).filter(Boolean);
-          const translatedParts = intersectionParts.map(translateRoadPart);
-          const hasRoadTranslation = translatedParts.length > 0 && translatedParts.every(Boolean);
-          const maoriStopName = hasRoadTranslation
-            ? translatedParts.length === 1
-              ? translatedParts[0]
-              : translatedParts.slice(0, -1).join(", ") + " me " + translatedParts[translatedParts.length - 1]
-            : "Te Tūranga Pahi ki " + stopName;
-          name.textContent = maoriStopName + " – " + stopName;
+          name.textContent = stopName;
           const id = document.createElement("div");
           const stopNumber = stopId.split("-")[0].match(/^\d{4}/)?.[0] || stopId.split("-")[0];
           id.textContent = "Stop Number: " + stopNumber;
@@ -2105,13 +2043,6 @@ if (operatorLinks) {
           body: { includeStops: !busStopsLoaded }
         });
         if (error) throw error;
-
-        // Confirm that the live endpoint has responded before doing the heavier
-        // Leaflet marker work. Yield one frame so the browser can paint this state.
-        statusEl.textContent = "Feed received — updating map…";
-        statusEl.dataset.state = "loading";
-        await new Promise(resolve => window.requestAnimationFrame(resolve));
-
         if (!busStopsLoaded && Array.isArray(data?.busStops) && data.busStops.length) {
           renderBusStops(data.busStops);
           busStopsLoaded = true;
@@ -2140,22 +2071,7 @@ if (operatorLinks) {
         const visibleMapBounds = map.getBounds();
         const currentMapZoom = map.getZoom();
 
-        let processedEntities = 0;
-        const progressUpdateEvery = 100;
         for (const item of entities) {
-          processedEntities++;
-          // Yield periodically so large live-feed responses do not block the
-          // browser while thousands of Leaflet markers are created or updated.
-          if (processedEntities === 1 || processedEntities % progressUpdateEvery === 0) {
-            statusEl.textContent =
-              "Updating vehicle positions (" +
-              processedEntities.toLocaleString() +
-              " of " +
-              entities.length.toLocaleString() +
-              ")…";
-            statusEl.dataset.state = "loading";
-            await new Promise(resolve => window.requestAnimationFrame(resolve));
-          }
           const vehicle = item?.vehicle;
           const position = vehicle?.position;
           const lat = Number(position?.latitude);
@@ -2483,8 +2399,6 @@ if (operatorLinks) {
       } catch (error) {
         console.error("Live vehicle map:", error);
         showError("Unable to load live positions. Sign in and try again.");
-        statusEl.textContent = "Live vehicle feed unavailable";
-        statusEl.dataset.state = "error";
         countEl.textContent = "Vehicle positions unavailable";
       } finally {
         refreshInProgress = false;
@@ -2544,10 +2458,15 @@ if (operatorLinks) {
       }, 150);
     });
 
+    findButton?.addEventListener("click", findLiveVehicle);
+    findInput?.addEventListener("keydown", event => {
+      if (event.key === "Enter") findLiveVehicle();
+    });
     findInput?.addEventListener("input", () => {
       if (findStatus) findStatus.textContent = "";
     });
 
+    refreshButton?.addEventListener("click", refreshVehicles);
     refreshVehicles();
     // Avoid background polling while the tab is hidden; refresh as soon as it is visible again.
     window.setInterval(() => {
