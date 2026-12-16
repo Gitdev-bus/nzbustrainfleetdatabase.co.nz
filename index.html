@@ -176,6 +176,18 @@
         <input id="live-map-find-input" type="search" aria-label="Find a live vehicle by fleet number" placeholder="Find vehicle (e.g. HE256)" autocomplete="off">
       </label>
       <button class="live-map-refresh-button" id="live-map-find-button" type="button">Find</button>
+      <div class="christmas-map-control">
+        <button class="live-map-refresh-button christmas-map-toggle" id="christmas-map-toggle" type="button" aria-expanded="false" aria-controls="christmas-map-options">🎄 Christmas Buses <span aria-hidden="true">＋</span></button>
+        <div class="christmas-map-options" id="christmas-map-options" hidden>
+          <p class="christmas-map-options-title">Christmas bus status</p>
+          <button class="christmas-map-option" type="button" data-christmas-fleet="HE506"><span class="christmas-status-dot" id="christmas-status-HE506" data-state="unknown"></span><strong>HE506</strong><span class="christmas-status-text" id="christmas-text-HE506">Checking…</span></button>
+          <button class="christmas-map-option" type="button" data-christmas-fleet="HE516"><span class="christmas-status-dot" id="christmas-status-HE516" data-state="unknown"></span><strong>HE516</strong><span class="christmas-status-text" id="christmas-text-HE516">Checking…</span></button>
+          <button class="christmas-map-option" type="button" data-christmas-fleet="HE518"><span class="christmas-status-dot" id="christmas-status-HE518" data-state="unknown"></span><strong>HE518</strong><span class="christmas-status-text" id="christmas-text-HE518">Checking…</span></button>
+          <button class="christmas-map-option" type="button" data-christmas-fleet="HE606"><span class="christmas-status-dot" id="christmas-status-HE606" data-state="unknown"></span><strong>HE606</strong><span class="christmas-status-text" id="christmas-text-HE606">Checking…</span></button>
+          <button class="christmas-map-option" type="button" data-christmas-fleet="HE611"><span class="christmas-status-dot" id="christmas-status-HE611" data-state="unknown"></span><strong>HE611</strong><span class="christmas-status-text" id="christmas-text-HE611">Checking…</span></button>
+          <p class="christmas-map-legend">Green = showing on the live feed · Red = not currently showing</p>
+        </div>
+      </div>
       <button class="live-map-refresh-button" id="live-map-refresh" type="button">Refresh now</button>
       <button class="live-map-refresh-button live-map-style-button" id="live-map-style-toggle" type="button" aria-label="Switch to dark map colours" aria-pressed="false">Dark map</button>
     </div>
@@ -1518,6 +1530,26 @@ if (operatorLinks) {
     const findInput = document.getElementById("live-map-find-input");
     const findButton = document.getElementById("live-map-find-button");
     const findStatus = document.getElementById("live-map-find-status");
+    const christmasMapToggle = document.getElementById("christmas-map-toggle");
+    const christmasMapOptions = document.getElementById("christmas-map-options");
+    const christmasBusFleet = ["HE506", "HE516", "HE518", "HE606", "HE611"];
+    if (christmasMapToggle && christmasMapOptions) {
+      L.DomEvent.disableClickPropagation(christmasMapToggle);
+      L.DomEvent.disableClickPropagation(christmasMapOptions);
+      christmasMapToggle.addEventListener("click", () => {
+        const isOpen = christmasMapToggle.getAttribute("aria-expanded") === "true";
+        christmasMapToggle.setAttribute("aria-expanded", String(!isOpen));
+        christmasMapOptions.hidden = isOpen;
+        christmasMapToggle.querySelector("span").textContent = isOpen ? "＋" : "−";
+      });
+      christmasMapOptions.querySelectorAll("[data-christmas-fleet]").forEach(option => {
+        option.addEventListener("click", () => {
+          const fleet = option.dataset.christmasFleet;
+          if (findInput) findInput.value = fleet;
+          findLiveVehicle();
+        });
+      });
+    }
     const directions = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
       "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
     let refreshInProgress = false;
@@ -1902,6 +1934,7 @@ if (operatorLinks) {
           if (updateTripId) tripUpdatesById.set(updateTripId, tripUpdate);
         }
         const seen = new Set();
+        const christmasBusesSeen = new Set();
 
         for (const item of entities) {
           const vehicle = item?.vehicle;
@@ -1935,6 +1968,7 @@ if (operatorLinks) {
           const trainVehicleId = String(vehicle?.vehicle?.id || item.id || "").trim();
           const usesTrainId = !fleetLabel && isRailRoute && !!trainVehicleId;
           const label = fleetLabel || (usesTrainId ? trainVehicleId : "");
+          if (christmasBusFleet.includes(label.toUpperCase())) christmasBusesSeen.add(label.toUpperCase());
           const labelName = usesTrainId ? "AT Train Vehicle ID" : "Fleet Number";
           const iconKey = "dot";
 
@@ -2185,6 +2219,13 @@ if (operatorLinks) {
           }
         }
 
+        christmasBusFleet.forEach(fleet => {
+          const isOut = christmasBusesSeen.has(fleet);
+          const dot = document.getElementById("christmas-status-" + fleet);
+          const statusText = document.getElementById("christmas-text-" + fleet);
+          if (dot) dot.dataset.state = isOut ? "out" : "not-out";
+          if (statusText) statusText.textContent = isOut ? "Out" : "Not showing";
+        });
         countEl.textContent = seen.size.toLocaleString() + " vehicle positions";
         statusEl.textContent = "Live vehicle feed connected";
         statusEl.dataset.state = "ok";
