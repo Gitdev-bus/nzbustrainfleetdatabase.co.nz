@@ -673,7 +673,15 @@ function mergeFleetRecords(list) {
   summary.textContent = record.detail
     ? (source === "find" && operatorLabel ? operatorLabel + " - " : "") + record.detail
     : "No additional vehicle details have been provided for this record.";
-  document.getElementById("fleetValue").textContent = record.fleet;
+  const fleetValue = document.getElementById("fleetValue");
+  fleetValue.textContent = "";
+  if (/christmas/i.test(String(record.livery || ""))) {
+    const christmasTree = document.createElement("span");
+    christmasTree.textContent = "🎄";
+    christmasTree.setAttribute("aria-label", "Christmas bus");
+    fleetValue.append(christmasTree, document.createTextNode(" "));
+  }
+  fleetValue.append(document.createTextNode(record.fleet));
   document.getElementById("categoryValue").textContent = record.category;
   document.getElementById("liveryValue").textContent = record.livery || "Not recorded";
   document.getElementById("regoValue").textContent = record.rego || "Not recorded";
