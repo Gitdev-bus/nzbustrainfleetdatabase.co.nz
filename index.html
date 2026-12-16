@@ -2254,6 +2254,11 @@ if (operatorLinks) {
               .trim();
           }
 
+          // Use the full destination name for every bus heading to Botany.
+          if (!isRailRoute && /^Botany$/i.test(destination.trim())) {
+            destination = "Botany Town Centre";
+          }
+
           marker._liveInfo = {
             label,
             labelName,
