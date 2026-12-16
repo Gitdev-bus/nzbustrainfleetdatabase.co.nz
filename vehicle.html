@@ -632,7 +632,14 @@ function mergeFleetRecords(list) {
     return;
   }
 
-  title.textContent = record.fleet;
+  title.textContent = "";
+  if (/christmas/i.test(String(record.livery || ""))) {
+    const christmasTree = document.createElement("span");
+    christmasTree.textContent = "🎄";
+    christmasTree.setAttribute("aria-label", "Christmas bus");
+    title.append(christmasTree, document.createTextNode(" "));
+  }
+  title.append(document.createTextNode(record.fleet));
   const source = params.get("source") || "";
   const fleetPrefix = String(record.fleet).match(/^[A-Z]+/)?.[0] || String(params.get("operator") || "").trim().toUpperCase();
   const operatorLabels = {
@@ -675,12 +682,6 @@ function mergeFleetRecords(list) {
     : "No additional vehicle details have been provided for this record.";
   const fleetValue = document.getElementById("fleetValue");
   fleetValue.textContent = "";
-  if (/christmas/i.test(String(record.livery || ""))) {
-    const christmasTree = document.createElement("span");
-    christmasTree.textContent = "🎄";
-    christmasTree.setAttribute("aria-label", "Christmas bus");
-    fleetValue.append(christmasTree, document.createTextNode(" "));
-  }
   fleetValue.append(document.createTextNode(record.fleet));
   document.getElementById("categoryValue").textContent = record.category;
   document.getElementById("liveryValue").textContent = record.livery || "Not recorded";
