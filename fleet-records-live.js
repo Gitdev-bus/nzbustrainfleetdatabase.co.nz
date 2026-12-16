@@ -116,6 +116,19 @@ function operatorPage(records) {
     results.appendChild(card);
     dynamic.push(card);
   }
+  // Keep static and database-backed operator records in one numeric fleet order.
+  [...results.querySelectorAll(".record")].sort((a,b) => {
+    const fleetA = a.querySelector(".fleet-link")?.textContent.replace(/^🎄\\s*/, "") || "";
+    const fleetB = b.querySelector(".fleet-link")?.textContent.replace(/^🎄\\s*/, "") || "";
+    const numberA = Number((fleetA.match(/\\d+/) || ["0"])[0]);
+    const numberB = Number((fleetB.match(/\\d+/) || ["0"])[0]);
+    if (numberA !== numberB) return numberA - numberB;
+    const fleetOrder = fleetA.localeCompare(fleetB, "en", {numeric:true,sensitivity:"base"});
+    if (fleetOrder) return fleetOrder;
+    const categoryA = a.querySelector(".record-main h3")?.textContent || "";
+    const categoryB = b.querySelector(".record-main h3")?.textContent || "";
+    return categoryA.localeCompare(categoryB, "en", {sensitivity:"base"});
+  }).forEach(card => results.appendChild(card));
   const baseCount = Math.max(0, Number.parseInt(count.textContent, 10) || 0);
   const update = () => {
     const q = search.value.trim().toLowerCase();
