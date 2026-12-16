@@ -57,7 +57,7 @@
     <h2 id="operatorLiveHeading">Live Fleet Tracking</h2>
     <p id="operatorLiveStatus" role="status" aria-live="polite">Connecting to the live vehicle feed…</p>
     <div id="operatorLiveMap" aria-label="Map showing live positions of this operator's vehicles"></div>
-    <small>Vehicle positions refresh every 30 seconds. Vehicles not appearing on the live feed are marked accordingly.</small>
+    <small>Vehicle positions refresh every 10 seconds. Vehicles not appearing on the live feed are marked accordingly.</small>
   </section>
 </main>
 
@@ -228,7 +228,7 @@ render();
         }
       }
       const liveCount=found.size;
-      status.textContent=liveCount+" of "+fleetAliases.size+" listed vehicles currently detected. Updates every 30 seconds.";
+      status.textContent=liveCount+" of "+fleetAliases.size+" listed vehicles currently detected. Updates every 10 seconds.";
       if(map&&liveCount){
         const points=[...found.values()].map(p=>[p.lat,p.lon]);
         if(points.length===1) map.setView(points[0],15);
@@ -241,7 +241,7 @@ render();
     }
   }
   refreshOperatorTracking();
-  window.setInterval(refreshOperatorTracking,30000);
+  window.setInterval(refreshOperatorTracking,10000);
 </script>
 <script type="module" src="../auth-nav.js?v=1"></script>
 </body>
