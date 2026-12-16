@@ -188,7 +188,7 @@
       </label>
       <button class="live-map-refresh-button" id="live-map-find-button" type="button">Find</button>
       <div class="christmas-map-control">
-        <button class="live-map-refresh-button christmas-map-toggle" id="christmas-map-toggle" type="button" aria-expanded="false" aria-controls="christmas-map-options">🎄 Christmas Buses <span aria-hidden="true">＋</span></button>
+        <button class="live-map-refresh-button christmas-map-toggle" id="christmas-map-toggle" type="button" aria-expanded="false" aria-controls="christmas-map-options">🎄 Christmas Buses</button>
         <div class="christmas-map-options" id="christmas-map-options" hidden>
           <p class="christmas-map-options-title">Christmas bus status</p>
           <button class="christmas-map-option" type="button" data-christmas-fleet="HE506"><span class="christmas-status-dot" id="christmas-status-HE506" data-state="unknown"></span><strong>HE506</strong><span class="christmas-status-text" id="christmas-text-HE506">Checking…</span></button>
@@ -1551,7 +1551,6 @@ if (operatorLinks) {
         const isOpen = christmasMapToggle.getAttribute("aria-expanded") === "true";
         christmasMapToggle.setAttribute("aria-expanded", String(!isOpen));
         christmasMapOptions.hidden = isOpen;
-        christmasMapToggle.querySelector("span").textContent = isOpen ? "＋" : "−";
       });
       christmasMapOptions.querySelectorAll("[data-christmas-fleet]").forEach(option => {
         option.addEventListener("click", () => {
