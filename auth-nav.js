@@ -14,19 +14,19 @@ function updateAccountNavigation(session) {
 
   if (session) {
     if (signInLink) {
-      signInLink.href = new URL("../account/", import.meta.url).href;
+      signInLink.href = new URL("./account/", import.meta.url).href;
       signInLink.textContent = "My Account";
       signInLink.setAttribute("aria-label", "Open your account");
     } else {
       const accountLink = document.createElement("a");
-      accountLink.href = new URL("../account/", import.meta.url).href;
+      accountLink.href = new URL("./account/", import.meta.url).href;
       accountLink.textContent = "My Account";
       accountLink.setAttribute("aria-label", "Open your account");
       nav.appendChild(accountLink);
     }
     signUpLink?.remove();
   } else if (signInLink) {
-    signInLink.href = new URL("../sign-in/", import.meta.url).href;
+    signInLink.href = new URL("./sign-in/", import.meta.url).href;
     signInLink.textContent = "Sign In";
     signInLink.removeAttribute("aria-label");
     if (signUpLink && !signUpLink.isConnected) nav.appendChild(signUpLink);
