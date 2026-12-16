@@ -224,7 +224,27 @@
     </form>
     <p class="status-message" id="adminManagerStatus" role="status"></p>
     <div class="account-list" id="adminUsersList"><p class="empty-state">Loading administrators…</p></div>
-  </section>\n    <div class="account-grid">
+  </section>
+  <section class="account-panel" id="addFleetRecordPanel" style="grid-column:1/-1" hidden>
+    <h2>Add Fleet Record</h2>
+    <p class="panel-intro">Add a bus or train record to the NZBTFD records store. Fields marked * are required.</p>
+    <form id="addFleetRecordForm" class="account-form">
+      <div class="account-field"><label for="newFleetNumber">Fleet Number *</label><input id="newFleetNumber" maxlength="40" placeholder="e.g. HE256 or AM144" required></div>
+      <div class="account-field"><label for="newVehicleType">Vehicle Type *</label><select id="newVehicleType" required><option value="bus">Bus</option><option value="train">Train</option></select></div>
+      <div class="account-field"><label for="newOperator">Operator *</label><input id="newOperator" maxlength="120" placeholder="e.g. Howick &amp; Eastern" required></div>
+      <div class="account-field"><label for="newCategory">Category</label><input id="newCategory" maxlength="160" placeholder="e.g. Super X Hanover Displays Type 1"></div>
+      <div class="account-field"><label for="newVehicleDetail">Vehicle / Model Details</label><input id="newVehicleDetail" maxlength="200" placeholder="e.g. 2014 Scania K320UB6 - Kiwi Bus Builders"></div>
+      <div class="account-field"><label for="newChassis">Chassis</label><input id="newChassis" maxlength="120"></div>
+      <div class="account-field"><label for="newRegistration">Registration</label><input id="newRegistration" maxlength="30" placeholder="Leave blank if unknown"></div>
+      <div class="account-field"><label for="newLivery">Livery</label><input id="newLivery" maxlength="100"></div>
+      <div class="account-field" style="flex-basis:100%"><label for="newRecordNotes">Notes</label><input id="newRecordNotes" maxlength="1000" placeholder="Optional additional information"></div>
+      <button class="account-button" id="addFleetRecordButton" type="submit">Save Fleet Record</button>
+    </form>
+    <p class="status-message" id="addFleetRecordStatus" role="status"></p>
+    <h3 style="margin:14px 0 4px;color:var(--account-accent)">Recently Added Through This Form</h3>
+    <div class="account-list" id="adminFleetRecordsList"><p class="empty-state">Loading records…</p></div>
+  </section>
+    <div class="account-grid">
     <section class="account-panel">
       <h2>Saved Vehicles</h2>
       <p class="panel-intro">Keep a personal list of buses and trains you want to follow.</p>
@@ -477,6 +497,49 @@
     if (!error) { input.value = ""; await loadAdminUsers(); }
   }
 
+  async function loadAdminFleetRecords() {
+    const list = $("adminFleetRecordsList");
+    const { data, error } = await supabase.from("fleet_records").select("id,fleet_number,vehicle_type,operator,category,vehicle_detail,created_at").order("created_at", { ascending:false }).limit(20);
+    list.replaceChildren();
+    if (error) { addText(list,"p","Could not load records: " + error.message,"empty-state"); return; }
+    if (!data?.length) { addText(list,"p","No records have been added through this form yet.","empty-state"); return; }
+    data.forEach(record => {
+      const item=document.createElement("div"); item.className="account-item";
+      const main=document.createElement("div"); main.className="account-item-main";
+      addText(main,"strong",record.fleet_number + " · " + (record.vehicle_type || "bus").toUpperCase());
+      addText(main,"small",[record.operator,record.category,record.vehicle_detail].filter(Boolean).join(" · ") + " · " + new Date(record.created_at).toLocaleString());
+      item.appendChild(main); list.appendChild(item);
+    });
+  }
+
+  async function addFleetRecord(event) {
+    event.preventDefault();
+    const button=$("addFleetRecordButton"); button.disabled=true;
+    setMessage("addFleetRecordStatus","");
+    const value=id=>$(id).value.trim();
+    const fleet=value("newFleetNumber");
+    const operator=value("newOperator");
+    if(!fleet || !operator) { button.disabled=false; return setMessage("addFleetRecordStatus","Enter the fleet number and operator.",true); }
+    const payload={
+      fleet_number:fleet,
+      vehicle_type:value("newVehicleType"),
+      operator,
+      category:value("newCategory"),
+      vehicle_detail:value("newVehicleDetail"),
+      chassis:value("newChassis"),
+      registration:value("newRegistration"),
+      livery:value("newLivery"),
+      notes:value("newRecordNotes"),
+      created_by:currentUser.id
+    };
+    const {error}=await supabase.from("fleet_records").insert(payload);
+    button.disabled=false;
+    if(error) return setMessage("addFleetRecordStatus","Record could not be saved: "+error.message,true);
+    $("addFleetRecordForm").reset();
+    setMessage("addFleetRecordStatus","Fleet record saved successfully.");
+    await loadAdminFleetRecords();
+  }
+
   async function requireSession() {
     const { data, error } = await supabase.auth.getSession();
     if (error || !data.session) {
@@ -487,6 +550,7 @@
     const { data: adminRecord, error: adminLookupError } = await supabase
       .from("admin_users").select("user_id").eq("user_id", currentUser.id).maybeSingle();
     if (!adminLookupError && adminRecord) $("adminInboxPanel").hidden = false;
+    if (!adminLookupError && adminRecord) { $("addFleetRecordPanel").hidden = false; await loadAdminFleetRecords(); $("addFleetRecordForm").addEventListener("submit", addFleetRecord); }
     if (currentUser.id === "1000fefa-309f-46a1-9fe9-a534538ca0d1") {
       $("adminManagerPanel").hidden = false;
       await loadAdminUsers();
