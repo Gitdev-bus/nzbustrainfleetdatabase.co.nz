@@ -550,8 +550,9 @@
       addText(main,"strong",record.fleet_number+" · "+(record.vehicle_type||"bus").toUpperCase());
       addText(main,"small",[record.operator,record.category,record.vehicle_detail,record.registration].filter(Boolean).join(" · ")+" · Added "+new Date(record.created_at).toLocaleString());
       const actions=document.createElement("div"); actions.className="account-item-actions";
-      const edit=document.createElement("button"); edit.type="button"; edit.className="small-button"; edit.textContent="Edit";
-      const verify=document.createElement("select"); verify.className="account-select"; verify.setAttribute("aria-label","Verification status for "+record.fleet_number);
+      const perms=window.NZBTFD_ADMIN_PERMISSIONS||{};
+      const edit=document.createElement("button"); edit.type="button"; edit.className="small-button"; edit.textContent="Edit"; edit.hidden=!perms.can_edit_fleet_records;
+      const verify=document.createElement("select"); verify.hidden=!perms.can_verify_fleet_records; verify.className="account-select"; verify.setAttribute("aria-label","Verification status for "+record.fleet_number);
       [["unverified","Unverified"],["verified","Verified"],["needs_review","Needs review"]].forEach(([v,label])=>{const o=document.createElement("option");o.value=v;o.textContent=label;verify.appendChild(o);});
       verify.value=record.verification_status||"unverified";
       verify.addEventListener("change",async()=>{
@@ -563,7 +564,7 @@
         setMessage("addFleetRecordStatus",record.fleet_number+" verification status updated.");
         await loadFleetAdminStats(); await loadFleetRecordHistory();
       });
-      const remove=document.createElement("button");remove.type="button";remove.className="small-button remove";remove.textContent="Delete";
+      const remove=document.createElement("button");remove.type="button";remove.className="small-button remove";remove.textContent="Delete";remove.hidden=!perms.can_delete_fleet_records;
       remove.addEventListener("click",async()=>{
         if(!window.confirm("Delete "+record.fleet_number+" permanently? This will remove it from public operator pages and search."))return;
         remove.disabled=true;remove.textContent="Deleting…";
@@ -572,7 +573,7 @@
         setMessage("addFleetRecordStatus",record.fleet_number+" deleted successfully.");
         await loadAdminFleetRecords();await loadFleetAdminStats();await loadFleetRecordHistory();
       });
-      actions.append(edit,verify,remove);item.append(main,actions);
+      [edit,verify,remove].forEach(control=>{if(!control.hidden)actions.append(control);});item.append(main,actions);
       const editPanel=document.createElement("form");editPanel.className="account-form";editPanel.hidden=true;editPanel.style.flexBasis="100%";editPanel.style.paddingTop="12px";
       const fields=[
         fleetField("Fleet Number","fleet_number",record.fleet_number),
@@ -604,7 +605,7 @@
         if(updateError){setMessage("addFleetRecordStatus","Could not update record: "+updateError.message,true);return;}
         setMessage("addFleetRecordStatus",patch.fleet_number+" updated successfully.");await loadAdminFleetRecords();await loadFleetAdminStats();await loadFleetRecordHistory();
       });
-      item.appendChild(editPanel);list.appendChild(item);
+      if(perms.can_edit_fleet_records)item.appendChild(editPanel);list.appendChild(item);
     });
   }
 
@@ -762,6 +763,7 @@
     const isOwner=currentUser.id==="1000fefa-309f-46a1-9fe9-a534538ca0d1";
     const {data:adminRecord,error:adminLookupError}=await supabase.from("admin_users").select("*").eq("user_id",currentUser.id).maybeSingle();
     const permissions=isOwner?{can_view_fleet_records:true,can_add_fleet_records:true,can_edit_fleet_records:true,can_delete_fleet_records:true,can_verify_fleet_records:true,can_bulk_import:true,can_view_history:true,can_manage_inbox:true,can_send_messages:true}:adminRecord||{};
+    window.NZBTFD_ADMIN_PERMISSIONS=permissions;
     if(!adminLookupError&&adminRecord?.can_manage_inbox||isOwner)$("adminInboxPanel").hidden=false;
     if(isOwner||adminRecord?.can_add_fleet_records||adminRecord?.can_view_fleet_records||adminRecord?.can_edit_fleet_records||adminRecord?.can_delete_fleet_records||adminRecord?.can_verify_fleet_records){
       $("addFleetRecordPanel").hidden=false;
@@ -769,9 +771,10 @@
       $("importFleetCsvButton").hidden=!permissions.can_bulk_import;
       $("fleetCsvFile").parentElement.hidden=!permissions.can_bulk_import;
       $("fleetRecordHistoryList").hidden=!permissions.can_view_history;
-      window.NZBTFD_ADMIN_PERMISSIONS=permissions;
-      await loadAdminFleetRecords();
-      if(permissions.can_view_fleet_records||permissions.can_add_fleet_records){await loadFleetAdminStats();}
+      $("adminFleetRecordsList").hidden=!permissions.can_view_fleet_records;
+      $("fleetAdminStats").parentElement.hidden=!permissions.can_view_fleet_records;
+      $("fleetRecordHistoryList").parentElement.hidden=!permissions.can_view_history;
+      if(permissions.can_view_fleet_records){await loadAdminFleetRecords();await loadFleetAdminStats();}
       if(permissions.can_view_history){await loadFleetRecordHistory();}
       if(permissions.can_add_fleet_records)$("addFleetRecordForm").addEventListener("submit",addFleetRecord);
       if(permissions.can_bulk_import)$("importFleetCsvButton").addEventListener("click",importFleetCsv);
