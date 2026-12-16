@@ -82,6 +82,7 @@ function operatorPage(records) {
     const q = search.value.trim().toLowerCase();
     let visible = 0;
     for (const card of dynamic) {
+      if (!card.isConnected) results.appendChild(card);
       const show = !q || card.dataset.searchText.includes(q);
       card.hidden = !show;
       if (show) visible++;
