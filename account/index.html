@@ -243,6 +243,26 @@
     <p class="status-message" id="addFleetRecordStatus" role="status"></p>
     <h3 style="margin:14px 0 4px;color:var(--account-accent)">Recently Added Through This Form</h3>
     <div class="account-list" id="adminFleetRecordsList"><p class="empty-state">Loading records…</p></div>
+    <div class="account-panel" style="margin-top:18px">
+      <h3 style="margin:0 0 10px;color:var(--account-accent)">Fleet Database Overview</h3>
+      <div id="fleetAdminStats" class="account-grid">
+        <p class="empty-state">Loading statistics…</p>
+      </div>
+    </div>
+    <div class="account-panel" style="margin-top:18px">
+      <h3 style="margin:0 0 6px;color:var(--account-accent)">Bulk Import Fleet Records</h3>
+      <p class="panel-intro">Import a CSV file with headers: fleet_number, vehicle_type, operator, category, vehicle_detail, chassis, registration, livery, notes. Existing fleet numbers are skipped to prevent duplicates.</p>
+      <div class="account-form">
+        <div class="account-field"><label for="fleetCsvFile">CSV file</label><input id="fleetCsvFile" type="file" accept=".csv,text/csv"></div>
+        <button class="account-button" id="importFleetCsvButton" type="button">Import CSV</button>
+      </div>
+      <p class="status-message" id="fleetCsvStatus" role="status"></p>
+    </div>
+    <div class="account-panel" style="margin-top:18px">
+      <h3 style="margin:0 0 6px;color:var(--account-accent)">Fleet Change History</h3>
+      <p class="panel-intro">A permanent audit trail of additions, edits, deletions and verification changes.</p>
+      <div class="account-list" id="fleetRecordHistoryList"><p class="empty-state">Loading history…</p></div>
+    </div>
   </section>
     <div class="account-grid">
     <section class="account-panel">
@@ -497,38 +517,136 @@
     if (!error) { input.value = ""; await loadAdminUsers(); }
   }
 
+  function fleetField(label, key, value) {
+    const wrap=document.createElement("label"); wrap.className="account-field";
+    const caption=document.createElement("span"); caption.textContent=label; wrap.appendChild(caption);
+    const input=document.createElement("input"); input.name=key; input.value=value || ""; input.maxLength=key==="notes"?1000:200; wrap.appendChild(input);
+    return wrap;
+  }
+
   async function loadAdminFleetRecords() {
-    const list = $("adminFleetRecordsList");
-    const { data, error } = await supabase.from("fleet_records").select("id,fleet_number,vehicle_type,operator,category,vehicle_detail,created_at").order("created_at", { ascending:false }).limit(20);
+    const list=$("adminFleetRecordsList");
+    const {data,error}=await supabase.from("fleet_records").select("id,fleet_number,vehicle_type,operator,category,vehicle_detail,chassis,registration,livery,notes,verification_status,created_at,updated_at").order("created_at",{ascending:false}).limit(100);
     list.replaceChildren();
-    if (error) { addText(list,"p","Could not load records: " + error.message,"empty-state"); return; }
-    if (!data?.length) { addText(list,"p","No records have been added through this form yet.","empty-state"); return; }
-    data.forEach(record => {
-      const item=document.createElement("div"); item.className="account-item";
-      const main=document.createElement("div"); main.className="account-item-main";
-      addText(main,"strong",record.fleet_number + " · " + (record.vehicle_type || "bus").toUpperCase());
-      addText(main,"small",[record.operator,record.category,record.vehicle_detail].filter(Boolean).join(" · ") + " · " + new Date(record.created_at).toLocaleString());
-      item.appendChild(main);
+    if(error){addText(list,"p","Could not load records: "+error.message,"empty-state");return;}
+    if(!data?.length){addText(list,"p","No records have been added through this form yet.","empty-state");return;}
+    data.forEach(record=>{
+      const item=document.createElement("div"); item.className="account-item"; item.style.flexWrap="wrap";
+      const main=document.createElement("div"); main.className="account-item-main"; main.style.flex="1 1 240px";
+      addText(main,"strong",record.fleet_number+" · "+(record.vehicle_type||"bus").toUpperCase());
+      addText(main,"small",[record.operator,record.category,record.vehicle_detail,record.registration].filter(Boolean).join(" · ")+" · Added "+new Date(record.created_at).toLocaleString());
       const actions=document.createElement("div"); actions.className="account-item-actions";
-      const remove=document.createElement("button"); remove.type="button"; remove.className="account-button danger"; remove.textContent="Delete";
-      remove.setAttribute("aria-label","Delete fleet record " + record.fleet_number);
-      remove.addEventListener("click", async () => {
-        const confirmed=window.confirm("Delete " + record.fleet_number + " permanently? This will also remove it from public operator pages and search.");
-        if(!confirmed) return;
-        remove.disabled=true; remove.textContent="Deleting…";
-        const {error:deleteError}=await supabase.from("fleet_records").delete().eq("id",record.id);
-        if(deleteError) {
-          remove.disabled=false; remove.textContent="Delete";
-          setMessage("addFleetRecordStatus","Could not delete " + record.fleet_number + ": " + deleteError.message,true);
-          return;
-        }
-        setMessage("addFleetRecordStatus",record.fleet_number + " deleted successfully.");
-        await loadAdminFleetRecords();
+      const edit=document.createElement("button"); edit.type="button"; edit.className="small-button"; edit.textContent="Edit";
+      const verify=document.createElement("select"); verify.className="account-select"; verify.setAttribute("aria-label","Verification status for "+record.fleet_number);
+      [["unverified","Unverified"],["verified","Verified"],["needs_review","Needs review"]].forEach(([v,label])=>{const o=document.createElement("option");o.value=v;o.textContent=label;verify.appendChild(o);});
+      verify.value=record.verification_status||"unverified";
+      verify.addEventListener("change",async()=>{
+        verify.disabled=true;
+        const patch={verification_status:verify.value,verified_at:verify.value==="verified"?new Date().toISOString():null,verified_by:verify.value==="verified"?currentUser.id:null};
+        const {error:updateError}=await supabase.from("fleet_records").update(patch).eq("id",record.id);
+        verify.disabled=false;
+        if(updateError){setMessage("addFleetRecordStatus","Could not update verification: "+updateError.message,true);verify.value=record.verification_status||"unverified";return;}
+        setMessage("addFleetRecordStatus",record.fleet_number+" verification status updated.");
+        await loadFleetAdminStats(); await loadFleetRecordHistory();
       });
-      actions.appendChild(remove); item.appendChild(actions); list.appendChild(item);
+      const remove=document.createElement("button");remove.type="button";remove.className="small-button remove";remove.textContent="Delete";
+      remove.addEventListener("click",async()=>{
+        if(!window.confirm("Delete "+record.fleet_number+" permanently? This will remove it from public operator pages and search."))return;
+        remove.disabled=true;remove.textContent="Deleting…";
+        const {error:deleteError}=await supabase.from("fleet_records").delete().eq("id",record.id);
+        if(deleteError){remove.disabled=false;remove.textContent="Delete";setMessage("addFleetRecordStatus","Could not delete "+record.fleet_number+": "+deleteError.message,true);return;}
+        setMessage("addFleetRecordStatus",record.fleet_number+" deleted successfully.");
+        await loadAdminFleetRecords();await loadFleetAdminStats();await loadFleetRecordHistory();
+      });
+      actions.append(edit,verify,remove);item.append(main,actions);
+      const editPanel=document.createElement("form");editPanel.className="account-form";editPanel.hidden=true;editPanel.style.flexBasis="100%";editPanel.style.paddingTop="12px";
+      const fields=[
+        fleetField("Fleet Number","fleet_number",record.fleet_number),
+        fleetField("Operator","operator",record.operator),
+        fleetField("Category","category",record.category),
+        fleetField("Vehicle / Model Details","vehicle_detail",record.vehicle_detail),
+        fleetField("Chassis","chassis",record.chassis),
+        fleetField("Registration","registration",record.registration),
+        fleetField("Livery","livery",record.livery),
+        fleetField("Notes","notes",record.notes)
+      ];
+      fields.forEach(x=>editPanel.appendChild(x));
+      const typeWrap=document.createElement("label");typeWrap.className="account-field";typeWrap.textContent="Vehicle Type";
+      const type=document.createElement("select");type.name="vehicle_type";
+      [["bus","Bus"],["train","Train"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;type.appendChild(o);});type.value=record.vehicle_type;typeWrap.appendChild(type);editPanel.appendChild(typeWrap);
+      const save=document.createElement("button");save.type="submit";save.className="account-button";save.textContent="Save Changes";
+      const cancel=document.createElement("button");cancel.type="button";cancel.className="account-button secondary";cancel.textContent="Cancel";cancel.addEventListener("click",()=>editPanel.hidden=true);
+      editPanel.append(save,cancel);
+      edit.addEventListener("click",()=>{editPanel.hidden=!editPanel.hidden;});
+      editPanel.addEventListener("submit",async event=>{
+        event.preventDefault();save.disabled=true;save.textContent="Saving…";
+        const patch={};new FormData(editPanel).forEach((v,k)=>patch[k]=String(v).trim());
+        if(!patch.fleet_number||!patch.operator){setMessage("addFleetRecordStatus","Fleet number and operator are required.",true);save.disabled=false;save.textContent="Save Changes";return;}
+        const {data:duplicates,error:duplicateError}=await supabase.from("fleet_records").select("id,fleet_number").ilike("fleet_number",patch.fleet_number).neq("id",record.id).limit(1);
+        if(duplicateError){setMessage("addFleetRecordStatus","Could not check duplicates: "+duplicateError.message,true);save.disabled=false;save.textContent="Save Changes";return;}
+        if(duplicates?.length&&!window.confirm("Another record already uses "+patch.fleet_number+". Save this duplicate anyway?")){save.disabled=false;save.textContent="Save Changes";return;}
+        const {error:updateError}=await supabase.from("fleet_records").update(patch).eq("id",record.id);
+        save.disabled=false;save.textContent="Save Changes";
+        if(updateError){setMessage("addFleetRecordStatus","Could not update record: "+updateError.message,true);return;}
+        setMessage("addFleetRecordStatus",patch.fleet_number+" updated successfully.");await loadAdminFleetRecords();await loadFleetAdminStats();await loadFleetRecordHistory();
+      });
+      item.appendChild(editPanel);list.appendChild(item);
     });
   }
 
+  async function loadFleetAdminStats(){
+    const box=$("fleetAdminStats");if(!box)return;
+    const {data,error}=await supabase.from("fleet_records").select("id,vehicle_type,operator,verification_status");
+    box.replaceChildren();
+    if(error){addText(box,"p","Could not load statistics: "+error.message,"empty-state");return;}
+    const rows=data||[];const stats=[
+      ["Total records",rows.length],["Buses",rows.filter(x=>x.vehicle_type==="bus").length],
+      ["Trains",rows.filter(x=>x.vehicle_type==="train").length],
+      ["Verified",rows.filter(x=>x.verification_status==="verified").length],
+      ["Needs review",rows.filter(x=>x.verification_status==="needs_review").length],
+      ["Operators",new Set(rows.map(x=>x.operator).filter(Boolean)).size]
+    ];
+    stats.forEach(([label,value])=>{const card=document.createElement("div");card.className="account-panel";card.style.padding="12px";addText(card,"strong",String(value));addText(card,"small",label);box.appendChild(card);});
+  }
+
+  async function loadFleetRecordHistory(){
+    const list=$("fleetRecordHistoryList");if(!list)return;
+    const {data,error}=await supabase.from("fleet_record_history").select("id,fleet_number,event_type,old_record,new_record,created_at").order("created_at",{ascending:false}).limit(50);
+    list.replaceChildren();
+    if(error){addText(list,"p","Could not load history: "+error.message,"empty-state");return;}
+    if(!data?.length){addText(list,"p","No changes recorded yet.","empty-state");return;}
+    data.forEach(entry=>{const item=document.createElement("div");item.className="account-item";const main=document.createElement("div");main.className="account-item-main";addText(main,"strong",entry.fleet_number+" · "+entry.event_type.replace("_"," ").toUpperCase());addText(main,"small",new Date(entry.created_at).toLocaleString());item.appendChild(main);list.appendChild(item);});
+  }
+
+  function parseFleetCsv(text){
+    const rows=[];let row=[],cell="",quoted=false;
+    for(let i=0;i<text.length;i++){const ch=text[i];if(ch==='"'&&quoted&&text[i+1]==='"'){cell+='"';i++;}else if(ch==='"'){quoted=!quoted;}else if(ch===","&&!quoted){row.push(cell);cell="";}else if((ch==="\\n"||ch==="\\r")&&!quoted){if(ch==="\\r"&&text[i+1]==="\\n")i++;row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell="";}else cell+=ch;}
+    row.push(cell);if(row.some(x=>x.trim()))rows.push(row);
+    if(rows.length<2)return [];
+    const headers=rows.shift().map(x=>x.trim().toLowerCase());
+    return rows.map(values=>Object.fromEntries(headers.map((h,i)=>[h,(values[i]||"").trim()])));
+  }
+
+  async function importFleetCsv(){
+    const file=$("fleetCsvFile").files[0];if(!file)return setMessage("fleetCsvStatus","Choose a CSV file first.",true);
+    const button=$("importFleetCsvButton");button.disabled=true;setMessage("fleetCsvStatus","Reading CSV…");
+    try{
+      const rows=parseFleetCsv(await file.text());
+      const valid=rows.filter(r=>r.fleet_number&&r.operator&&["bus","train"].includes((r.vehicle_type||"").toLowerCase()));
+      if(!valid.length)throw new Error("No valid rows found. Check the required headers and values.");
+      const {data:existing,error}=await supabase.from("fleet_records").select("fleet_number");
+      if(error)throw error;
+      const seen=new Set((existing||[]).map(r=>r.fleet_number.toLowerCase()));
+      const fresh=[];let skipped=0;
+      valid.forEach(r=>{const key=r.fleet_number.toLowerCase();if(seen.has(key)){skipped++;return;}seen.add(key);fresh.push({fleet_number:r.fleet_number,vehicle_type:r.vehicle_type.toLowerCase(),operator:r.operator,category:r.category||"",vehicle_detail:r.vehicle_detail||"",chassis:r.chassis||"",registration:r.registration||"",livery:r.livery||"",notes:r.notes||"",created_by:currentUser.id});});
+      if(!fresh.length){setMessage("fleetCsvStatus","No new records imported. "+skipped+" duplicate or invalid rows skipped.");return;}
+      const {error:insertError}=await supabase.from("fleet_records").insert(fresh);
+      if(insertError)throw insertError;
+      setMessage("fleetCsvStatus",fresh.length+" records imported; "+skipped+" duplicates skipped.");
+      $("fleetCsvFile").value="";await loadAdminFleetRecords();await loadFleetAdminStats();await loadFleetRecordHistory();
+    }catch(error){setMessage("fleetCsvStatus","Import failed: "+error.message,true);}
+    finally{button.disabled=false;}
+  }
   async function addFleetRecord(event) {
     event.preventDefault();
     const button=$("addFleetRecordButton"); button.disabled=true;
@@ -567,7 +685,7 @@
     const { data: adminRecord, error: adminLookupError } = await supabase
       .from("admin_users").select("user_id").eq("user_id", currentUser.id).maybeSingle();
     if (!adminLookupError && adminRecord) $("adminInboxPanel").hidden = false;
-    if (!adminLookupError && adminRecord) { $("addFleetRecordPanel").hidden = false; await loadAdminFleetRecords(); $("addFleetRecordForm").addEventListener("submit", addFleetRecord); }
+    if (!adminLookupError && adminRecord) { $("addFleetRecordPanel").hidden = false; await loadAdminFleetRecords(); await loadFleetAdminStats(); await loadFleetRecordHistory(); $("addFleetRecordForm").addEventListener("submit", addFleetRecord); $("importFleetCsvButton").addEventListener("click", importFleetCsv); }
     if (currentUser.id === "1000fefa-309f-46a1-9fe9-a534538ca0d1") {
       $("adminManagerPanel").hidden = false;
       await loadAdminUsers();
