@@ -620,7 +620,7 @@
 
   function parseFleetCsv(text){
     const rows=[];let row=[],cell="",quoted=false;
-    for(let i=0;i<text.length;i++){const ch=text[i];if(ch==='"'&&quoted&&text[i+1]==='"'){cell+='"';i++;}else if(ch==='"'){quoted=!quoted;}else if(ch===","&&!quoted){row.push(cell);cell="";}else if((ch==="\\n"||ch==="\\r")&&!quoted){if(ch==="\\r"&&text[i+1]==="\\n")i++;row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell="";}else cell+=ch;}
+    for(let i=0;i<text.length;i++){const ch=text[i];if(ch==='"'&&quoted&&text[i+1]==='"'){cell+='"';i++;}else if(ch==='"'){quoted=!quoted;}else if(ch===","&&!quoted){row.push(cell);cell="";}else if((ch==="\n"||ch==="\r")&&!quoted){if(ch==="\r"&&text[i+1]==="\\n")i++;row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell="";}else cell+=ch;}
     row.push(cell);if(row.some(x=>x.trim()))rows.push(row);
     if(rows.length<2)return [];
     const headers=rows.shift().map(x=>x.trim().toLowerCase());
@@ -655,6 +655,9 @@
     const fleet=value("newFleetNumber");
     const operator=value("newOperator");
     if(!fleet || !operator) { button.disabled=false; return setMessage("addFleetRecordStatus","Enter the fleet number and operator.",true); }
+    const {data:duplicates,error:duplicateError}=await supabase.from("fleet_records").select("id,fleet_number").ilike("fleet_number",fleet).limit(1);
+    if(duplicateError){button.disabled=false;return setMessage("addFleetRecordStatus","Could not check for duplicates: "+duplicateError.message,true);}
+    if(duplicates?.length){const proceed=window.confirm("A record already exists with fleet number "+fleet+". Add another record anyway?");if(!proceed){button.disabled=false;return setMessage("addFleetRecordStatus","Duplicate not added.");}}
     const payload={
       fleet_number:fleet,
       vehicle_type:value("newVehicleType"),
@@ -672,7 +675,7 @@
     if(error) return setMessage("addFleetRecordStatus","Record could not be saved: "+error.message,true);
     $("addFleetRecordForm").reset();
     setMessage("addFleetRecordStatus","Fleet record saved successfully.");
-    await loadAdminFleetRecords();
+    await loadAdminFleetRecords(); await loadFleetAdminStats(); await loadFleetRecordHistory();
   }
 
   async function requireSession() {
