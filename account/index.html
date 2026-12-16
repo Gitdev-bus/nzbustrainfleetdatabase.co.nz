@@ -620,7 +620,7 @@
 
   function parseFleetCsv(text){
     const rows=[];let row=[],cell="",quoted=false;
-    for(let i=0;i<text.length;i++){const ch=text[i];if(ch==='"'&&quoted&&text[i+1]==='"'){cell+='"';i++;}else if(ch==='"'){quoted=!quoted;}else if(ch===","&&!quoted){row.push(cell);cell="";}else if((ch==="\n"||ch==="\r")&&!quoted){if(ch==="\r"&&text[i+1]==="\\n")i++;row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell="";}else cell+=ch;}
+    for(let i=0;i<text.length;i++){const ch=text[i];if(ch==='"'&&quoted&&text[i+1]==='"'){cell+='"';i++;}else if(ch==='"'){quoted=!quoted;}else if(ch===","&&!quoted){row.push(cell);cell="";}else if((ch==="\n"||ch==="\r")&&!quoted){if(ch==="\r"&&text[i+1]==="\n")i++;row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell="";}else cell+=ch;}
     row.push(cell);if(row.some(x=>x.trim()))rows.push(row);
     if(rows.length<2)return [];
     const headers=rows.shift().map(x=>x.trim().toLowerCase());
@@ -640,8 +640,10 @@
       const fresh=[];let skipped=0;
       valid.forEach(r=>{const key=r.fleet_number.toLowerCase();if(seen.has(key)){skipped++;return;}seen.add(key);fresh.push({fleet_number:r.fleet_number,vehicle_type:r.vehicle_type.toLowerCase(),operator:r.operator,category:r.category||"",vehicle_detail:r.vehicle_detail||"",chassis:r.chassis||"",registration:r.registration||"",livery:r.livery||"",notes:r.notes||"",created_by:currentUser.id});});
       if(!fresh.length){setMessage("fleetCsvStatus","No new records imported. "+skipped+" duplicate or invalid rows skipped.");return;}
-      const {error:insertError}=await supabase.from("fleet_records").insert(fresh);
-      if(insertError)throw insertError;
+      for(let offset=0;offset<fresh.length;offset+=100){
+        const {error:insertError}=await supabase.from("fleet_records").insert(fresh.slice(offset,offset+100));
+        if(insertError)throw insertError;
+      }
       setMessage("fleetCsvStatus",fresh.length+" records imported; "+skipped+" duplicates skipped.");
       $("fleetCsvFile").value="";await loadAdminFleetRecords();await loadFleetAdminStats();await loadFleetRecordHistory();
     }catch(error){setMessage("fleetCsvStatus","Import failed: "+error.message,true);}
