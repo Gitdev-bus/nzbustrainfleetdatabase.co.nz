@@ -1558,19 +1558,11 @@ if (operatorLinks) {
     }
   }
 
-  // Keep authentication checks from blocking live-map startup.
-  // The map can load independently while Supabase restores the account session.
+  const { data: initialAuthData } = await supabase.auth.getSession();
+  updateAccountNavigation(initialAuthData.session);
   supabase.auth.onAuthStateChange((_event, session) => {
     updateAccountNavigation(session);
   });
-  supabase.auth.getSession()
-    .then(({ data, error }) => {
-      if (error) throw error;
-      updateAccountNavigation(data?.session ?? null);
-    })
-    .catch((error) => {
-      console.warn("Unable to restore account navigation session:", error);
-    });
   const statusEl = document.getElementById("live-vehicles-status");
   const countEl = document.getElementById("live-vehicles-count");
   const mapEl = document.getElementById("live-vehicle-map");
