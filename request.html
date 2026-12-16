@@ -107,9 +107,24 @@
     }
 
     .request-form input[readonly] {
-      background: #f1f5f9;
-      color: #475569;
+      background: #fff;
+      color: #263445;
+      border-color: rgba(15, 23, 42, .18);
       cursor: not-allowed;
+      font-weight: 700;
+    }
+
+    .request-form input,
+    .request-form textarea,
+    .request-form select {
+      background: #fff;
+      color: #1f2937;
+    }
+
+    .request-form input::placeholder,
+    .request-form textarea::placeholder {
+      color: #64748b;
+      opacity: 1;
     }
 
     .request-form textarea {
@@ -138,7 +153,9 @@
     }
 
     .request-form .button:disabled {
-      opacity: .55;
+      opacity: .85;
+      background: #334155;
+      color: #fff;
       cursor: not-allowed;
     }
 
@@ -152,11 +169,15 @@
 
     .notice {
       font-size: .88rem;
-      background: rgba(255, 255, 255, .16);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, .22);
+      background: #fff;
+      color: #263445;
+      border: 1px solid rgba(15, 23, 42, .12);
       border-radius: 10px;
       padding: 12px 14px;
+    }
+
+    .request-card .notice {
+      color: #263445;
     }
 
     .request-actions {
@@ -167,16 +188,27 @@
     }
 
     #verificationStatus {
+      display: inline-block;
+      width: fit-content;
+      max-width: 100%;
+      box-sizing: border-box;
+      padding: 10px 13px;
+      border-radius: 9px;
+      background: #fff;
+      color: #334155;
       font-size: .9rem;
-      font-weight: 700;
+      font-weight: 750;
+      line-height: 1.45;
     }
 
     #verificationStatus[data-state="success"] {
       color: #166534;
+      border: 1px solid #86efac;
     }
 
     #verificationStatus[data-state="error"] {
-      color: #b91c1c;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
     }
   </style>
   <script src="./theme.js" defer></script>
