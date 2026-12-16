@@ -1640,6 +1640,30 @@ if (operatorLinks) {
     const findInput = document.getElementById("live-map-find-input");
     const findButton = document.getElementById("live-map-find-button");
     const findStatus = document.getElementById("live-map-find-status");
+    const refreshButton = document.getElementById("live-map-refresh");
+    const locationButton = document.getElementById("live-map-location");
+
+    // Bind the controls as soon as the map elements are found. These listeners
+    // are deliberately registered before the heavier vehicle/map setup below.
+    findButton?.addEventListener("click", event => {
+      event.preventDefault();
+      findLiveVehicle();
+    });
+    findInput?.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        findLiveVehicle();
+      }
+    });
+    refreshButton?.addEventListener("click", event => {
+      event.preventDefault();
+      refreshVehicles();
+    });
+    locationButton?.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      findCurrentLocation(locationButton);
+    });
     const christmasMapToggle = document.getElementById("christmas-map-toggle");
     const christmasMapOptions = document.getElementById("christmas-map-options");
     const christmasBusFleet = ["HE506", "HE516", "HE518", "HE606", "HE611"];
@@ -1662,13 +1686,10 @@ if (operatorLinks) {
     const directions = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
       "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
     let refreshInProgress = false;
-    const refreshButton = document.getElementById("live-map-refresh");
     let userLocationMarker = null;
 
-    const locationButton = document.getElementById("live-map-location");
     if (locationButton) {
       L.DomEvent.disableClickPropagation(locationButton);
-      L.DomEvent.on(locationButton, "click", () => findCurrentLocation(locationButton));
     }
 
     function findCurrentLocation(locationButton) {
@@ -2514,15 +2535,10 @@ if (operatorLinks) {
       }, 150);
     });
 
-    findButton?.addEventListener("click", findLiveVehicle);
-    findInput?.addEventListener("keydown", event => {
-      if (event.key === "Enter") findLiveVehicle();
-    });
     findInput?.addEventListener("input", () => {
       if (findStatus) findStatus.textContent = "";
     });
 
-    refreshButton?.addEventListener("click", refreshVehicles);
     refreshVehicles();
     // Avoid background polling while the tab is hidden; refresh as soon as it is visible again.
     window.setInterval(() => {
