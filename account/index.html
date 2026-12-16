@@ -508,7 +508,24 @@
       const main=document.createElement("div"); main.className="account-item-main";
       addText(main,"strong",record.fleet_number + " · " + (record.vehicle_type || "bus").toUpperCase());
       addText(main,"small",[record.operator,record.category,record.vehicle_detail].filter(Boolean).join(" · ") + " · " + new Date(record.created_at).toLocaleString());
-      item.appendChild(main); list.appendChild(item);
+      item.appendChild(main);
+      const actions=document.createElement("div"); actions.className="account-item-actions";
+      const remove=document.createElement("button"); remove.type="button"; remove.className="account-button danger"; remove.textContent="Delete";
+      remove.setAttribute("aria-label","Delete fleet record " + record.fleet_number);
+      remove.addEventListener("click", async () => {
+        const confirmed=window.confirm("Delete " + record.fleet_number + " permanently? This will also remove it from public operator pages and search.");
+        if(!confirmed) return;
+        remove.disabled=true; remove.textContent="Deleting…";
+        const {error:deleteError}=await supabase.from("fleet_records").delete().eq("id",record.id);
+        if(deleteError) {
+          remove.disabled=false; remove.textContent="Delete";
+          setMessage("addFleetRecordStatus","Could not delete " + record.fleet_number + ": " + deleteError.message,true);
+          return;
+        }
+        setMessage("addFleetRecordStatus",record.fleet_number + " deleted successfully.");
+        await loadAdminFleetRecords();
+      });
+      actions.appendChild(remove); item.appendChild(actions); list.appendChild(item);
     });
   }
 
