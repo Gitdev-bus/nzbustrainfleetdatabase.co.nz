@@ -1903,7 +1903,7 @@ if (operatorLinks) {
       })[character]);
       const hasDirection = Number.isFinite(bearing);
       const arrow = hasDirection
-        ? '<span class="live-vehicle-direction-arrow" aria-hidden="true" style="transform:rotate(' + bearing + 'deg)">➤</span>'
+        ? '<span class="live-vehicle-direction-arrow" aria-hidden="true" style="transform:rotate(' + bearing + 'deg)">↑</span>'
         : "";
       const christmasFleet = new Set(["HE506", "HE516", "HE518", "HE606", "HE611"]);
       const christmasTree = christmasFleet.has(String(label || "").toUpperCase())
