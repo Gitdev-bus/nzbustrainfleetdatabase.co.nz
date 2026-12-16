@@ -17,12 +17,18 @@
 }
 
 html {
-  scroll-behavior: auto;
+  scroll-behavior: smooth;
   margin: 0;
   padding: 0;
   width: 100%;
   max-width: 100%;
   overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
