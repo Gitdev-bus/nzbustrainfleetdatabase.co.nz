@@ -1779,7 +1779,13 @@ if (operatorLinks) {
           });
           const popup = document.createElement("div");
           const name = document.createElement("strong");
-          name.textContent = stopName;
+          // Show a Māori-first label where a reliable Māori form can be derived.
+          // Keep the supplied AT stop name unchanged as the English line.
+          const roadMatch = stopName.match(/^(.+?)\\s+Road$/i);
+          const maoriStopName = roadMatch ? "Te Huarahi o " + roadMatch[1].trim() : "";
+          name.textContent = maoriStopName && maoriStopName.toLowerCase() !== stopName.toLowerCase()
+            ? maoriStopName + " – " + stopName
+            : stopName;
           const id = document.createElement("div");
           const stopNumber = stopId.split("-")[0].match(/^\d{4}/)?.[0] || stopId.split("-")[0];
           id.textContent = "Stop Number: " + stopNumber;
