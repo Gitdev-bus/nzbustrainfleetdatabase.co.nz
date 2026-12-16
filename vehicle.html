@@ -654,7 +654,20 @@ function mergeFleetRecords(list) {
   }
   title.append(document.createTextNode(record.fleet));
   const source = params.get("source") || "";
-  const fleetPrefix = String(record.fleet).match(/^[A-Z]+/)?.[0] || String(params.get("operator") || "").trim().toUpperCase();
+  const normalizedFleet = String(record.fleet || "").trim().toUpperCase();
+  const legacyFleetOperators = {
+    "73": "HE", "74": "HE", "75": "HE",
+    "214": "HE", "215": "HE", "216": "HE", "217": "HE",
+    "229": "HE", "232": "HE", "233": "HE", "234": "HE",
+    "241": "HE", "401": "HE", "403": "HE", "404": "HE",
+    "405": "HE", "406": "HE", "407": "HE", "408": "HE",
+    "409": "HE", "410": "HE", "411": "HE", "412": "HE",
+    "413": "HE", "414": "HE", "415": "HE", "416": "HE", "418": "HE",
+    "N4050": "GB"
+  };
+  const fleetPrefix = normalizedFleet.match(/^[A-Z]+/)?.[0]
+    || legacyFleetOperators[normalizedFleet]
+    || String(params.get("operator") || "").trim().toUpperCase();
   const operatorLabels = {
     HE: "Auckland - Howick & Eastern",
     GB: "Auckland - Kinetic (Go Bus)",
