@@ -31,12 +31,6 @@
     :root[data-theme="dark"] .vehicle-detail:first-child { border-left-color:var(--vehicle-operator-colour,#075467); }
     :root[data-theme="dark"] .vehicle-detail:first-child strong { color:var(--vehicle-operator-colour,#fff); }
     .vehicle-details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:28px 0; }
-    .vehicle-condition-indicators { display:flex; flex-wrap:wrap; gap:10px; margin:-12px 0 24px; }
-    .vehicle-condition-chip { display:inline-flex; align-items:center; gap:10px; padding:10px 14px; border:1px solid #e3b6b6; border-radius:12px; background:#fff1f1; color:#842323; }
-    .vehicle-condition-chip .condition-icon { font-size:1.35rem; line-height:1; }
-    .vehicle-condition-chip strong { display:block; font-size:.72rem; letter-spacing:.08em; }
-    .vehicle-condition-chip small { display:block; margin-top:2px; font-size:.82rem; font-weight:700; }
-    :root[data-theme="dark"] .vehicle-condition-chip { background:#3a2528; border-color:#74454a; color:#ffd9dc; }
     .vehicle-live-tracker { margin:24px 0 8px; padding:18px; border:1px solid var(--line); border-radius:14px; background:#f3f7f8; }
     .vehicle-live-tracker h2 { margin:0 0 6px; font-size:1.15rem; color:var(--vehicle-operator-colour,var(--ink)); }
     .vehicle-live-tracker p { margin:0 0 12px; color:var(--muted); font-size:.92rem; }
@@ -46,6 +40,7 @@
     .vehicle-detail { min-width:0; background:#f3f7f8; border:1px solid var(--line); border-radius:12px; padding:16px; }
     .vehicle-detail span { display:block; color:var(--muted); font-size:.75rem; font-weight:800; text-transform:uppercase; letter-spacing:.07em; margin-bottom:6px; }
     .vehicle-detail strong { display:block; overflow-wrap:anywhere; }
+    .vehicle-audio-icon { display:inline-block; margin-left:4px; font-size:1rem; vertical-align:middle; }
     .vehicle-actions { display:flex; flex-wrap:wrap; justify-content:flex-start; align-items:center; gap:12px; margin-top:28px; }
     .vehicle-actions a, .vehicle-actions button { box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; min-height:54px; padding:12px 18px; border-radius:10px; text-decoration:none; font:inherit; font-weight:800; line-height:1.2; }
     #saveVehicleMessage { display:block; margin-top:8px; }
@@ -162,7 +157,6 @@
       <div class="vehicle-detail"><span>Livery:</span><strong id="liveryValue">Not recorded</strong></div>
       <div class="vehicle-detail"><span>Rego:</span><strong id="regoValue">-</strong></div>
     </div>
-    <div class="vehicle-condition-indicators" id="vehicleConditionIndicators" aria-label="Vehicle equipment status" hidden></div>
     <section class="vehicle-live-tracker" aria-labelledby="vehicleLiveHeading">
       <h2 id="vehicleLiveHeading">Live Vehicle Tracking</h2>
       <p id="vehicleLiveStatus" role="status" aria-live="polite">Checking the live vehicle feed…</p>
@@ -706,15 +700,18 @@ function mergeFleetRecords(list) {
   fleetValue.textContent = "";
   fleetValue.append(document.createTextNode(record.fleet));
   document.getElementById("categoryValue").textContent = record.category;
-  const conditionIndicators = document.getElementById("vehicleConditionIndicators");
+  const categoryValue = document.getElementById("categoryValue");
+  categoryValue.textContent = record.category;
   const hasNonFunctionalAudio = (record.categories || [record.category])
     .some(value => /\bnon\s+functional\s+audio\b/i.test(String(value || "")));
   if (hasNonFunctionalAudio) {
-    const audioIndicator = document.createElement("div");
-    audioIndicator.className = "vehicle-condition-chip";
-    audioIndicator.innerHTML = '<span class="condition-icon" aria-hidden="true">🔇</span><span><strong>AUDIO</strong><small>Non-functional audio</small></span>';
-    conditionIndicators.append(audioIndicator);
-    conditionIndicators.hidden = false;
+    const audioIcon = document.createElement("span");
+    audioIcon.className = "vehicle-audio-icon";
+    audioIcon.textContent = "🔇";
+    audioIcon.setAttribute("role", "img");
+    audioIcon.setAttribute("aria-label", "Non-functional audio");
+    audioIcon.title = "Non-functional audio";
+    categoryValue.append(" ", audioIcon);
   }
   document.getElementById("liveryValue").textContent = record.livery || "Not recorded";
   document.getElementById("regoValue").textContent = record.rego || "Not recorded";
