@@ -180,42 +180,22 @@ function vehicleDetail(records) {
   const fleet = normalize(params.get("fleet"));
   const recordId = params.get("record");
   const requestedCategory = params.get("category") || "";
-  if (!fleet) return;
-  const matchingRows = records.filter(item => normalize(item.fleet_number) === fleet);
+  if (!fleet || document.getElementById("fleetValue")?.textContent !== "—") return;
   const row = (recordId ? records.find(item => item.id === recordId) : null) ||
-    matchingRows.find(item => !requestedCategory || item.category === requestedCategory) ||
-    matchingRows[0];
+    records.find(item => normalize(item.fleet_number) === fleet && (!requestedCategory || item.category === requestedCategory));
   if (!row) return;
-  const categoryValue = document.getElementById("categoryValue");
-  const existingFleet = normalize(document.getElementById("fleetValue")?.textContent);
-  const existingCategories = existingFleet === fleet
-    ? (categoryValue?.textContent || "").split(" • ").map(value => value.trim()).filter(Boolean)
-    : [];
-  const categories = [...existingCategories];
-  for (const item of matchingRows) {
-    const name = item.category || "Record not categorised";
-    if (!categories.includes(name)) categories.push(name);
-  }
-  const category = categories.join(" • ") || row.category || "Record not categorised";
+  const category = row.category || "Record not categorised";
   const detail = row.vehicle_detail || row.chassis || "";
   const prefix = classify(row);
   const names = {AT:"Auckland Transport",AM:"Auckland Transport",HE:"Howick & Eastern",GB:"Kinetic (Go Bus)",NB:"Kinetic (NZ Bus)",RT:"Ritchies Transport",TR:"Tranzurban",UZ:"Uzabus",BA:"Bayes Coachlines",CW:"Coachways",WB:"Waiheke Bus Company"};
   const palette = {AT:["#00A6A6","#007F83"],AM:["#00A6A6","#007F83"],HE:["#c2410c","#9a3412"],GB:["#15803d","#166534"],NB:["#0f766e","#115e59"],RT:["#b91c1c","#991b1b"],TR:["#6d28d9","#5b21b6"],UZ:["#be185d","#9d174d"],BA:["#a16207","#854d0e"],CW:["#475569","#334155"],WB:["#0369a1","#075985"]};
-  const fleetValue = document.getElementById("fleetValue");
-  const wasStaticRecord = existingFleet === fleet;
   document.getElementById("vehicleFleet").textContent = row.fleet_number;
-  if (!wasStaticRecord || !document.getElementById("vehicleSummary").textContent.trim()) {
-    document.getElementById("vehicleSummary").textContent = detail || "No additional vehicle details have been provided for this record.";
-  }
-  fleetValue.textContent = row.fleet_number;
-  categoryValue.textContent = category;
-  if (!wasStaticRecord || document.getElementById("liveryValue").textContent === "Not recorded") {
-    document.getElementById("liveryValue").textContent = row.livery || "Not recorded";
-  }
-  if (!wasStaticRecord || document.getElementById("regoValue").textContent === "Not recorded") {
-    document.getElementById("regoValue").textContent = row.registration || "Not recorded";
-  }
-  document.getElementById("vehicleMessage").textContent = "This vehicle record includes published fleet information and online updates.";
+  document.getElementById("vehicleSummary").textContent = detail || "No additional vehicle details have been provided for this record.";
+  document.getElementById("fleetValue").textContent = row.fleet_number;
+  document.getElementById("categoryValue").textContent = category;
+  document.getElementById("liveryValue").textContent = row.livery || "Not recorded";
+  document.getElementById("regoValue").textContent = row.registration || "Not recorded";
+  document.getElementById("vehicleMessage").textContent = "This vehicle record is from the online fleet records.";
   document.getElementById("vehicleActions").hidden = false;
   document.getElementById("changeLink").href = "./request.html?fleet=" + encodeURIComponent(row.fleet_number) + "&category=" + encodeURIComponent(category);
   document.title = row.fleet_number + " | NZ Bus & Train Fleet Database";
