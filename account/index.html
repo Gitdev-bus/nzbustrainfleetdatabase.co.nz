@@ -731,6 +731,7 @@
     const {data:adminRecord,error:adminLookupError}=await supabase.from("admin_users").select("*").eq("user_id",currentUser.id).maybeSingle();
     const permissions=isOwner?{can_view_fleet_records:true,can_add_fleet_records:true,can_edit_fleet_records:true,can_delete_fleet_records:true,can_verify_fleet_records:true,can_bulk_import:true,can_view_history:true,can_manage_inbox:true,can_send_messages:true}:adminRecord||{};
     window.NZBTFD_ADMIN_PERMISSIONS=permissions;
+    const canAccessFleetList=!!(permissions.can_view_fleet_records||permissions.can_edit_fleet_records||permissions.can_delete_fleet_records||permissions.can_verify_fleet_records);
     if(!adminLookupError&&adminRecord?.can_manage_inbox||isOwner)$("adminInboxPanel").hidden=false;
     if(isOwner||adminRecord?.can_add_fleet_records||adminRecord?.can_view_fleet_records||adminRecord?.can_edit_fleet_records||adminRecord?.can_delete_fleet_records||adminRecord?.can_verify_fleet_records){
       $("addFleetRecordPanel").hidden=false;
@@ -738,10 +739,10 @@
       $("importFleetCsvButton").hidden=!(permissions.can_bulk_import&&permissions.can_add_fleet_records);
       $("fleetCsvFile").parentElement.hidden=!(permissions.can_bulk_import&&permissions.can_add_fleet_records);
       $("fleetRecordHistoryList").hidden=!permissions.can_view_history;
-      $("adminFleetRecordsList").hidden=!permissions.can_view_fleet_records;
+      $("adminFleetRecordsList").hidden=!canAccessFleetList;
       $("fleetAdminStats").parentElement.hidden=!permissions.can_view_fleet_records;
       $("fleetRecordHistoryList").parentElement.hidden=!permissions.can_view_history;
-      if(permissions.can_view_fleet_records){await loadAdminFleetRecords();await loadFleetAdminStats();}
+      if(canAccessFleetList){await loadAdminFleetRecords();}if(permissions.can_view_fleet_records){await loadFleetAdminStats();}
       if(permissions.can_view_history){await loadFleetRecordHistory();}
       if(permissions.can_add_fleet_records)$("addFleetRecordForm").addEventListener("submit",addFleetRecord);
       if(permissions.can_bulk_import&&permissions.can_add_fleet_records)$("importFleetCsvButton").addEventListener("click",importFleetCsv);
