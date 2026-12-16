@@ -183,14 +183,19 @@
     .social-icon {
       display: grid;
       place-items: center;
-      flex: 0 0 40px;
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
-      background: #dff1f2;
-      color: #075467;
-      font-size: 1.25rem;
-      font-weight: 900;
+      flex: 0 0 36px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid #e5edef;
+    }
+
+    .social-icon img {
+      display: block;
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
     }
 
     .social-copy {
@@ -207,9 +212,9 @@
 
     .social-copy small {
       color: var(--muted);
-      font-size: .78rem;
+      font-size: .70rem;
       line-height: 1.35;
-      overflow-wrap: anywhere;
+      white-space: nowrap;
     }
 
     .social-visit {
@@ -244,7 +249,11 @@
       }
 
       .social-visit {
-        font-size: .7rem;
+        font-size: .66rem;
+      }
+
+      .social-copy small {
+        font-size: .74rem;
       }
     }
   </style>
@@ -310,7 +319,7 @@
 
     <div class="social-links" aria-label="Social media profiles">
       <a class="social-link" href="https://www.youtube.com/@DudeDidDeveloperGuy" target="_blank" rel="noopener noreferrer">
-        <span class="social-icon" aria-hidden="true">▶</span>
+        <span class="social-icon" aria-hidden="true"><img src="https://cdn.simpleicons.org/youtube/FF0000" alt=""></span>
         <span class="social-copy"><strong>YouTube</strong><small>DudeDidDeveloperGuy · Main channel</small></span>
         <span class="social-visit">Visit channel ↗</span>
       </a>
@@ -322,19 +331,19 @@
       </a>
 
       <a class="social-link" href="https://www.instagram.com/d3v_goes_bus_spotting/" target="_blank" rel="noopener noreferrer">
-        <span class="social-icon" aria-hidden="true">◎</span>
+        <span class="social-icon" aria-hidden="true"><img src="https://cdn.simpleicons.org/instagram/E4405F" alt=""></span>
         <span class="social-copy"><strong>Instagram</strong><small>@d3v_goes_bus_spotting</small></span>
         <span class="social-visit">View profile ↗</span>
       </a>
 
       <a class="social-link" href="https://www.threads.com/@d3v_goes_bus_spotting" target="_blank" rel="noopener noreferrer">
-        <span class="social-icon" aria-hidden="true">@</span>
+        <span class="social-icon" aria-hidden="true"><img src="https://cdn.simpleicons.org/threads/000000" alt=""></span>
         <span class="social-copy"><strong>Threads</strong><small>@d3v_goes_bus_spotting</small></span>
         <span class="social-visit">View profile ↗</span>
       </a>
 
       <a class="social-link" href="https://www.tiktok.com/@dev_guy_bus_spotting" target="_blank" rel="noopener noreferrer">
-        <span class="social-icon" aria-hidden="true">♪</span>
+        <span class="social-icon" aria-hidden="true"><img src="https://cdn.simpleicons.org/tiktok/000000" alt=""></span>
         <span class="social-copy"><strong>TikTok</strong><small>@dev_guy_bus_spotting</small></span>
         <span class="social-visit">View profile ↗</span>
       </a>
