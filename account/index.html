@@ -699,8 +699,7 @@
     ["can_view_fleet_records","View fleet records"],["can_add_fleet_records","Add fleet records"],
     ["can_edit_fleet_records","Edit fleet records"],["can_delete_fleet_records","Delete fleet records"],
     ["can_verify_fleet_records","Verify records"],["can_bulk_import","Bulk CSV import"],
-    ["can_view_history","View change history"],["can_manage_users","Manage users"],
-    ["can_manage_admins","Manage administrators"],["can_send_messages","Send messages"],
+    ["can_view_history","View change history"],["can_send_messages","Send messages"],
     ["can_manage_inbox","Manage Contact Us inbox"]
   ];
   async function loadAdminUsers() {
@@ -768,8 +767,8 @@
     if(isOwner||adminRecord?.can_add_fleet_records||adminRecord?.can_view_fleet_records||adminRecord?.can_edit_fleet_records||adminRecord?.can_delete_fleet_records||adminRecord?.can_verify_fleet_records){
       $("addFleetRecordPanel").hidden=false;
       $("addFleetRecordForm").hidden=!permissions.can_add_fleet_records;
-      $("importFleetCsvButton").hidden=!permissions.can_bulk_import;
-      $("fleetCsvFile").parentElement.hidden=!permissions.can_bulk_import;
+      $("importFleetCsvButton").hidden=!(permissions.can_bulk_import&&permissions.can_add_fleet_records);
+      $("fleetCsvFile").parentElement.hidden=!(permissions.can_bulk_import&&permissions.can_add_fleet_records);
       $("fleetRecordHistoryList").hidden=!permissions.can_view_history;
       $("adminFleetRecordsList").hidden=!permissions.can_view_fleet_records;
       $("fleetAdminStats").parentElement.hidden=!permissions.can_view_fleet_records;
@@ -777,7 +776,7 @@
       if(permissions.can_view_fleet_records){await loadAdminFleetRecords();await loadFleetAdminStats();}
       if(permissions.can_view_history){await loadFleetRecordHistory();}
       if(permissions.can_add_fleet_records)$("addFleetRecordForm").addEventListener("submit",addFleetRecord);
-      if(permissions.can_bulk_import)$("importFleetCsvButton").addEventListener("click",importFleetCsv);
+      if(permissions.can_bulk_import&&permissions.can_add_fleet_records)$("importFleetCsvButton").addEventListener("click",importFleetCsv);
     }
     await loadMemberMessages();
     if(isOwner){$("adminManagerPanel").hidden=false;await loadAdminUsers();$("grantAdminForm").addEventListener("submit",grantAdminAccess);}
