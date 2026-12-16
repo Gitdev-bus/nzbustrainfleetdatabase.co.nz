@@ -214,7 +214,17 @@
     <button class="account-button danger" id="signoutButton" type="button">Sign Out</button>
   </div>
 
-  <section class="account-panel" id="adminInboxPanel" style="grid-column:1/-1" hidden><h2>Messages &amp; Requests</h2><p>View Contact Us messages and fleet change requests, manage their status and reply by email.</p><a class="account-button secondary" href="../messages/">Open Messages &amp; Requests</a></section>\n    <div class="account-grid">
+  <section class="account-panel" id="adminInboxPanel" style="grid-column:1/-1" hidden><h2>Messages &amp; Requests</h2><p>View Contact Us messages and fleet change requests, manage their status and reply by email.</p><a class="account-button secondary" href="../messages/">Open Messages &amp; Requests</a></section>
+  <section class="account-panel" id="adminManagerPanel" style="grid-column:1/-1" hidden>
+    <h2>Admin Access</h2>
+    <p class="panel-intro">Only the site owner can grant or remove administrator access. Enter the Supabase user UUID of an existing NZBTFD account.</p>
+    <form class="account-form" id="grantAdminForm">
+      <div class="account-field"><label for="adminUserUuid">User UUID</label><input id="adminUserUuid" autocomplete="off" spellcheck="false" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" required></div>
+      <button class="account-button" type="submit">Grant Admin Access</button>
+    </form>
+    <p class="status-message" id="adminManagerStatus" role="status"></p>
+    <div class="account-list" id="adminUsersList"><p class="empty-state">Loading administrators…</p></div>
+  </section>\n    <div class="account-grid">
     <section class="account-panel">
       <h2>Saved Vehicles</h2>
       <p class="panel-intro">Keep a personal list of buses and trains you want to follow.</p>
@@ -419,6 +429,54 @@
     return vehicle.fleet_number + (vehicle.category ? " — " + vehicle.category : "");
   }
 
+  async function loadAdminUsers() {
+    const list = $("adminUsersList");
+    const { data, error } = await supabase.from("admin_users").select("user_id,created_at,granted_by").order("created_at");
+    if (error) { list.innerHTML = '<p class="empty-state">Unable to load administrators: ' + escapeHtml(error.message) + '</p>'; return; }
+    list.replaceChildren();
+    if (!data.length) { list.innerHTML = '<p class="empty-state">No administrators found.</p>'; return; }
+    data.forEach(admin => {
+      const item = document.createElement("div");
+      item.className = "account-item";
+      const main = document.createElement("div");
+      main.className = "account-item-main";
+      const strong = document.createElement("strong");
+      strong.textContent = admin.user_id === "1000fefa-309f-46a1-9fe9-a534538ca0d1" ? "Site Owner" : "Administrator";
+      const small = document.createElement("small");
+      small.textContent = admin.user_id;
+      main.append(strong, small);
+      item.append(main);
+      if (admin.user_id !== "1000fefa-309f-46a1-9fe9-a534538ca0d1") {
+        const remove = document.createElement("button");
+        remove.type = "button"; remove.className = "small-button remove"; remove.textContent = "Remove Admin";
+        remove.addEventListener("click", async () => {
+          if (!confirm("Remove administrator access for " + admin.user_id + "?")) return;
+          const { error: removeError } = await supabase.from("admin_users").delete().eq("user_id", admin.user_id);
+          $("adminManagerStatus").textContent = removeError ? removeError.message : "Administrator access removed.";
+          if (!removeError) await loadAdminUsers();
+        });
+        item.append(remove);
+      }
+      list.append(item);
+    });
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+  }
+
+  async function grantAdminAccess(event) {
+    event.preventDefault();
+    const input = $("adminUserUuid");
+    const userId = input.value.trim();
+    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    if (!uuidPattern.test(userId)) { $("adminManagerStatus").textContent = "Enter a valid Supabase user UUID."; return; }
+    if (userId === "1000fefa-309f-46a1-9fe9-a534538ca0d1") { $("adminManagerStatus").textContent = "This account is already the site owner."; return; }
+    const { error } = await supabase.from("admin_users").insert({user_id:userId,granted_by:currentUser.id});
+    $("adminManagerStatus").textContent = error ? (error.code === "23503" ? "That UUID does not match an existing account." : error.message) : "Administrator access granted.";
+    if (!error) { input.value = ""; await loadAdminUsers(); }
+  }
+
   async function requireSession() {
     const { data, error } = await supabase.auth.getSession();
     if (error || !data.session) {
@@ -426,8 +484,13 @@
       return false;
     }
     currentUser = data.session.user;
+    const { data: adminRecord, error: adminLookupError } = await supabase
+      .from("admin_users").select("user_id").eq("user_id", currentUser.id).maybeSingle();
+    if (!adminLookupError && adminRecord) $("adminInboxPanel").hidden = false;
     if (currentUser.id === "1000fefa-309f-46a1-9fe9-a534538ca0d1") {
-      $("adminInboxPanel").hidden = false;
+      $("adminManagerPanel").hidden = false;
+      await loadAdminUsers();
+      $("grantAdminForm").addEventListener("submit", grantAdminAccess);
     }
     return true;
   }
