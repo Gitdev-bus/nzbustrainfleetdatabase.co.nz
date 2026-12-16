@@ -8,6 +8,20 @@
   <meta name="theme-color" content="#0b1f33">
   <link rel="icon" type="image/png" sizes="512x512" href="../nzbustfd-logo-512.png?v=5">
   <link rel="stylesheet" href="../style.css?v=operator-colour-full-card-11">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <style>
+    .operator-live-tracker{margin:24px 0;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--card,#f3f7f8)}
+    .operator-live-tracker h2{margin:0 0 6px;color:var(--ink);font-size:1.2rem}
+    .operator-live-tracker p{margin:0 0 12px;color:var(--muted)}
+    #operatorLiveMap{width:100%;height:340px;border-radius:10px;background:#e8eef0;overflow:hidden}
+    .operator-live-tracker small{display:block;margin-top:10px;color:var(--muted)}
+    .operator-live-status{display:inline-flex;align-items:center;margin:5px 0;padding:5px 9px;border-radius:999px;background:#edf2f4;color:#52616b;font-size:.75rem;font-weight:800;white-space:nowrap}
+    .operator-live-status.is-live{background:#e4f6ec;color:#147344}
+    .operator-live-status.is-offline{background:#edf2f4;color:#596873}
+    :root[data-theme="dark"] .operator-live-status{background:#293d46;color:#c6d5dc}
+    :root[data-theme="dark"] .operator-live-status.is-live{background:#174a36;color:#a8edc4}
+    @media(max-width:600px){#operatorLiveMap{height:260px}.operator-live-tracker{padding:14px}}
+  </style>
   <script src="../theme.js" defer></script>
 </head>
 <body>
@@ -39,6 +53,12 @@
   </div>
   <div id="operatorResults" class="results"></div>
   <p id="operatorNoResults" class="no-results" hidden>No matching fleet records found.</p>
+  <section class="operator-live-tracker" aria-labelledby="operatorLiveHeading">
+    <h2 id="operatorLiveHeading">Live Fleet Tracking</h2>
+    <p id="operatorLiveStatus" role="status" aria-live="polite">Connecting to the live vehicle feed…</p>
+    <div id="operatorLiveMap" aria-label="Map showing live positions of this operator's vehicles"></div>
+    <small>Vehicle positions refresh every 30 seconds. Vehicles not appearing on the live feed are marked accordingly.</small>
+  </section>
 </main>
 
 <footer>
@@ -134,7 +154,7 @@ function render() {
           ${r.detail ? `<p>${r.detail}</p>` : ""}
         </div>
         <div class="record-actions">
-          <span class="tag">${type}</span>
+          <span class="tag">${type}</span><span class="operator-live-status" data-fleet="${r.fleet}">Checking live feed…</span>
           <a class="change-request" href="../request.html?fleet=${encodeURIComponent(r.fleet)}&category=${encodeURIComponent(r.category)}&operator=BA">Submit Change Request</a>
         </div>
       </article>
@@ -148,6 +168,84 @@ search.addEventListener("input", render);
 render();
 </script>
 
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script type="module">
+  import { supabase } from "../supabase-client.js";
+  const status = document.getElementById("operatorLiveStatus");
+  const mapElement = document.getElementById("operatorLiveMap");
+  const normalizeFleet = value => {
+    const raw = String(value || "").trim().toUpperCase().replace(/\\s+/g, "");
+    const match = raw.match(/^([A-Z]{1,4})0*(\\d+)([A-Z]?)$/);
+    return match ? match[1] + String(Number(match[2])) + match[3] : raw;
+  };
+  const fleetLinks = [...document.querySelectorAll(".fleet-link")];
+  const fleetAliases = new Map();
+  for (const link of fleetLinks) {
+    const fleet = normalizeFleet(link.textContent.replace(/^🎄\\s*/, ""));
+    if (!fleet) continue;
+    const aliases = new Set([fleet]);
+    if (/^\\d+$/.test(fleet)) aliases.add("HE" + String(Number(fleet)));
+    fleetAliases.set(fleet, aliases);
+  }
+  const map = window.L ? L.map(mapElement,{scrollWheelZoom:false}).setView([-36.8485,174.7633],11) : null;
+  if(map){
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+  }
+  const markers = new Map();
+  async function refreshOperatorTracking(){
+    try{
+      const {data,error}=await supabase.functions.invoke("at-realtime-vehicles",{body:{includeStops:false}});
+      if(error) throw error;
+      const feed=data?.response??data;
+      const entities=Array.isArray(feed?.entity)?feed.entity:[];
+      const found=new Map();
+      for(const entity of entities){
+        const vehicle=entity?.vehicle;
+        const raw=String(vehicle?.vehicle?.label||"").trim();
+        const label=normalizeFleet(raw);
+        const lat=Number(vehicle?.position?.latitude),lon=Number(vehicle?.position?.longitude);
+        if(entity?.is_deleted||!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat > 90||lon < -180||lon > 180) continue;
+        for(const [fleet,aliases] of fleetAliases){
+          if(aliases.has(label)){found.set(fleet,{lat,lon});break;}
+        }
+      }
+      for(const [fleet,aliases] of fleetAliases){
+        const chip=fleetLinks.find(a=>normalizeFleet(a.textContent.replace(/^🎄\\s*/,""))===fleet)?.closest(".record")?.querySelector(".operator-live-status");
+        const position=found.get(fleet);
+        if(chip){
+          chip.textContent=position?"● Live — position available":"Not currently detected";
+          chip.classList.toggle("is-live",!!position);
+          chip.classList.toggle("is-offline",!position);
+        }
+        if(position&&map){
+          const point=[position.lat,position.lon];
+          if(!markers.has(fleet)){
+            markers.set(fleet,L.circleMarker(point,{radius:8,color:"#fff",weight:2,fillColor:"#087a8f",fillOpacity:1}).addTo(map));
+          }else markers.get(fleet).setLatLng(point);
+          const vehicleLink=fleetLinks.find(a=>normalizeFleet(a.textContent.replace(/^🎄\\s*/,""))===fleet);
+          const destination=vehicleLink?.href||"#";
+          markers.get(fleet).bindPopup('<strong>'+fleet+'</strong><br><a href="'+destination+'">Open vehicle record</a>');
+        }else if(markers.has(fleet)){
+          map.removeLayer(markers.get(fleet));markers.delete(fleet);
+        }
+      }
+      const liveCount=found.size;
+      status.textContent=liveCount+" of "+fleetAliases.size+" listed vehicles currently detected. Updates every 30 seconds.";
+      if(map&&liveCount){
+        const points=[...found.values()].map(p=>[p.lat,p.lon]);
+        if(points.length===1) map.setView(points[0],15);
+        else map.fitBounds(L.latLngBounds(points).pad(.15),{maxZoom:14});
+        setTimeout(()=>map.invalidateSize(),100);
+      }
+    }catch(error){
+      console.error("Operator live tracking:",error);
+      status.textContent="Live tracking is temporarily unavailable. Please try again later.";
+    }
+  }
+  refreshOperatorTracking();
+  window.setInterval(refreshOperatorTracking,30000);
+</script>
 <script type="module" src="../auth-nav.js?v=1"></script>
 </body>
 </html>
