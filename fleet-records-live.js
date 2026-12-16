@@ -31,7 +31,7 @@ const makeDetailUrl = row => {
 };
 const makeTypes = category => {
   if (/engine/i.test(category)) return "ENGINE";
-  if (/(problem|fault|defect)/i.test(category)) return "FAULT";
+  if (/(problem|fault|defect|broken|non.?functional|glitch)/i.test(category)) return "FAULT";
   if (/Hanover|Mobitec/i.test(category)) return "DISPLAY";
   if (/Audio/i.test(category)) return "AUDIO";
   if (/Refurbished/i.test(category)) return "REFURBISHMENT";
@@ -57,7 +57,9 @@ async function loadPublicRecentChanges() {
     const fleet = document.createElement("td"); fleet.textContent = event.fleet_number;
     const details = document.createElement("td"); details.textContent = event.details || (event.event_type === "added" ? "Fleet record added" : event.event_type === "removed" ? "Fleet record removed" : "Fleet record updated");
     const when = document.createElement("td"); when.textContent = date.toLocaleDateString("en-NZ");
-    tr.append(fleet,details,when); body.appendChild(tr);
+    tr.append(fleet,details,when);
+    const firstStaticRow=[...body.children].find(row=>!row.dataset.liveChange);
+    body.insertBefore(tr,firstStaticRow||null);
   }
 }
 
