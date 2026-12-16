@@ -156,14 +156,30 @@
       <p class="announcement-date">1st December 2026</p>
       <h3>Christmas Buses Have Arrived!</h3>
       <p>Look out for five buses featuring special Christmas labels across Auckland this festive season.</p>
-      <p><strong>🎄 Christmas Buses</strong></p>
-      <div class="christmas-fleet-list">
-        <span>HE506</span>
-        <span>HE516</span>
-        <span>HE518</span>
-        <span>HE606</span>
-        <span>HE611</span>
+      <button class="christmas-buses-button" id="christmas-buses-toggle" type="button" aria-expanded="false" aria-controls="christmas-buses-options">🎄 Christmas Buses <span aria-hidden="true">＋</span></button>
+      <div class="christmas-fleet-options" id="christmas-buses-options" hidden>
+        <p class="christmas-options-heading">Current Christmas bus options</p>
+        <div class="christmas-fleet-list">
+          <a class="fleet fleet-link" href="./vehicle.html?fleet=HE506&amp;category=Super%20X%20Hanover%20Displays%20Type%201&amp;source=find">🎄 HE506</a>
+          <a class="fleet fleet-link" href="./vehicle.html?fleet=HE516&amp;category=Super%20X%20Hanover%20Displays%20Type%201&amp;source=find">🎄 HE516</a>
+          <a class="fleet fleet-link" href="./vehicle.html?fleet=HE518&amp;category=Super%20X%20Hanover%20Displays%20Type%201&amp;source=find">🎄 HE518</a>
+          <a class="fleet fleet-link" href="./vehicle.html?fleet=HE606&amp;category=Super%20X%20Hanover%20Displays%20Type%201&amp;source=find">🎄 HE606</a>
+          <a class="fleet fleet-link" href="./vehicle.html?fleet=HE611&amp;category=Non%20Super%20X%20Hanover%20Displays&amp;source=find">🎄 HE611</a>
+        </div>
       </div>
+      <script>
+        (() => {
+          const toggle = document.getElementById("christmas-buses-toggle");
+          const options = document.getElementById("christmas-buses-options");
+          if (!toggle || !options) return;
+          toggle.addEventListener("click", () => {
+            const isOpen = toggle.getAttribute("aria-expanded") === "true";
+            toggle.setAttribute("aria-expanded", String(!isOpen));
+            options.hidden = isOpen;
+            toggle.querySelector("span").textContent = isOpen ? "＋" : "−";
+          });
+        })();
+      </script>
     </div>
   </article>
 </section>
