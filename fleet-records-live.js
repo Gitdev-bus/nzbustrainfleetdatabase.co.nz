@@ -138,6 +138,9 @@ function operatorPage(records) {
     existingCard.dataset.searchText = [existingCard.dataset.searchText || "", card.dataset.searchText || "", categoryLabel].join(" ").toLowerCase();
     card.remove();
   }
+  for (let i = dynamic.length - 1; i >= 0; i--) {
+    if (!dynamic[i].isConnected) dynamic.splice(i, 1);
+  }
   // Keep static and database-backed operator records in one numeric fleet order.
   [...results.querySelectorAll(".record")].sort((a,b) => {
     const fleetA = a.querySelector(".fleet-link")?.textContent.replace(/^🎄\\s*/, "") || "";
