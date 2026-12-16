@@ -729,7 +729,18 @@ function mergeFleetRecords(list) {
   let vehicleMap = null;
   let vehicleMarker = null;
   if (liveMapElement && window.L) {
-    vehicleMap = L.map(liveMapElement, { scrollWheelZoom: false, zoomControl: true }).setView([-36.8485, 174.7633], 11);
+    vehicleMap = L.map(liveMapElement, {
+      scrollWheelZoom: true,
+      zoomAnimation: true,
+      fadeAnimation: true,
+      markerZoomAnimation: true,
+      zoomSnap: 0.5,
+      zoomDelta: 0.5,
+      easeLinearity: 0.25,
+      wheelDebounceTime: 40,
+      wheelPxPerZoomLevel: 60,
+      zoomControl: true
+    }).setView([-36.8485, 174.7633], 11);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -774,7 +785,16 @@ function mergeFleetRecords(list) {
         vehicleMarker.setLatLng(position);
       }
       vehicleMarker.bindPopup("<strong>" + targetFleet + "</strong><br>Live position");
-      vehicleMap.setView(position, Math.max(vehicleMap.getZoom(), 15));
+      vehicleMarker.bindTooltip(targetFleet, {
+        permanent: true,
+        direction: "top",
+        className: "live-vehicle-fleet-label",
+        offset: [0, -8]
+      });
+      if (!vehicleMap._hasCenteredOnVehicle) {
+        vehicleMap.setView(position, Math.max(vehicleMap.getZoom(), 15), { animate: true });
+        vehicleMap._hasCenteredOnVehicle = true;
+      }
       liveStatus.textContent = "Live position found. Map updates every 30 seconds.";
       setTimeout(() => vehicleMap && vehicleMap.invalidateSize(), 100);
     } catch (error) {
