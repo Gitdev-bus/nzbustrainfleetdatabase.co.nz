@@ -2110,7 +2110,22 @@ if (operatorLinks) {
         const visibleMapBounds = map.getBounds();
         const currentMapZoom = map.getZoom();
 
+        let processedEntities = 0;
+        const progressUpdateEvery = 100;
         for (const item of entities) {
+          processedEntities++;
+          // Yield periodically so large live-feed responses do not block the
+          // browser while thousands of Leaflet markers are created or updated.
+          if (processedEntities === 1 || processedEntities % progressUpdateEvery === 0) {
+            statusEl.textContent =
+              "Updating vehicle positions (" +
+              processedEntities.toLocaleString() +
+              " of " +
+              entities.length.toLocaleString() +
+              ")…";
+            statusEl.dataset.state = "loading";
+            await new Promise(resolve => window.requestAnimationFrame(resolve));
+          }
           const vehicle = item?.vehicle;
           const position = vehicle?.position;
           const lat = Number(position?.latitude);
