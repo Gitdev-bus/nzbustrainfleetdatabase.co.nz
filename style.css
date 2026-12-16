@@ -1875,18 +1875,21 @@ body:has(.settings-page) .settings-page {
   border: 0;
 }
 .live-vehicle-direction-arrow {
-  display: inline-block;
-  flex: 0 0 auto;
-  width: 12px;
-  height: 12px;
+  display: inline-flex;
+  flex: 0 0 14px;
+  width: 14px;
+  height: 16px;
   margin-right: 5px;
+  align-items: center;
+  justify-content: center;
   color: var(--route-label-text, #075467);
-  font-size: 12px;
+  font-family: Arial, sans-serif;
+  font-size: 17px;
   font-weight: 900;
-  line-height: 12px;
+  line-height: 16px;
   text-align: center;
   transform-origin: 50% 50%;
-  filter: drop-shadow(0 0 1px rgba(255,255,255,.75));
+  filter: drop-shadow(0 1px 1px rgba(255,255,255,.95));
 }
 .live-vehicle-fleet-label-content {
   display: inline-flex;
