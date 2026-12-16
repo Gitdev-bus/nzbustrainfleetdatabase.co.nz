@@ -10,8 +10,20 @@
   <script src="../theme.js" defer></script>
   <style>
     body { background:#f3f7f8; color:#12232d; }
-    .hero { min-height:0 !important; height:auto; padding-bottom:0 !important; }
-    .hero::after { display:none; }
+    /* Keep the compact account header, but retain the homepage's teal curves. */
+    .hero { min-height:0 !important; height:auto; padding-bottom:18px !important; }
+    .hero::after {
+      display:block;
+      width:520px;
+      height:520px;
+      right:-185px;
+      top:-365px;
+      border-color:rgba(255,255,255,.22);
+      box-shadow:
+        0 0 0 48px rgba(255,255,255,.055),
+        0 0 0 96px rgba(255,255,255,.035),
+        0 0 0 144px rgba(255,255,255,.02);
+    }
     .account-shell { max-width:1040px; margin:0 auto; padding:24px 18px 48px; }
     .account-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:16px; }
     .account-heading h1 { margin:0 0 6px; color:#075467; font-size:clamp(1.8rem,3.5vw,2.35rem); letter-spacing:-.04em; }
