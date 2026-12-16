@@ -1234,6 +1234,7 @@ const resultCount = document.getElementById("resultCount");
   // Keep their displayed fleet numbers unchanged, but still apply the HE operator identity.
 function getFleetOperatorPrefix(fleet) {
   const normalizedFleet = String(fleet || "").trim().toUpperCase();
+  if (normalizedFleet === "N4050") return "GB";
   const directPrefix = normalizedFleet.match(/^[A-Z]+/)?.[0];
   if (directPrefix) return directPrefix;
 
