@@ -116,6 +116,28 @@ function operatorPage(records) {
     results.appendChild(card);
     dynamic.push(card);
   }
+  // Combine all categories for the same fleet number into one operator-page card.
+  const combinedCards = new Map();
+  for (const card of [...results.querySelectorAll(".record")]) {
+    const fleetLabel = card.querySelector(".fleet-link")?.textContent.replace(/^🎄\\s*/, "") || "";
+    const fleetKey = normalize(fleetLabel);
+    if (!fleetKey) continue;
+    const heading = card.querySelector(".record-main h3");
+    const categoryLabel = heading?.textContent.trim() || "Record not categorised";
+    const existingCard = combinedCards.get(fleetKey);
+    if (!existingCard) {
+      card.dataset.combinedCategories = categoryLabel;
+      combinedCards.set(fleetKey, card);
+      continue;
+    }
+    const categories = (existingCard.dataset.combinedCategories || "").split(" · ").filter(Boolean);
+    if (!categories.includes(categoryLabel)) categories.push(categoryLabel);
+    existingCard.dataset.combinedCategories = categories.join(" · ");
+    const existingHeading = existingCard.querySelector(".record-main h3");
+    if (existingHeading) existingHeading.textContent = categories.join(" · ");
+    existingCard.dataset.searchText = [existingCard.dataset.searchText || "", card.dataset.searchText || "", categoryLabel].join(" ").toLowerCase();
+    card.remove();
+  }
   // Keep static and database-backed operator records in one numeric fleet order.
   [...results.querySelectorAll(".record")].sort((a,b) => {
     const fleetA = a.querySelector(".fleet-link")?.textContent.replace(/^🎄\\s*/, "") || "";
