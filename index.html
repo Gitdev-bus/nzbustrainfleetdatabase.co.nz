@@ -1646,7 +1646,7 @@ if (operatorLinks) {
       }
 
       let renderedStops = 0;
-      const stopLimit = isTouchMap ? 350 : 900;
+      const stopLimit = isTouchMap ? 250 : 400;
       for (const stop of busStopsData) {
         if (renderedStops >= stopLimit) break;
         const stopId = String(stop?.stop_id || "").trim();
@@ -1963,6 +1963,12 @@ if (operatorLinks) {
         }
         const seen = new Set();
         const christmasBusesSeen = new Set();
+        // Permanent fleet-number tooltips are DOM elements. Cap them to keep
+        // Leaflet responsive when the live feed contains well over 1,000 vehicles.
+        let renderedFleetLabels = 0;
+        const fleetLabelLimit = isTouchMap ? 220 : 450;
+        const visibleMapBounds = map.getBounds();
+        const currentMapZoom = map.getZoom();
 
         for (const item of entities) {
           const vehicle = item?.vehicle;
@@ -2195,8 +2201,11 @@ if (operatorLinks) {
           // Keep permanent map labels to fleet numbers only; destinations stay in the popup.
           const mapLabel = label ? makeFleetLabelContent(label, displayBearing) : "";
 
-          const showFleetLabel = label && (!isTouchMap || map.getZoom() >= 13);
+          const isInsideMapView = visibleMapBounds.contains([lat, lon]);
+          const showFleetLabel = Boolean(label) && isInsideMapView &&
+            renderedFleetLabels < fleetLabelLimit && (!isTouchMap || currentMapZoom >= 13);
           if (showFleetLabel) {
+            renderedFleetLabels++;
             if (!marker.getTooltip()) {
               // Register before binding: permanent tooltips can open immediately.
               marker.on("tooltipopen", event => {
