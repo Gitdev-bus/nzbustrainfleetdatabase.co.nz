@@ -2075,6 +2075,13 @@ if (operatorLinks) {
           body: { includeStops: !busStopsLoaded }
         });
         if (error) throw error;
+
+        // Confirm that the live endpoint has responded before doing the heavier
+        // Leaflet marker work. Yield one frame so the browser can paint this state.
+        statusEl.textContent = "Feed received — updating map…";
+        statusEl.dataset.state = "loading";
+        await new Promise(resolve => window.requestAnimationFrame(resolve));
+
         if (!busStopsLoaded && Array.isArray(data?.busStops) && data.busStops.length) {
           renderBusStops(data.busStops);
           busStopsLoaded = true;
@@ -2431,6 +2438,8 @@ if (operatorLinks) {
       } catch (error) {
         console.error("Live vehicle map:", error);
         showError("Unable to load live positions. Sign in and try again.");
+        statusEl.textContent = "Live vehicle feed unavailable";
+        statusEl.dataset.state = "error";
         countEl.textContent = "Vehicle positions unavailable";
       } finally {
         refreshInProgress = false;
