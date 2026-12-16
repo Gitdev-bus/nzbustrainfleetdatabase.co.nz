@@ -689,8 +689,8 @@ function mergeFleetRecords(list) {
     "9344": "UZ",
     "N4050": "GB"
   };
-  const fleetPrefix = normalizedFleet.match(/^[A-Z]+/)?.[0]
-    || legacyFleetOperators[normalizedFleet]
+  const fleetPrefix = legacyFleetOperators[normalizedFleet]
+    || normalizedFleet.match(/^[A-Z]+/)?.[0]
     || String(params.get("operator") || "").trim().toUpperCase();
   const operatorLabels = {
     HE: "Auckland - Howick & Eastern",
