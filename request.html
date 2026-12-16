@@ -59,23 +59,28 @@
     }
 
     .request-card {
-      background: #fff;
-      border: 1px solid var(--line);
+      background: var(--accent);
+      color: #fff;
+      border: 1px solid var(--accent-dark);
       border-radius: 16px;
       padding: clamp(20px, 4vw, 36px);
-      box-shadow: 0 12px 35px rgba(9, 51, 62, .07);
+      box-shadow: 0 12px 35px rgba(9, 51, 62, .12);
     }
 
     .request-card h1 {
       font-size: clamp(2rem, 5vw, 3.3rem);
-      color: var(--ink);
+      color: #fff;
       line-height: 1.05;
       letter-spacing: -.05em;
       margin: 0 0 12px;
     }
 
     .request-card p {
-      color: var(--muted);
+      color: rgba(255, 255, 255, .94);
+    }
+
+    .request-card .request-form label {
+      color: #fff;
     }
 
     .request-form {
@@ -147,7 +152,9 @@
 
     .notice {
       font-size: .88rem;
-      background: #eef7f8;
+      background: rgba(255, 255, 255, .16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, .22);
       border-radius: 10px;
       padding: 12px 14px;
     }
