@@ -1800,10 +1800,19 @@ if (operatorLinks) {
             "plaza": { prefix: "Te Huinga Toa" },
             "park": { prefix: "Te Papa Rēhia o" }
           };
+          const namedPlaceTranslations = {
+            "paradice ice skating": "Te Reti Kōpaka o Paradice",
+            "botany super clinic": "Te Pokapū Mātanga o Botany",
+            "cockle bay school": "Te Kura Cockle Bay"
+          };
           const translateStopPart = part => {
             const cleaned = part.trim().replace(/\s+/g, " ");
+            const namedTranslation = namedPlaceTranslations[cleaned.toLowerCase()];
+            if (namedTranslation) return namedTranslation;
+            const collegeMatch = cleaned.match(/^(.+?)\s+College$/i);
+            if (collegeMatch) return "Te Kura Tuarua o " + collegeMatch[1].trim();
             const townCentreMatch = cleaned.match(/^(.+?)\s+Town Centre$/i);
-            if (townCentreMatch) return "Pokapū Tāone o " + townCentreMatch[1].trim();
+            if (townCentreMatch) return "Te Pokapū Tāone o " + townCentreMatch[1].trim();
             const match = cleaned.match(/^(.+?)\s+(Street|St|Road|Rd|Avenue|Ave|Drive|Dr|Lane|Ln|Boulevard|Blvd|Place|Pl|Parade|Pde|Plaza|Park)$/i);
             if (!match) return "";
             const type = roadTypes[match[2].toLowerCase()];
