@@ -1510,15 +1510,14 @@ if (operatorLinks) {
     const isTouchMap = window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 700;
     const map = L.map(mapEl, {
       preferCanvas: true,
-      zoomAnimation: false,
-      fadeAnimation: false,
-      markerZoomAnimation: false,
+      zoomAnimation: true,
+      fadeAnimation: true,
+      markerZoomAnimation: true,
       zoomSnap: 0.5,
       zoomDelta: 0.5,
-      zoomAnimationDuration: 220,
-      easeLinearity: 0.3,
-      wheelDebounceTime: 80,
-      wheelPxPerZoomLevel: 120,
+      easeLinearity: 0.25,
+      wheelDebounceTime: 40,
+      wheelPxPerZoomLevel: 100,
       tap: true,
       touchZoom: true,
       bounceAtZoomLimits: false
