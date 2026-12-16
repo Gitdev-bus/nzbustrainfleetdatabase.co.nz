@@ -1871,7 +1871,7 @@ if (operatorLinks) {
         : "";
       const christmasFleet = new Set(["HE506", "HE516", "HE518", "HE606", "HE611"]);
       const christmasTree = christmasFleet.has(String(label || "").toUpperCase())
-        ? '<span class="live-vehicle-christmas-tree" aria-label="Christmas bus">🎄</span>'
+        ? '<span class="live-vehicle-christmas-tree" aria-label="Christmas bus">🎄</span>&nbsp;'
         : "";
       return '<span class="live-vehicle-fleet-label-content">' + arrow + christmasTree +
         '<span class="live-vehicle-fleet-number">' + safeLabel + '</span></span>';
