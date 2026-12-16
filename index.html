@@ -1006,8 +1006,8 @@ function mergeFleetRecords(list) {
 window.NZBTFDStaticRecords = records;
 
 records.sort((a, b) => {
-  const numberA = Number((String(a.fleet).match(/\\d+/) || ["0"])[0]);
-  const numberB = Number((String(b.fleet).match(/\\d+/) || ["0"])[0]);
+  const numberA = Number((String(a.fleet).match(/\d+/) || ["0"])[0]);
+  const numberB = Number((String(b.fleet).match(/\d+/) || ["0"])[0]);
   if (numberA !== numberB) return numberA - numberB;
 
   const fleetOrder = String(a.fleet).localeCompare(String(b.fleet), "en", { numeric: true, sensitivity: "base" });
@@ -1398,8 +1398,8 @@ window.NZBTFDAddOnlineFleetRecords = onlineRows => {
     }
   }
   records.sort((a,b) => {
-    const na = Number((String(a.fleet).match(/\\d+/) || ["0"])[0]);
-    const nb = Number((String(b.fleet).match(/\\d+/) || ["0"])[0]);
+    const na = Number((String(a.fleet).match(/\d+/) || ["0"])[0]);
+    const nb = Number((String(b.fleet).match(/\d+/) || ["0"])[0]);
     if (na !== nb) return na - nb;
     const fleetOrder = String(a.fleet).localeCompare(String(b.fleet), "en", {numeric:true,sensitivity:"base"});
     if (fleetOrder) return fleetOrder;
@@ -2297,7 +2297,7 @@ if (operatorLinks) {
           }
 
           // Route 781 displays the full Auckland Museum destination.
-          if (!isRailRoute && /(?:^|\\W)781(?:$|\\W)/i.test(routeMetadata) && /^Museum$/i.test(destination.trim())) {
+          if (!isRailRoute && /(?:^|\W)781(?:$|\W)/i.test(routeMetadata) && /^Museum$/i.test(destination.trim())) {
             destination = "Auckland Museum";
           }
 
