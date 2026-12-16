@@ -2400,7 +2400,7 @@ if (operatorLinks) {
     // Avoid background polling while the tab is hidden; refresh as soon as it is visible again.
     window.setInterval(() => {
       if (!document.hidden) refreshVehicles();
-    }, 30000);
+    }, 10000);
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
         map.invalidateSize({ pan: false });
