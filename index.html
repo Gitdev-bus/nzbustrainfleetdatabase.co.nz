@@ -1315,7 +1315,7 @@ function render() {
       ? " operator-result--" + operatorResultClasses[fleetPrefix]
       : "";
     const categoryName = String(r.category || "");
-    const types = [/engine/i.test(categoryName) ? "ENGINE" : /(problem|fault|defect)/i.test(categoryName) ? "FAULT" : /Hanover|Mobitec/i.test(categoryName) ? "DISPLAY" : /Audio/i.test(categoryName) ? "AUDIO" : /Refurbished/i.test(categoryName) ? "REFURBISHMENT" : /Loan/i.test(categoryName) ? "ON LOAN" : /Demonstrator/i.test(categoryName) ? "DEMONSTRATOR" : /Livery/i.test(categoryName) ? "LIVERY" : "RECORD"];
+    const types = [/engine/i.test(categoryName) ? "ENGINE" : /(problem|fault|defect|broken|non.?functional|glitch)/i.test(categoryName) ? "FAULT" : /Hanover|Mobitec/i.test(categoryName) ? "DISPLAY" : /Audio/i.test(categoryName) ? "AUDIO" : /Refurbished/i.test(categoryName) ? "REFURBISHMENT" : /Loan/i.test(categoryName) ? "ON LOAN" : /Demonstrator/i.test(categoryName) ? "DEMONSTRATOR" : /Livery/i.test(categoryName) ? "LIVERY" : "RECORD"];
 
     return `
       <article class="record${operatorResultClass}">
