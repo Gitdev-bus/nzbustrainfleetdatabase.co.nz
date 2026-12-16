@@ -222,7 +222,7 @@
   <h3 class="recent-additions-subheading">Buses</h3>
   <div class="recent-additions-table-wrap">
     <table class="recent-additions-table">
-      <thead><tr><th>Fleet Number</th><th>Chassis / Body</th><th>Date Added</th></tr></thead>
+      <thead><tr><th>Fleet Number</th><th>Reason Added</th><th>Date Added</th></tr></thead>
       <tbody id="recentBusAdditionsBody">
         <tr class="no-recent-additions-message">
           <td>–</td><td>No recent additions</td><td>–</td>
@@ -236,7 +236,7 @@
   <h3 class="recent-additions-subheading">Trains</h3>
   <div class="recent-additions-table-wrap">
     <table class="recent-additions-table">
-      <thead><tr><th>Fleet Number</th><th>Chassis / Body</th><th>Date Added</th></tr></thead>
+      <thead><tr><th>Fleet Number</th><th>Reason Added</th><th>Date Added</th></tr></thead>
       <tbody id="recentTrainAdditionsBody">
         <tr class="no-recent-additions-message">
           <td>–</td><td>No recent additions</td><td>–</td>
@@ -1062,24 +1062,23 @@ const typeCards = [
 
 // Add new fleet records here; entries automatically expire after 7 days.
 const recentVehicleAdditions = [
-  { type: "bus", id: "GB5244", chassisBody: "2018 MAN 16.290 - GBV NZ Enviroline", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
-  { type: "bus", id: "GB5260", chassisBody: "2018 MAN 16.250 - GBV NZ Enviroline", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
-  { type: "bus", id: "GB5415", chassisBody: "2016 MAN 18.290 - GBV NZ Enviroline", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
-  { type: "bus", id: "GB5416", chassisBody: "2016 MAN 18.290 - GBV NZ Enviroline", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
-  { type: "bus", id: "GB5426", chassisBody: "2017 MAN 18.290 - GBV NZ Enviroline", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
-  { type: "bus", id: "GB5238", chassisBody: "2017 MAN 16.250 - GBV NZ Enviroline", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
-  { type: "bus", id: "GB5408", chassisBody: "2016 MAN 18.290 - GBV NZ Enviroline", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
-  { type: "bus", id: "217", chassisBody: "2005 MAN 17.223 - Designline", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" }
-,
-  { type: "bus", id: "GB5245", chassisBody: "2018 MAN 16.250 - GBV NZ Enviroline", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
-  { type: "bus", id: "GB5413", chassisBody: "2016 MAN 18.290 - GBV NZ Enviroline", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
-  { type: "bus", id: "GB5434", chassisBody: "2019 MAN 18.290 - GBV NZ Enviroline", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
-  { type: "bus", id: "HE268", chassisBody: "2015 Scania K320UB6 - Kiwi Bus Builders", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
-  { type: "bus", id: "GB5258", chassisBody: "2018 MAN 16.250 - GBV NZ Enviroline", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
-  { type: "bus", id: "GB5419", chassisBody: "2017 MAN 18.290 - GBV NZ Enviroline", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
-  { type: "bus", id: "RT1372", chassisBody: "2018 Alexander Dennis Enviro500 MMC - Zhuhai Granton / ADL", firstSeen: "13/12/2026", addedAt: "2026-12-13T21:23:00+13:00" },
-  { type: "bus", id: "RT7271", chassisBody: "2026 CRRC CSR6127GLEV3 (eT12 MAX) - CRRC", firstSeen: "13/12/2026", addedAt: "2026-12-13T21:23:00+13:00" },
-  { type: "bus", id: "RT7416", chassisBody: "2025 CRRC CSR6114GLEV5 (eS12 MAX) - CRRC", firstSeen: "13/12/2026", addedAt: "2026-12-13T21:23:00+13:00" }
+  { type: "bus", id: "GB5244", reasonAdded: "Refurbished diesel bus added to Auckland fleet records", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
+  { type: "bus", id: "GB5260", reasonAdded: "Refurbished diesel bus added to Auckland fleet records", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
+  { type: "bus", id: "GB5415", reasonAdded: "Refurbished diesel bus added to Auckland fleet records", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
+  { type: "bus", id: "GB5416", reasonAdded: "Refurbished diesel bus added to Auckland fleet records", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
+  { type: "bus", id: "GB5426", reasonAdded: "Refurbished diesel bus added to Auckland fleet records", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
+  { type: "bus", id: "GB5238", reasonAdded: "Refurbished diesel bus added to Auckland fleet records", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
+  { type: "bus", id: "GB5408", reasonAdded: "Refurbished diesel bus added to Auckland fleet records", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
+  { type: "bus", id: "217", reasonAdded: "Super X Hanover display recorded", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
+  { type: "bus", id: "GB5245", reasonAdded: "Refurbished diesel bus added to Auckland fleet records", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
+  { type: "bus", id: "GB5413", reasonAdded: "Non-functional audio recorded", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
+  { type: "bus", id: "GB5434", reasonAdded: "Non-functional audio recorded", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
+  { type: "bus", id: "HE268", reasonAdded: "Non-functional audio recorded", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
+  { type: "bus", id: "GB5258", reasonAdded: "Non-functional rear display recorded", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
+  { type: "bus", id: "GB5419", reasonAdded: "Super X Hanover display recorded", firstSeen: "9/12/2026", addedAt: "2026-12-09T10:10:00+13:00" },
+  { type: "bus", id: "RT1372", reasonAdded: "Non-functional audio recorded", firstSeen: "13/12/2026", addedAt: "2026-12-13T21:23:00+13:00" },
+  { type: "bus", id: "RT7271", reasonAdded: "New CRRC eT12 MAX fleet record added", firstSeen: "13/12/2026", addedAt: "2026-12-13T21:23:00+13:00" },
+  { type: "bus", id: "RT7416", reasonAdded: "New CRRC eS12 MAX fleet record added", firstSeen: "13/12/2026", addedAt: "2026-12-13T21:23:00+13:00" }
 ];
 
 const recentVehicleRemovals = [
@@ -1124,7 +1123,7 @@ function renderRecentRecords(records, type, dateLabel, bodyId, emptyMessage) {
     body.innerHTML = matchingRecords.map(vehicle => `
       <tr>
         <td>${vehicle.id}</td>
-        <td>${vehicle.chassisBody}</td>
+        <td>${vehicle.reasonAdded || "Reason not recorded"}</td>
         <td>${vehicle[dateLabel]}</td>
       </tr>
     `).join("");
