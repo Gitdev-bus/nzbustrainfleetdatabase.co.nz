@@ -1773,7 +1773,12 @@ if (operatorLinks) {
       );
       const isLineCode = code => new RegExp("(^|[^A-Z0-9])" + code[0] + "[\\s_-]?" + code[1] + "($|[^A-Z0-9])", "i").test(routeText);
 
-      // Rail labels always use their train-line colour.
+      // AM fleet records use Auckland Metro turquoise, including on the live map.
+      if (prefix === "AM") {
+        return { background: "#00A6A6", border: "#007F83", text: "#ffffff" };
+      }
+
+      // Other rail labels use their train-line colour.
       if (isRailRoute) {
         if (isLineCode("SC") || /southern.*city/i.test(routeText)) {
           return { background: "#dc2626", border: "#b91c1c", text: "#ffffff" };
