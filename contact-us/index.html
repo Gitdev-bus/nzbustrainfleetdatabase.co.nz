@@ -425,44 +425,34 @@ document.addEventListener("DOMContentLoaded", function () {
   message.addEventListener("change", updateSubmitButton);
 
   form.addEventListener("submit", async function (event) {
-    event.preventDefault();
-    updateSubmitButton();
-
+    event.preventDefault(); updateSubmitButton();
     if (!message.value.trim()) {
       setStatus("Please enter a message before submitting.", "error");
-      message.reportValidity();
-      message.focus();
-      return;
+      message.reportValidity(); message.focus(); return;
     }
-
-    submitButton.disabled = true;
-    submitButton.textContent = "Sending…";
+    submitButton.disabled = true; submitButton.textContent = "Sending…";
     setStatus("Sending your message…", "pending");
-
     try {
-      const response = await fetch(form.action, {
-        method: "POST",
-        body: new FormData(form),
-        headers: { "Accept": "application/json" }
+      const threadId = crypto.randomUUID();
+      const email = document.getElementById("email").value.trim();
+      const name = document.getElementById("name").value.trim();
+      const requestType = document.getElementById("requestType").value;
+      const fleet = document.getElementById("fleetNumber").value.trim();
+      const source = document.getElementById("evidence").value.trim();
+      const { error: threadError } = await supabase.from("inbox_threads").insert({
+        id: threadId, channel: "contact", subject: requestType + (fleet ? " — " + fleet : ""),
+        sender_name: name || null, sender_email: email || null, fleet_number: fleet || null,
+        request_type: requestType, source_url: source || null, status: "Pending"
       });
-
-      if (!response.ok) {
-        let details = "Your message could not be sent. Please try again.";
-        try {
-          const result = await response.json();
-          if (result.errors?.length) {
-            details = result.errors.map(item => item.message).join(" ");
-          }
-        } catch (_) {}
-        throw new Error(details);
-      }
-
+      if (threadError) throw threadError;
+      const { error: messageError } = await supabase.from("inbox_messages").insert({
+        thread_id: threadId, sender_role: "sender", message: message.value.trim()
+      });
+      if (messageError) throw messageError;
       setStatus("Your message has been sent successfully. Thank you for contacting us.", "success");
-      submitButton.textContent = "Message Sent";
-      form.reset();
-      message.setCustomValidity("");
+      submitButton.textContent = "Message Sent"; form.reset(); message.setCustomValidity("");
     } catch (error) {
-      setStatus(error.message || "Your message could not be sent. Please try again.", "error");
+      console.error(error); setStatus("Your message could not be sent. Please try again.", "error");
       updateSubmitButton();
     }
   });
