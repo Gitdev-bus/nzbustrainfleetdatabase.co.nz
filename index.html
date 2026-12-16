@@ -52,6 +52,13 @@
   <link rel="stylesheet" href="./style.css?v=live-map-fast-zoom-click-card-20261216">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <script src="./theme.js" defer></script>
+<style>
+.vehicle-live-status { display:inline-flex; align-items:center; width:fit-content; padding:5px 9px; border-radius:999px; font-size:.72rem; font-weight:800; background:#edf2f4; color:#475569; }
+.vehicle-live-status[data-state="live"] { background:#dcfce7; color:#166534; }
+.vehicle-live-status[data-state="not-detected"] { background:#f1f5f9; color:#475569; }
+:root[data-theme="dark"] .vehicle-live-status { background:#334155; color:#e2e8f0; }
+:root[data-theme="dark"] .vehicle-live-status[data-state="live"] { background:#14532d; color:#dcfce7; }
+</style>
 </head>
 
 <body>
@@ -1337,6 +1344,7 @@ function render() {
 
         <div class="record-actions">
           <span class="tag">${type}</span>
+          <span class="vehicle-live-status" data-live-fleet="${String(r.fleet).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">Checking live status…</span>
 
           <a
             class="change-request"
@@ -1354,7 +1362,33 @@ function render() {
     : "Search for a vehicle to view its fleet records. Please note that not all vehicles operating in New Zealand are listed in this database.";
 
   noResults.hidden = !hasSearch || filtered.length !== 0;
+  updateVehicleLiveStatuses();
 }
+
+function normalizeLiveFleetLabel(value) {
+  const raw = String(value || "").trim().toUpperCase().replace(/\s+/g, "");
+  const match = raw.match(/^([A-Z]{1,4})0*(\d+)([A-Z]?)$/);
+  return match ? match[1] + String(Number(match[2])) + match[3] : raw;
+}
+
+function updateVehicleLiveStatuses() {
+  const positions = window.NZBTFDLiveFleetPositions;
+  document.querySelectorAll(".vehicle-live-status[data-live-fleet]").forEach(status => {
+    if (!positions) {
+      status.textContent = "Checking live status…";
+      status.dataset.state = "checking";
+      return;
+    }
+    const fleet = normalizeLiveFleetLabel(status.dataset.liveFleet);
+    const aliases = new Set([fleet]);
+    if (/^\d+$/.test(fleet)) aliases.add("HE" + String(Number(fleet)));
+    const found = [...aliases].some(alias => positions[alias]);
+    status.textContent = found ? "Live tracking available" : "Currently not detected";
+    status.dataset.state = found ? "live" : "not-detected";
+  });
+}
+
+window.addEventListener("nzbftd-live-positions-updated", updateVehicleLiveStatuses);
 
 search.addEventListener("input", render);
 category.addEventListener("change", render);
@@ -1964,6 +1998,7 @@ if (operatorLinks) {
         }
         const seen = new Set();
         const christmasBusesSeen = new Set();
+        const liveFleetPositions = {};
         // Permanent fleet-number tooltips are DOM elements. Cap them to keep
         // Leaflet responsive when the live feed contains well over 1,000 vehicles.
         let renderedFleetLabels = 0;
@@ -2003,6 +2038,9 @@ if (operatorLinks) {
           const trainVehicleId = String(vehicle?.vehicle?.id || item.id || "").trim();
           const usesTrainId = !fleetLabel && isRailRoute && !!trainVehicleId;
           const label = fleetLabel || (usesTrainId ? trainVehicleId : "");
+          if (label && !usesTrainId) {
+            liveFleetPositions[label.toUpperCase()] = { lat, lon, updatedAt: Date.now() };
+          }
           if (christmasBusFleet.includes(label.toUpperCase())) christmasBusesSeen.add(label.toUpperCase());
           const labelName = usesTrainId ? "AT Train Vehicle ID" : "Fleet Number";
           const iconKey = "dot";
@@ -2269,6 +2307,8 @@ if (operatorLinks) {
           if (dot) dot.dataset.state = isOut ? "out" : "not-out";
           if (statusText) statusText.textContent = isOut ? "Out" : "Not showing";
         });
+        window.NZBTFDLiveFleetPositions = liveFleetPositions;
+        window.dispatchEvent(new CustomEvent("nzbftd-live-positions-updated"));
         countEl.textContent = seen.size.toLocaleString() + " vehicle positions";
         statusEl.textContent = "Live vehicle feed connected";
         statusEl.dataset.state = "ok";
