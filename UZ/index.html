@@ -205,10 +205,10 @@ render();
         }
       }
       for(const [fleet,aliases] of fleetAliases){
-        const chip=fleetLinks.find(a=>normalizeFleet(a.textContent.replace(/^🎄\s*/,""))===fleet)?.closest(".record")?.querySelector(".operator-live-status");
         const position=found.get(fleet);
-        if(chip){
-          chip.textContent=position?"● Live — position available":"Not currently detected";
+        const chips=[...document.querySelectorAll(".operator-live-status[data-fleet]")].filter(chip=>normalizeFleet(chip.dataset.fleet)===fleet);
+        for(const chip of chips){
+          chip.textContent=position?"Live tracking available":"Currently not detected";
           chip.classList.toggle("is-live",!!position);
           chip.classList.toggle("is-offline",!position);
         }
