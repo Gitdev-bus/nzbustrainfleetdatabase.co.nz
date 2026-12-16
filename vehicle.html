@@ -671,8 +671,11 @@ function mergeFleetRecords(list) {
   };
   const operatorColour = operatorColours[fleetPrefix];
   if (operatorColour) {
+    // Apply the operator palette to the entire individual vehicle page.
     document.documentElement.style.setProperty("--vehicle-operator-colour", operatorColour[0]);
     document.documentElement.style.setProperty("--vehicle-operator-colour-dark", operatorColour[1]);
+    document.documentElement.style.setProperty("--accent", operatorColour[0]);
+    document.documentElement.style.setProperty("--accent-dark", operatorColour[1]);
     const badge = document.getElementById("vehicleOperatorBadge");
     badge.textContent = operatorColour[2];
     badge.hidden = false;
