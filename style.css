@@ -910,6 +910,52 @@ footer span {
 .christmas-announcement h3 {
   color: #075467;
 }
+.christmas-buses-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 11px 17px;
+  border: 1px solid #16834a;
+  border-radius: 999px;
+  background: #16834a;
+  color: #fff;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 850;
+  cursor: pointer;
+  box-shadow: 0 3px 9px rgba(22, 131, 74, .16);
+  transition: background .18s ease, transform .18s ease;
+}
+.christmas-buses-button:hover {
+  background: #116b3c;
+  transform: translateY(-1px);
+}
+.christmas-buses-button:focus-visible {
+  outline: 3px solid rgba(22, 131, 74, .3);
+  outline-offset: 3px;
+}
+.christmas-buses-button span {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+.christmas-fleet-options {
+  margin-top: 13px;
+  padding: 14px;
+  border: 1px solid #c5e5ce;
+  border-radius: 12px;
+  background: rgba(232, 245, 235, .72);
+}
+.christmas-fleet-options[hidden] {
+  display: none !important;
+}
+.christmas-options-heading {
+  margin: 0 0 10px !important;
+  color: #176b3b !important;
+  font-size: .86rem !important;
+  font-weight: 800;
+}
 .christmas-fleet-list {
   display: flex;
   flex-wrap: wrap;
