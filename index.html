@@ -1473,17 +1473,21 @@ if (operatorLinks) {
   const mapEl = document.getElementById("live-vehicle-map");
 
   if (mapEl && window.L) {
+    const isTouchMap = window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 700;
     const map = L.map(mapEl, {
       preferCanvas: true,
-      zoomAnimation: true,
-      fadeAnimation: true,
-      markerZoomAnimation: true,
+      zoomAnimation: !isTouchMap,
+      fadeAnimation: false,
+      markerZoomAnimation: !isTouchMap,
       zoomSnap: 1,
       zoomDelta: 1,
       zoomAnimationDuration: 180,
       easeLinearity: 0.25,
-      wheelDebounceTime: 20,
-      wheelPxPerZoomLevel: 25
+      wheelDebounceTime: 40,
+      wheelPxPerZoomLevel: 45,
+      tap: true,
+      touchZoom: true,
+      bounceAtZoomLimits: false
     }).setView([-36.8485, 174.7633], 11);
     // OpenStreetMap raster tiles do not require an API key.
     // The dark option applies a filter to the same tiles, so both modes work
@@ -1631,7 +1635,20 @@ if (operatorLinks) {
       const zoom = map.getZoom();
       const hitRadius = zoom <= 10 ? 12 : zoom <= 12 ? 10 : 7;
 
+      // On phones, avoid drawing hundreds of stop markers until the user zooms in.
+      if (isTouchMap && zoom < 13) {
+        for (const [stopId, stopLayers] of busStopMarkerById) {
+          busStopsLayer.removeLayer(stopLayers.hit);
+          busStopsLayer.removeLayer(stopLayers.dot);
+          busStopMarkerById.delete(stopId);
+        }
+        return;
+      }
+
+      let renderedStops = 0;
+      const stopLimit = isTouchMap ? 350 : 900;
       for (const stop of busStopsData) {
+        if (renderedStops >= stopLimit) break;
         const stopId = String(stop?.stop_id || "").trim();
         const stopName = String(stop?.stop_name || "").trim();
         const lat = Number(stop?.stop_lat);
@@ -1640,6 +1657,7 @@ if (operatorLinks) {
             !bounds.contains([lat, lon])) continue;
 
         visibleIds.add(stopId);
+        renderedStops++;
         let stopLayers = busStopMarkerById.get(stopId);
         if (!stopLayers) {
           const stopMarker = L.circleMarker([lat, lon], {
@@ -2177,7 +2195,8 @@ if (operatorLinks) {
           // Keep permanent map labels to fleet numbers only; destinations stay in the popup.
           const mapLabel = label ? makeFleetLabelContent(label, displayBearing) : "";
 
-          if (label) {
+          const showFleetLabel = label && (!isTouchMap || map.getZoom() >= 13);
+          if (showFleetLabel) {
             if (!marker.getTooltip()) {
               // Register before binding: permanent tooltips can open immediately.
               marker.on("tooltipopen", event => {
@@ -2304,7 +2323,7 @@ if (operatorLinks) {
     // Avoid background polling while the tab is hidden; refresh as soon as it is visible again.
     window.setInterval(() => {
       if (!document.hidden) refreshVehicles();
-    }, 20000);
+    }, isTouchMap ? 30000 : 20000);
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
         map.invalidateSize({ pan: false });
