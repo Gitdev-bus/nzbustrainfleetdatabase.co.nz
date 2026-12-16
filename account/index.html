@@ -14,6 +14,8 @@
     .hero { min-height:0 !important; height:auto; padding-bottom:18px !important; }
     .hero::after {
       display:block;
+      z-index:0;
+      pointer-events:none;
       width:520px;
       height:520px;
       right:-185px;
@@ -24,6 +26,7 @@
         0 0 0 96px rgba(255,255,255,.035),
         0 0 0 144px rgba(255,255,255,.02);
     }
+    .hero .nav { position:relative; z-index:1; }
     .account-shell { max-width:1040px; margin:0 auto; padding:24px 18px 48px; }
     .account-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:16px; }
     .account-heading h1 { margin:0 0 6px; color:#075467; font-size:clamp(1.8rem,3.5vw,2.35rem); letter-spacing:-.04em; }
