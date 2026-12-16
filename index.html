@@ -150,37 +150,12 @@
     </div>
     <p class="muted">Updates and notices about the database.</p>
   </div>
-  <article class="announcement-card christmas-announcement">
-    <div class="announcement-content">
-      <div class="announcement-label">🎄 Update</div>
-      <p class="announcement-date">1st December 2026</p>
-      <h3>Christmas Buses Have Arrived!</h3>
-      <p>Look out for five buses featuring special Christmas labels across Auckland this festive season.</p>
-      <button class="christmas-buses-button" id="christmas-buses-toggle" type="button" aria-expanded="false" aria-controls="christmas-buses-options">🎄 Christmas Buses <span aria-hidden="true">＋</span></button>
-      <div class="christmas-fleet-options" id="christmas-buses-options" hidden>
-        <p class="christmas-options-heading">Current Christmas bus options</p>
-        <div class="christmas-fleet-list">
-          <a class="fleet fleet-link" href="./vehicle.html?fleet=HE506&category=Super%20X%20Hanover%20Displays%20Type%201&source=find">🎄 HE506</a>
-          <a class="fleet fleet-link" href="./vehicle.html?fleet=HE516&category=Super%20X%20Hanover%20Displays%20Type%201&source=find">🎄 HE516</a>
-          <a class="fleet fleet-link" href="./vehicle.html?fleet=HE518&category=Super%20X%20Hanover%20Displays%20Type%201&source=find">🎄 HE518</a>
-          <a class="fleet fleet-link" href="./vehicle.html?fleet=HE606&category=Super%20X%20Hanover%20Displays%20Type%201&source=find">🎄 HE606</a>
-          <a class="fleet fleet-link" href="./vehicle.html?fleet=HE611&category=Non%20Super%20X%20Hanover%20Displays&source=find">🎄 HE611</a>
-        </div>
-      </div>
-      <script>
-        (() => {
-          const toggle = document.getElementById("christmas-buses-toggle");
-          const options = document.getElementById("christmas-buses-options");
-          if (!toggle || !options) return;
-          toggle.addEventListener("click", () => {
-            const isOpen = toggle.getAttribute("aria-expanded") === "true";
-            toggle.setAttribute("aria-expanded", String(!isOpen));
-            options.hidden = isOpen;
-            toggle.querySelector("span").textContent = isOpen ? "＋" : "−";
-          });
-        })();
-      </script>
-      </div>
+  <article class="announcement-card">
+    <div class="announcement-label">📢 Notice</div>
+    <div>
+      <h3>Welcome to the Announcements section</h3>
+      <p>Important updates about the NZ Bus &amp; Train Fleet Database will be posted here.</p>
+    </div>
   </article>
 </section>
 
