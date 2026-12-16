@@ -3021,3 +3021,7 @@ body:has(.settings-page) .settings-page {
   outline: 0 !important;
   box-shadow: none !important;
 }
+
+
+/* Auckland Metro fleet colour */
+.operator-colour-am { --operator-guide-colour: #0B3D70; }
