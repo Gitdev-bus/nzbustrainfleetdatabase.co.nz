@@ -539,65 +539,43 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
-
-    if (
-      fleetInput.value.trim() !== requestedFleet ||
-      categoryInput.value.trim() !== requestedCategory ||
-      !vehicleVerified ||
-      !messageInput.value.trim()
-    ) {
-      if (!messageInput.value.trim()) {
-        setStatus("Please enter a message before submitting your change request.", "error");
-        messageInput.focus();
-        updateSubmitButton();
-        return;
-      }
+    if (fleetInput.value.trim() !== requestedFleet || categoryInput.value.trim() !== requestedCategory || !vehicleVerified) {
       blockSubmission("The selected vehicle details have changed. Please reopen the form from the fleet database.");
       return;
     }
-
-    replyTo.value = senderEmail.value.trim();
-    submitButton.disabled = true;
-    submitButton.textContent = "Submitting…";
-
+    if (!messageInput.value.trim()) {
+      setStatus("Please enter a message before submitting your change request.", "error");
+      messageInput.focus(); updateSubmitButton(); return;
+    }
+    submitButton.disabled = true; submitButton.textContent = "Submitting…";
     try {
-      const response = await fetch(form.action, {
-        method: "POST",
-        body: new FormData(form),
-        headers: { "Accept": "application/json" }
+      const threadId = crypto.randomUUID();
+      const changeType = document.getElementById("changeType").value;
+      const email = senderEmail.value.trim();
+      const source = document.getElementById("source").value.trim();
+      const { error: threadError } = await supabase.from("inbox_threads").insert({
+        id: threadId, channel: "change_request", subject: requestedFleet + " — " + changeType,
+        sender_email: email || null, fleet_number: requestedFleet, category: requestedCategory,
+        request_type: changeType, source_url: source || null, status: "Pending"
       });
-      if (!response.ok) {
-        let details = "The request could not be submitted. Please try again.";
-        try {
-          const result = await response.json();
-          if (result.errors?.length) details = result.errors.map(item => item.message).join(" ");
-        } catch (_) {}
-        throw new Error(details);
-      }
-
+      if (threadError) throw threadError;
+      const { error: messageError } = await supabase.from("inbox_messages").insert({
+        thread_id: threadId, sender_role: "sender", message: messageInput.value.trim()
+      });
+      if (messageError) throw messageError;
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         const { error: historyError } = await supabase.from("change_request_history").insert({
-          user_id: user.id,
-          fleet_number: requestedFleet,
-          category: requestedCategory,
-          change_type: document.getElementById("changeType").value,
-          request_message: messageInput.value.trim(),
-          source_url: document.getElementById("source").value.trim() || null
+          user_id: user.id, fleet_number: requestedFleet, category: requestedCategory,
+          change_type: changeType, request_message: messageInput.value.trim(), source_url: source || null
         });
-        if (historyError) {
-          setStatus("Your request was submitted, but it couldn't be added to your account history: " + historyError.message, "error");
-        } else {
-          setStatus("Your change request has been submitted and saved to your account history.", "success");
-        }
-      } else {
-        setStatus("Your change request has been submitted. Sign in before submitting next time to save it in your account history.", "success");
+        if (historyError) console.warn("Request submitted; account history could not be updated:", historyError);
       }
-      submitButton.textContent = "Request Submitted";
+      setStatus("Your change request has been submitted successfully.", "success");
+      submitButton.textContent = "Request Submitted"; messageInput.value = "";
     } catch (error) {
-      setStatus(error.message || "The request could not be submitted. Please try again.", "error");
-      submitButton.disabled = false;
-      updateSubmitButton();
+      console.error(error); setStatus("Your request could not be submitted. Please try again.", "error");
+      submitButton.disabled = false; updateSubmitButton();
     }
   });
 
