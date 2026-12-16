@@ -308,7 +308,7 @@
     <form
       id="contactForm"
       class="contact-form"
-      action="https://formspree.io/f/xkjobkwg"
+
       method="POST"
     >
       <label for="requestType">
@@ -402,7 +402,7 @@
 
 
 
-<script type="module">
+<script type="module">\nimport { supabase } from "../supabase-client.js";
 document.addEventListener("DOMContentLoaded", function () {
   const form = document.getElementById("contactForm");
   const message = document.getElementById("message");
