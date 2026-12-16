@@ -291,7 +291,7 @@
   <h3 class="recent-additions-subheading">Buses</h3>
   <div class="recent-additions-table-wrap">
     <table class="recent-additions-table">
-      <thead><tr><th>Fleet Number</th><th>Chassis / Body</th><th>Date Removed</th></tr></thead>
+      <thead><tr><th>Fleet Number</th><th>Reason Removed</th><th>Date Removed</th></tr></thead>
       <tbody id="recentBusRemovalsBody">
         <tr class="no-recent-additions-message">
           <td>–</td><td>No recent removals</td><td>–</td>
@@ -305,7 +305,7 @@
   <h3 class="recent-additions-subheading">Trains</h3>
   <div class="recent-additions-table-wrap">
     <table class="recent-additions-table">
-      <thead><tr><th>Fleet Number</th><th>Chassis / Body</th><th>Date Removed</th></tr></thead>
+      <thead><tr><th>Fleet Number</th><th>Reason Removed</th><th>Date Removed</th></tr></thead>
       <tbody id="recentTrainRemovalsBody">
         <tr class="no-recent-additions-message">
           <td>–</td><td>No recent removals</td><td>–</td>
@@ -1125,7 +1125,7 @@ function renderRecentRecords(records, type, dateLabel, bodyId, emptyMessage) {
     body.innerHTML = matchingRecords.map(vehicle => `
       <tr>
         <td>${vehicle.id}</td>
-        <td>${dateLabel === "firstSeen" ? (vehicle.reasonAdded || "Reason not recorded") : (vehicle.chassisBody || "Details not recorded")}</td>
+        <td>${dateLabel === "firstSeen" ? (vehicle.reasonAdded || "Reason not recorded") : (vehicle.reasonRemoved || "Reason not recorded")}</td>
         <td>${vehicle[dateLabel]}</td>
       </tr>
     `).join("");
