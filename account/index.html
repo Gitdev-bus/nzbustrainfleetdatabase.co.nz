@@ -328,7 +328,7 @@
   </div>
 </main>
 <footer class="site-footer">
-  <div><strong>nzbustrainfleetdatabase.co.nz</strong><span>NZ Bus &amp; Train Fleet Database</span></div>
+  <div><strong>nzbustrainfleetdatabase.com</strong><span>NZ Bus &amp; Train Fleet Database</span></div>
   <div class="footer-meta"><strong>Site Last Updated • 15/12/2026, 23:10 (GMT+13)</strong><small>© 2026 NZ Bus &amp; Train Fleet Database. All rights reserved. Version 2.07</small></div>
 </footer>
 <script type="module">
@@ -826,7 +826,7 @@
   $("passwordResetButton").addEventListener("click", async () => {
     setMessage("securityStatus", "");
     const { error } = await supabase.auth.resetPasswordForEmail(currentUser.email, {
-      redirectTo:"https://gitdev-bus.github.io/nzbustrainfleetdatabase.co.nz/sign-in/"
+      redirectTo:"https://gitdev-bus.github.io/nzbustrainfleetdatabase.com/sign-in/"
     });
     setMessage("securityStatus", error ? error.message : "Password reset email sent. Check your inbox.", !!error);
   });
