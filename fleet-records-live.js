@@ -14,7 +14,7 @@ const operatorAliases = {
 const colours = {AT:"at",AM:"am",HE:"he",GB:"gb",NB:"nb",RT:"rt",TR:"tr",UZ:"uz",BA:"ba",CW:"cw",WB:"wb"};
 const classify = row => {
   const prefix = prefixOf(row.fleet_number);
-  if (prefix) return prefix;
+  if (operatorAliases[prefix]) return prefix;
   const operator = String(row.operator || "").toLowerCase();
   return Object.keys(operatorAliases).find(key => operatorAliases[key].some(alias => operator.includes(alias))) || "";
 };
@@ -25,7 +25,8 @@ const makeDetailUrl = row => {
     operator: classify(row),
     source: "find"
   });
-  return "./vehicle.html?" + params.toString();
+  const rootPrefix = /\/(AT|HE|GB|NB|RT|TR|UZ|BA|CW|WB)\/?$/i.test(location.pathname) ? "../" : "./";
+  return rootPrefix + "vehicle.html?" + params.toString();
 };
 const makeTypes = category => {
   if (/Hanover|Mobitec/i.test(category)) return "DISPLAY";
