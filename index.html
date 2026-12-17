@@ -1633,6 +1633,49 @@ if (operatorLinks) {
     const busStopRenderer = L.canvas({ padding: 0.5 });
     const busStopMarkerById = new Map();
     const busStopDataById = new Map();
+
+    function getMaoriStopName(stopName) {
+      const roadTypes = {
+        street: "Te Tiriti o", st: "Te Tiriti o",
+        road: "Te Huarahi o", rd: "Te Huarahi o",
+        avenue: "Te Ara Hāngai o", ave: "Te Ara Hāngai o",
+        drive: "Te Ara Āwhio o", dr: "Te Ara Āwhio o",
+        lane: "Te Ara Kūiti o", ln: "Te Ara Kūiti o",
+        boulevard: "Te Ara Rākai o", blvd: "Te Ara Rākai o",
+        place: "Te Ara Kēremutu o", pl: "Te Ara Kēremutu o",
+        parade: "Te Ara Tūmatanui o", pde: "Te Ara Tūmatanui o",
+        plaza: "Te Huinga Toa", park: "Te Papa Rēhia o"
+      };
+      const named = {
+        "paradice ice skating": "Te Reti Kōpaka o Paradice",
+        "botany super clinic": "Te Pokapū Mātanga o Botany",
+        "cockle bay school": "Te Kura Cockle Bay"
+      };
+      const translatePart = part => {
+        const cleaned = part.trim().replace(/\s+/g, " ");
+        if (named[cleaned.toLowerCase()]) return named[cleaned.toLowerCase()];
+        let match = cleaned.match(/^(.+?)\s+Intermediate$/i);
+        if (match) return "Te Kura Waenga o " + match[1].trim();
+        match = cleaned.match(/^(.+?)\s+School$/i);
+        if (match) return "Te Kura " + match[1].trim();
+        match = cleaned.match(/^(.+?)\s+College$/i);
+        if (match) return "Te Kura Tuarua o " + match[1].trim();
+        match = cleaned.match(/^(.+?)\s+Shops?$/i);
+        if (match) return "Ngā Toa o " + match[1].trim();
+        match = cleaned.match(/^(.+?)\s+Town Centre$/i);
+        if (match) return "Te Pokapū Tāone o " + match[1].trim();
+        match = cleaned.match(/^(.+?)\s+(Street|St|Road|Rd|Avenue|Ave|Drive|Dr|Lane|Ln|Boulevard|Blvd|Place|Pl|Parade|Pde|Plaza|Park)$/i);
+        if (!match) return "";
+        const prefix = roadTypes[match[2].toLowerCase()];
+        return prefix ? prefix + " " + match[1].trim() : "";
+      };
+      const parts = String(stopName || "").split(/\s*(?:\/|&|\band\b)\s*/i).filter(Boolean);
+      const translated = parts.map(part => translatePart(part).replace(/\s+Bay$/i, ""));
+      if (!translated.length || translated.some(part => !part)) return "";
+      return translated.length === 1
+        ? translated[0]
+        : translated.slice(0, -1).join(", ") + " me " + translated[translated.length - 1];
+    }
     let busStopsData = [];
     let busStopsLoaded = false;
     const vehicleRenderer = L.canvas({ padding: 0.5 });
@@ -2432,7 +2475,11 @@ if (operatorLinks) {
               if (isStoppedAt || distanceToStop <= 10) {
                 stopStatus = "At stop" + namedStop;
               } else {
-                stopStatus = Math.round(distanceToStop) + " m from " + currentStopName;
+                const maoriStopName = getMaoriStopName(currentStopName);
+                const bilingualStopName = maoriStopName
+                  ? maoriStopName + " - " + currentStopName
+                  : currentStopName;
+                stopStatus = Math.round(distanceToStop) + " m from " + bilingualStopName;
               }
             } else if (isIncomingAt) {
               stopStatus = "Approaching" + namedStop;
