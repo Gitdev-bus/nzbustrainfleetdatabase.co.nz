@@ -1771,37 +1771,45 @@ if (operatorLinks) {
     let refreshInProgress = false;
     const fleetVehicleDetailsByNumber = new Map();
     const normalizeFleetDetailKey = value => String(value || "").trim().toUpperCase().replace(/\s+/g, "");
-    const addFleetVehicleDetail = (fleetNumber, detail, overwrite = false) => {
+    const addFleetVehicleDetail = (fleetNumber, details, overwrite = false) => {
       const key = normalizeFleetDetailKey(fleetNumber);
-      const value = String(detail || "").trim();
-      if (key && value && (overwrite || !fleetVehicleDetailsByNumber.has(key))) {
-        fleetVehicleDetailsByNumber.set(key, value);
+      if (!key || !details || typeof details !== "object") return;
+      const existing = fleetVehicleDetailsByNumber.get(key) || {};
+      const next = { ...existing };
+      for (const [field, value] of Object.entries(details)) {
+        const clean = String(value ?? "").trim();
+        if (clean && clean !== "-" && clean !== "Not recorded" &&
+            (overwrite || !next[field])) next[field] = clean;
       }
+      if (Object.keys(next).length) fleetVehicleDetailsByNumber.set(key, next);
     };
 
-    // Seed the live map from the fleet records already loaded on this page.
-    // These records include vehicle details researched from the NZ fleet lists.
+    // Add vehicle information already present in NZBTFD's fleet records.
+    // This enriches clicked live-map markers only; it does not change live positions.
     for (const record of window.NZBTFDStaticRecords || []) {
-      addFleetVehicleDetail(
-        record.fleet || record.fleet_number,
-        record.detail || record.vehicle_detail || record.chassis
-      );
+      addFleetVehicleDetail(record.fleet || record.fleet_number, {
+        vehicleDetail: record.detail || record.vehicle_detail || "",
+        registration: record.rego || record.registration || "",
+        operator: record.operator || ""
+      });
     }
 
-    // Online records take priority and can fill gaps in the static fleet list.
-    // This request must never hold up vehicle positions.
-    supabase.from("fleet_records").select("fleet_number,vehicle_detail,chassis")
+    // Online fleet records fill registration/operator gaps when available.
+    // This lookup runs independently and never delays the live vehicle feed.
+    supabase.from("fleet_records")
+      .select("fleet_number,vehicle_detail,chassis,registration,operator")
       .then(({ data, error }) => {
         if (error) throw error;
         for (const record of data || []) {
-          addFleetVehicleDetail(
-            record.fleet_number,
-            record.vehicle_detail || record.chassis,
-            true
-          );
+          addFleetVehicleDetail(record.fleet_number, {
+            vehicleDetail: record.vehicle_detail || record.chassis || "",
+            chassis: record.chassis || "",
+            registration: record.registration || "",
+            operator: record.operator || ""
+          }, true);
         }
       })
-      .catch(error => console.warn("Unable to load recorded vehicle types:", error));
+      .catch(error => console.warn("Unable to load live-map vehicle details:", error));
     const refreshButton = document.getElementById("live-map-refresh");
     let userLocationMarker = null;
 
@@ -2068,7 +2076,10 @@ if (operatorLinks) {
 
       addInfo("Route", info.routeName || info.routeId || "");
       if (info.destination) addInfo("Destination", info.destination);
+      if (info.registration) addInfo("Registration", info.registration);
+      if (info.operator) addInfo("Operator", info.operator);
       addInfo("Vehicle Type", info.vehicleDetail || "Not recorded");
+      if (info.chassis && info.chassis !== info.vehicleDetail) addInfo("Chassis", info.chassis);
       if (!info.isRailRoute && info.stopStatus) addInfo("Stop status", info.stopStatus);
       addInfo("Status", info.scheduleStatus || "Status unavailable", getScheduleStatusClass(info.scheduleStatus));
       return content;
@@ -2323,7 +2334,8 @@ if (operatorLinks) {
           const trainVehicleId = String(vehicle?.vehicle?.id || item.id || "").trim();
           const usesTrainId = !fleetLabel && isRailRoute && !!trainVehicleId;
           const label = fleetLabel || (usesTrainId ? trainVehicleId : "");
-          const vehicleDetail = fleetVehicleDetailsByNumber.get(normalizeFleetDetailKey(label)) || "";
+          const fleetDetails = fleetVehicleDetailsByNumber.get(normalizeFleetDetailKey(label)) || {};
+          const vehicleDetail = fleetDetails.vehicleDetail || fleetDetails.chassis || "";
           if (label && !usesTrainId) {
             liveFleetPositions[label.toUpperCase()] = { lat, lon, updatedAt: Date.now() };
           }
@@ -2701,6 +2713,9 @@ if (operatorLinks) {
             routeName: displayRouteLabel || routeId,
             destination,
             vehicleDetail,
+            registration: fleetDetails.registration || "",
+            operator: fleetDetails.operator || "",
+            chassis: fleetDetails.chassis || "",
             isRailRoute,
             stopStatus,
             scheduleStatus
