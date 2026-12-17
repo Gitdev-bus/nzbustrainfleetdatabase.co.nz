@@ -2560,14 +2560,36 @@ if (operatorLinks) {
                 }
               }
 
+              // Prefer stops from the live trip update. AT often sends only a
+              // partial stop list, though, so use the GTFS stop locations as a
+              // distance-only fallback when that list is absent.
+              const fallbackStops = tripStopCandidates.size
+                ? [...tripStopCandidates.values()]
+                : (Array.isArray(busStopsData) ? busStopsData : []);
               let nearestStop = null;
               let nearestDistance = Infinity;
-              for (const stop of tripStopCandidates.values()) {
+              const bearingToStop = stop => {
+                const stopLat = toRad(Number(stop?.stop_lat));
+                const stopLon = toRad(Number(stop?.stop_lon));
+                const vehicleLat = toRad(lat);
+                const vehicleLon = toRad(lon);
+                const y = Math.sin(stopLon - vehicleLon) * Math.cos(stopLat);
+                const x = Math.cos(vehicleLat) * Math.sin(stopLat) -
+                  Math.sin(vehicleLat) * Math.cos(stopLat) * Math.cos(stopLon - vehicleLon);
+                return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+              };
+              for (const stop of fallbackStops) {
                 const stopLat = Number(stop?.stop_lat);
                 const stopLon = Number(stop?.stop_lon);
                 if (!Number.isFinite(stopLat) || !Number.isFinite(stopLon)) continue;
-                if (Math.abs(stopLat - lat) > 0.006 || Math.abs(stopLon - lon) > 0.009) continue;
+                if (Math.abs(stopLat - lat) > 0.004 || Math.abs(stopLon - lon) > 0.006) continue;
                 const distance = getStopDistance(stop);
+                if (distance > 350) continue;
+                // When moving, avoid selecting a stop directly behind the bus.
+                if (!tripStopCandidates.size && Number.isFinite(displayBearing) && distance > 12) {
+                  const angle = Math.abs(((bearingToStop(stop) - displayBearing + 540) % 360) - 180);
+                  if (angle > 105) continue;
+                }
                 if (distance < nearestDistance) {
                   nearestDistance = distance;
                   nearestStop = stop;
@@ -2578,8 +2600,6 @@ if (operatorLinks) {
                 currentStopName = String(nearestStop.stop_name || "").trim();
                 distanceToStop = nearestDistance;
               } else if (!currentStopName) {
-                // Better to show that stop data is unavailable than invent
-                // a nearby stop from the wrong direction or service pattern.
                 currentStop = null;
                 distanceToStop = Infinity;
               }
