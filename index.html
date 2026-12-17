@@ -1575,6 +1575,7 @@ if (operatorLinks) {
   if (mapEl && window.L) {
     const isTouchMap = window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 700;
     const map = L.map(mapEl, {
+      zoomControl: false,
       preferCanvas: true,
       zoomAnimation: true,
       fadeAnimation: true,
@@ -1588,6 +1589,8 @@ if (operatorLinks) {
       touchZoom: true,
       bounceAtZoomLimits: false
     }).setView([-36.8485, 174.7633], 11);
+    // Keep clear, touch-friendly zoom buttons visible on the map.
+    L.control.zoom({ position: "topright" }).addTo(map);
     // OpenStreetMap raster tiles do not require an API key.
     // The dark option applies a filter to the same tiles, so both modes work
     // without a third-party basemap key.
