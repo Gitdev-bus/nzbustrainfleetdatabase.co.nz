@@ -2539,12 +2539,30 @@ if (operatorLinks) {
             };
             let distanceToStop = currentStop ? getStopDistance(currentStop) : Infinity;
 
-            // Some AT vehicle records omit stop_id. Fall back to the closest
-            // mapped bus stop so the live map can still show a useful distance.
+            // If AT omits stop_id, only infer a stop that belongs to this
+            // vehicle's actual GTFS trip. A simple nearest-stop lookup can select
+            // a stop on the opposite side of the road or on a different route
+            // (for example, Gillet Place for a 72C travelling to Panmure).
             if (!Number.isFinite(distanceToStop) || !currentStopName) {
+              const tripStopCandidates = new Map();
+              if (Array.isArray(stopTimeUpdates)) {
+                for (const update of stopTimeUpdates) {
+                  const candidateId = String(update?.stop_id || "").trim();
+                  const sequence = Number(update?.stop_sequence ?? update?.stopSequence);
+                  if (!candidateId) continue;
+                  // Do not consider stops already passed when the vehicle's
+                  // current sequence is available.
+                  if (Number.isFinite(currentStopSequence) &&
+                      Number.isFinite(sequence) &&
+                      sequence < currentStopSequence) continue;
+                  const candidate = busStopDataById.get(candidateId);
+                  if (candidate) tripStopCandidates.set(candidateId, candidate);
+                }
+              }
+
               let nearestStop = null;
               let nearestDistance = Infinity;
-              for (const stop of busStopsData) {
+              for (const stop of tripStopCandidates.values()) {
                 const stopLat = Number(stop?.stop_lat);
                 const stopLon = Number(stop?.stop_lon);
                 if (!Number.isFinite(stopLat) || !Number.isFinite(stopLon)) continue;
@@ -2559,6 +2577,11 @@ if (operatorLinks) {
                 currentStop = nearestStop;
                 currentStopName = String(nearestStop.stop_name || "").trim();
                 distanceToStop = nearestDistance;
+              } else if (!currentStopName) {
+                // Better to show that stop data is unavailable than invent
+                // a nearby stop from the wrong direction or service pattern.
+                currentStop = null;
+                distanceToStop = Infinity;
               }
             }
 
