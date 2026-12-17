@@ -1329,7 +1329,7 @@ function render() {
       : "";
     const categoryNamesForCard = r.categories || [r.category || "Record not categorised"];
     const categoryName = categoryNamesForCard.join(" · ");
-    const types = [...new Set(categoryNamesForCard.map(categoryName => /engine/i.test(categoryName) ? "ENGINE" : /(problem|fault|defect|broken|non.?functional|glitch)/i.test(categoryName) ? "FAULT" : /Hanover|Mobitec/i.test(categoryName) ? "DISPLAY" : /Audio/i.test(categoryName) ? "AUDIO" : /Refurbished/i.test(categoryName) ? "REFURBISHMENT" : /Loan/i.test(categoryName) ? "ON LOAN" : /Demonstrator/i.test(categoryName) ? "DEMONSTRATOR" : /Livery/i.test(categoryName) ? "LIVERY" : "RECORD"))];
+    const types = [...new Set(categoryNamesForCard.map(categoryName => /engine/i.test(categoryName) ? "Engine Problems" : /(problem|fault|defect|broken|non.?functional|glitch)/i.test(categoryName) ? "FAULT" : /Hanover|Mobitec/i.test(categoryName) ? "DISPLAY" : /Audio/i.test(categoryName) ? "AUDIO" : /Refurbished/i.test(categoryName) ? "REFURBISHMENT" : /Loan/i.test(categoryName) ? "ON LOAN" : /Demonstrator/i.test(categoryName) ? "DEMONSTRATOR" : /Livery/i.test(categoryName) ? "LIVERY" : "RECORD"))];
 
     return `
       <article class="record${operatorResultClass}">
@@ -1693,7 +1693,8 @@ if (operatorLinks) {
       const named = {
         "paradice ice skating": "Te Reti Kōpaka o Paradice",
         "botany super clinic": "Te Pokapū Mātanga o Botany",
-        "cockle bay school": "Te Kura Cockle Bay"
+        "cockle bay school": "Te Kura Cockle Bay",
+        "howick village": "Te Kāinga o Howick"
       };
       const translatePart = part => {
         const cleaned = part.trim().replace(/\s+/g, " ");
