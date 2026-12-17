@@ -1945,7 +1945,7 @@ if (operatorLinks) {
       addInfo("Route", route || "Not available");
       if (destination) addInfo("Destination", destination);
       if (!info.isRailRoute && info.stopStatus) addInfo("Stop status", info.stopStatus);
-      if (!info.isRailRoute) addInfo("Status", info.scheduleStatus || "Status unavailable", getScheduleStatusClass(info.scheduleStatus));
+      addInfo("Status", info.scheduleStatus || "Status unavailable", getScheduleStatusClass(info.scheduleStatus));
       return popup;
     }
 
@@ -1969,7 +1969,7 @@ if (operatorLinks) {
       addInfo("Route", info.routeName || info.routeId || "");
       if (info.destination) addInfo("Destination", info.destination);
       if (!info.isRailRoute && info.stopStatus) addInfo("Stop status", info.stopStatus);
-      if (!info.isRailRoute) addInfo("Status", info.scheduleStatus || "Status unavailable", getScheduleStatusClass(info.scheduleStatus));
+      addInfo("Status", info.scheduleStatus || "Status unavailable", getScheduleStatusClass(info.scheduleStatus));
       return content;
     }
 
@@ -2434,43 +2434,41 @@ if (operatorLinks) {
             destination = "Auckland Museum";
           }
 
-          // Read the live GTFS-Realtime trip delay for this bus.
+          // Read the live GTFS-Realtime trip delay for buses and trains.
           // Delay values are seconds; positive means late and negative means early.
           let scheduleStatus = "";
-          if (!isRailRoute) {
-            const vehicleTripId = String(vehicle?.trip?.trip_id || "").trim();
-            const tripUpdate = tripUpdatesById.get(vehicleTripId);
-            if (tripUpdate) {
-              const stopUpdates = tripUpdate.stop_time_update ?? tripUpdate.stopTimeUpdate ?? [];
-              const currentStopIdForDelay = String(vehicle?.stop_id || "").trim();
-              const matchingStopUpdate = Array.isArray(stopUpdates)
-                ? stopUpdates.find(update => String(update?.stop_id ?? "").trim() === currentStopIdForDelay)
-                : null;
-              // Prefer a delay for this vehicle's current stop. If that stop has
-              // no delay value, use the first stop update that actually supplies one.
-              const candidateEvents = [
-                matchingStopUpdate?.departure,
-                matchingStopUpdate?.arrival,
-                ...(Array.isArray(stopUpdates) ? stopUpdates.flatMap(update => [update?.departure, update?.arrival]) : [])
-              ];
-              const delayEvent = candidateEvents.find(event =>
-                event?.delay !== undefined && event?.delay !== null && Number.isFinite(Number(event.delay))
-              );
-              const rawDelay = delayEvent?.delay ?? tripUpdate.delay;
-              const delaySeconds = Number(rawDelay);
-              if (rawDelay !== undefined && rawDelay !== null && Number.isFinite(delaySeconds)) {
-                const delayMinutes = Math.round(Math.abs(delaySeconds) / 60);
-                if (Math.abs(delaySeconds) < 60) {
-                  scheduleStatus = "On time";
-                } else if (delaySeconds > 0) {
-                  scheduleStatus = delayMinutes + " min late";
-                } else {
-                  scheduleStatus = delayMinutes + " min early";
-                }
+          const vehicleTripId = String(vehicle?.trip?.trip_id || "").trim();
+          const tripUpdate = tripUpdatesById.get(vehicleTripId);
+          if (tripUpdate) {
+            const stopUpdates = tripUpdate.stop_time_update ?? tripUpdate.stopTimeUpdate ?? [];
+            const currentStopIdForDelay = String(vehicle?.stop_id || "").trim();
+            const matchingStopUpdate = Array.isArray(stopUpdates)
+              ? stopUpdates.find(update => String(update?.stop_id ?? "").trim() === currentStopIdForDelay)
+              : null;
+            // Prefer a delay for this vehicle's current stop. If that stop has
+            // no delay value, use the first stop update that actually supplies one.
+            const candidateEvents = [
+              matchingStopUpdate?.departure,
+              matchingStopUpdate?.arrival,
+              ...(Array.isArray(stopUpdates) ? stopUpdates.flatMap(update => [update?.departure, update?.arrival]) : [])
+            ];
+            const delayEvent = candidateEvents.find(event =>
+              event?.delay !== undefined && event?.delay !== null && Number.isFinite(Number(event.delay))
+            );
+            const rawDelay = delayEvent?.delay ?? tripUpdate.delay;
+            const delaySeconds = Number(rawDelay);
+            if (rawDelay !== undefined && rawDelay !== null && Number.isFinite(delaySeconds)) {
+              const delayMinutes = Math.round(Math.abs(delaySeconds) / 60);
+              if (Math.abs(delaySeconds) < 60) {
+                scheduleStatus = "On time";
+              } else if (delaySeconds > 0) {
+                scheduleStatus = delayMinutes + " min late";
+              } else {
+                scheduleStatus = delayMinutes + " min early";
               }
             }
-            if (!scheduleStatus) scheduleStatus = "Status unavailable";
           }
+          if (!scheduleStatus) scheduleStatus = "Status unavailable";
 
           // Use GTFS-RT current_status and the vehicle's referenced stop to
           // distinguish stopped, approaching, nearby and between-stop buses.
