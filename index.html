@@ -49,7 +49,7 @@
   <meta name="twitter:image"
     content="https://gitdev-bus.github.io/nzbustrainfleetdatabase.com/nzbustfd-logo-512.png">
 
-  <link rel="stylesheet" href="./style.css?v=live-map-fast-zoom-click-card-20261216">
+  <link rel="stylesheet" href="./style.css?v=live-map-vehicle-type-auth-fix-20261217">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <script src="./theme.js" defer></script>
 <style>
@@ -1558,11 +1558,20 @@ if (operatorLinks) {
     }
   }
 
-  const { data: initialAuthData } = await supabase.auth.getSession();
-  updateAccountNavigation(initialAuthData.session);
+  // Do not let Supabase session restoration block the live map startup.
+  // Listen for auth changes immediately, then restore the current session in
+  // the background while the map and its controls initialise.
   supabase.auth.onAuthStateChange((_event, session) => {
     updateAccountNavigation(session);
   });
+  supabase.auth.getSession()
+    .then(({ data, error }) => {
+      if (error) throw error;
+      updateAccountNavigation(data?.session ?? null);
+    })
+    .catch(error => {
+      console.warn("Unable to restore the account session:", error);
+    });
   const statusEl = document.getElementById("live-vehicles-status");
   const countEl = document.getElementById("live-vehicles-count");
   const mapEl = document.getElementById("live-vehicle-map");
@@ -1583,23 +1592,23 @@ if (operatorLinks) {
       touchZoom: true,
       bounceAtZoomLimits: false
     }).setView([-36.8485, 174.7633], 11);
-    // OpenStreetMap raster tiles do not require an API key.
-    // The dark option applies a filter to the same tiles, so both modes work
-    // without a third-party basemap key.
-    const lightStreetMap = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
+    // Simple CARTO street basemaps: light and dark modes, with no API key.
+    const lightStreetMap = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+      subdomains: "abcd",
+      maxZoom: 20,
       updateWhenIdle: true,
-      updateWhenZooming: true,
+      updateWhenZooming: false,
       keepBuffer: 3,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
     });
-    const darkStreetMap = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      className: "live-map-dark-tiles",
-      maxZoom: 19,
+    const darkStreetMap = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+      subdomains: "abcd",
+      className: "live-map-dark-carto-tiles",
+      maxZoom: 20,
       updateWhenIdle: true,
-      updateWhenZooming: true,
+      updateWhenZooming: false,
       keepBuffer: 3,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
     });
     let activeStreetMap = "light";
     lightStreetMap.addTo(map);
@@ -1706,6 +1715,9 @@ if (operatorLinks) {
     const directions = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
       "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
     let refreshInProgress = false;
+    const fleetVehicleDetailsByNumber = new Map();
+    let fleetVehicleDetailsLoaded = false;
+    let fleetVehicleDetailsLoading = false;
     const refreshButton = document.getElementById("live-map-refresh");
     let userLocationMarker = null;
 
@@ -1944,6 +1956,7 @@ if (operatorLinks) {
       const destination = info.destination || "";
       addInfo("Route", route || "Not available");
       if (destination) addInfo("Destination", destination);
+      addInfo("Vehicle Type", info.vehicleDetail || "Not recorded");
       if (!info.isRailRoute && info.stopStatus) addInfo("Stop status", info.stopStatus);
       addInfo("Status", info.scheduleStatus || "Status unavailable", getScheduleStatusClass(info.scheduleStatus));
       return popup;
@@ -1968,6 +1981,7 @@ if (operatorLinks) {
 
       addInfo("Route", info.routeName || info.routeId || "");
       if (info.destination) addInfo("Destination", info.destination);
+      addInfo("Vehicle Type", info.vehicleDetail || "Not recorded");
       if (!info.isRailRoute && info.stopStatus) addInfo("Stop status", info.stopStatus);
       addInfo("Status", info.scheduleStatus || "Status unavailable", getScheduleStatusClass(info.scheduleStatus));
       return content;
@@ -2173,6 +2187,30 @@ if (operatorLinks) {
         const routeNames = data?.routeNames && typeof data.routeNames === "object" ? data.routeNames : {};
         const routeTypes = data?.routeTypes && typeof data.routeTypes === "object" ? data.routeTypes : {};
         const tripHeadsigns = data?.tripHeadsigns && typeof data.tripHeadsigns === "object" ? data.tripHeadsigns : {};
+        // Match live fleet numbers to the make/model already recorded in NZBTFD.
+        // Keep this lookup independent of the live feed so missing records never
+        // prevent vehicle positions from loading.
+        if (!fleetVehicleDetailsLoaded && !fleetVehicleDetailsLoading) {
+          fleetVehicleDetailsLoading = true;
+          try {
+            const { data: fleetRecords, error: fleetRecordsError } = await supabase
+              .from("fleet_records")
+              .select("fleet_number,vehicle_detail");
+            if (fleetRecordsError) throw fleetRecordsError;
+            for (const record of fleetRecords || []) {
+              const key = String(record.fleet_number || "").trim().toUpperCase().replace(/\\s+/g, "");
+              const detail = String(record.vehicle_detail || "").trim();
+              if (key && detail && !fleetVehicleDetailsByNumber.has(key)) {
+                fleetVehicleDetailsByNumber.set(key, detail);
+              }
+            }
+            fleetVehicleDetailsLoaded = true;
+          } catch (fleetRecordsError) {
+            console.warn("Unable to load recorded vehicle types:", fleetRecordsError);
+          } finally {
+            fleetVehicleDetailsLoading = false;
+          }
+        }
         const tripUpdateEntities = Array.isArray(tripUpdateFeed?.entity) ? tripUpdateFeed.entity : [];
         const tripUpdatesById = new Map();
         for (const entity of tripUpdateEntities) {
@@ -2227,6 +2265,8 @@ if (operatorLinks) {
           }
           if (christmasBusFleet.includes(label.toUpperCase())) christmasBusesSeen.add(label.toUpperCase());
           const labelName = usesTrainId ? "AT Train Vehicle ID" : "Fleet Number";
+          const fleetKey = String(label || "").trim().toUpperCase().replace(/\\s+/g, "");
+          const vehicleDetail = fleetVehicleDetailsByNumber.get(fleetKey) || "";
           const iconKey = "dot";
 
           let marker = markerById.get(id);
@@ -2547,6 +2587,7 @@ if (operatorLinks) {
             routeId,
             routeName: routeName || routeId,
             destination,
+            vehicleDetail,
             isRailRoute,
             stopStatus,
             scheduleStatus
