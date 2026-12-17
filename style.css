@@ -2016,6 +2016,13 @@ body:has(.settings-page) .settings-page {
   line-height: 1.4;
 }
 
+/* Keep the fleet number, route and destination prominent; make the longer
+   stop and timing details slightly smaller so they fit comfortably. */
+.live-vehicle-hover-info div:nth-of-type(n+3) {
+  font-size: 10px;
+  line-height: 1.35;
+}
+
 
 
 /* Current-location button positioned directly over the map */
