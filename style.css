@@ -2017,6 +2017,7 @@ body:has(.settings-page) .settings-page {
 }
 
 /* Live schedule status colours, shared by the hover and clicked vehicle cards. */
+.live-vehicle-status { font-weight: 900 !important; }
 .schedule-status-on-time { color: #15803d !important; }
 .schedule-status-early { color: #2563eb !important; }
 .schedule-status-late { color: #dc2626 !important; }
