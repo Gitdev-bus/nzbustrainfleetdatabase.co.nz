@@ -1831,10 +1831,10 @@ if (operatorLinks) {
             ? translatedParts.length === 1
               ? translatedParts[0]
               : translatedParts.slice(0, -1).join(", ") + " me " + translatedParts[translatedParts.length - 1]
-            : "Te Tūranga Pahi ki " + stopName;
-          name.textContent = maoriStopName + " – " + stopName;
+            : stopName;
           const id = document.createElement("div");
           const stopNumber = stopId.split("-")[0].match(/^\d{4}/)?.[0] || stopId.split("-")[0];
+          name.textContent = "Tūnga " + stopNumber + " – " + maoriStopName + " (" + stopName + ")";
           id.textContent = "Stop Number: " + stopNumber;
           popup.append(name, id);
           stopMarker.bindPopup(popup);
