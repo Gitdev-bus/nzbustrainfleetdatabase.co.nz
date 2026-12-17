@@ -21,6 +21,12 @@
     :root[data-theme="dark"] .operator-live-status{background:#293d46;color:#c6d5dc}
     :root[data-theme="dark"] .operator-live-status.is-live{background:#174a36;color:#a8edc4}
     @media(max-width:600px){#operatorLiveMap{height:260px}.operator-live-tracker{padding:14px}}
+    .operator-search-group{display:flex;align-items:stretch;gap:12px;min-width:0}
+    .operator-search-group input{flex:1;min-width:0;width:100%}
+    .operator-search-group #operatorEngineProblemsFilter{flex:none;min-height:54px;padding:0 18px;background:var(--operator-page-colour);border:1px solid var(--operator-page-colour);color:#fff;font-weight:800;white-space:nowrap}
+    .operator-search-group #operatorEngineProblemsFilter:hover{background:var(--operator-page-colour-dark);border-color:var(--operator-page-colour-dark);color:#fff}
+    @media(max-width:700px){.operator-search-group{flex-wrap:wrap}.operator-search-group input{flex-basis:100%}.operator-search-group #operatorEngineProblemsFilter{width:100%;min-height:48px}}
+
   </style>
   <script src="../theme.js" defer></script>
 </head>
@@ -48,8 +54,10 @@
     <span><strong>Fleet prefix: GB</strong></span>
   </div>
   <div class="operator-controls">
-    <input id="operatorSearch" type="search" placeholder="Search fleet number, category or vehicle type..." aria-label="Search Kinetic (Kinetic (Go Bus)) records">
-    <button class="button secondary" id="operatorEngineProblemsFilter" type="button" aria-pressed="false">Engine Problems</button>
+    <div class="operator-search-group">
+      <input id="operatorSearch" type="search" placeholder="Search fleet number, category or vehicle type..." aria-label="Search Kinetic (Kinetic (Go Bus)) records">
+      <button class="button secondary" id="operatorEngineProblemsFilter" type="button" aria-pressed="false">Engine Problems</button>
+    </div>
     <a href="../">← Back to main database</a>
   </div>
   <div id="operatorResults" class="results"></div>
