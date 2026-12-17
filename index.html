@@ -1938,7 +1938,8 @@ if (operatorLinks) {
           const namedPlaceTranslations = {
             "paradice ice skating": "Te Reti Kōpaka o Paradice",
             "botany super clinic": "Te Pokapū Mātanga o Botany",
-            "cockle bay school": "Te Kura Cockle Bay"
+            "cockle bay school": "Te Kura Cockle Bay",
+            "howick village": "Te Kāinga o Howick"
           };
           const translateStopPart = part => {
             const cleaned = part.trim().replace(/\s+/g, " ");
@@ -1952,6 +1953,8 @@ if (operatorLinks) {
             if (collegeMatch) return "Te Kura Tuarua o " + collegeMatch[1].trim();
             const shopsMatch = cleaned.match(/^(.+?)\s+Shops?$/i);
             if (shopsMatch) return "Ngā Toa o " + shopsMatch[1].trim();
+            const villageMatch = cleaned.match(/^(.+?)\s+Village$/i);
+            if (villageMatch) return "Te Kāinga o " + villageMatch[1].trim();
             const townCentreMatch = cleaned.match(/^(.+?)\s+Town Centre$/i);
             if (townCentreMatch) return "Te Pokapū Tāone o " + townCentreMatch[1].trim();
             const match = cleaned.match(/^(.+?)\s+(Street|St|Road|Rd|Avenue|Ave|Drive|Dr|Lane|Ln|Boulevard|Blvd|Place|Pl|Parade|Pde|Plaza|Park)$/i);
