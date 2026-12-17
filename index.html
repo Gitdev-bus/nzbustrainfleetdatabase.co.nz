@@ -1851,17 +1851,12 @@ if (operatorLinks) {
           if (matches.length !== 1) continue;
           const record = matches[0];
           addFleetVehicleDetail(key, {
-            vehicleDetail: [record.chassis, record.bodyBuilder].filter(Boolean).join(" - "),
+            // One concise vehicle description, using the source's year and chassis/model.
+            vehicleDetail: [record.year, record.chassis].filter(Boolean).join(" "),
             registration: record.registration || "",
             operator: record.operator || "",
             chassis: record.chassis || "",
-            bodyBuilder: record.bodyBuilder || "",
-            vin: record.vin || "",
-            bodyNumber: record.bodyNumber || "",
             year: record.year || "",
-            seating: record.seating || "",
-            livery: record.livery || "",
-            depot: record.depot || "",
             fleetListSource: record.source || ""
           }, true);
           matchedRecords++;
@@ -1875,17 +1870,11 @@ if (operatorLinks) {
           );
           if (!details) continue;
           Object.assign(marker._liveInfo, {
-            vehicleDetail: details.chassis || details.vehicleDetail || marker._liveInfo.vehicleDetail || "",
+            vehicleDetail: details.vehicleDetail || marker._liveInfo.vehicleDetail || "",
             registration: details.registration || marker._liveInfo.registration || "",
             operator: details.operator || marker._liveInfo.operator || "",
             chassis: details.chassis || marker._liveInfo.chassis || "",
-            bodyBuilder: details.bodyBuilder || marker._liveInfo.bodyBuilder || "",
-            year: details.year || marker._liveInfo.year || "",
-            seating: details.seating || marker._liveInfo.seating || "",
-            livery: details.livery || marker._liveInfo.livery || "",
-            depot: details.depot || marker._liveInfo.depot || "",
-            vin: details.vin || marker._liveInfo.vin || "",
-            bodyNumber: details.bodyNumber || marker._liveInfo.bodyNumber || ""
+            year: details.year || marker._liveInfo.year || ""
           });
           if (map._liveHoverMarker === marker && map._liveSharedHoverTooltip) {
             map._liveSharedHoverTooltip.setContent(makeHoverTooltip(marker._liveInfo));
@@ -2147,15 +2136,7 @@ if (operatorLinks) {
       const destination = info.destination || "";
       addInfo("Route", route || "Not available");
       if (destination) addInfo("Destination", destination);
-      if (info.registration) addInfo("Registration", info.registration);
-      if (info.operator) addInfo("Operator", info.operator);
-      addInfo("Vehicle Type", info.vehicleDetail || "Not recorded");
-      if (info.bodyBuilder) addInfo("Body Builder", info.bodyBuilder);
-      if (info.year) addInfo("Year", info.year);
-      if (info.seating) addInfo("Seating", info.seating);
-      if (info.livery) addInfo("Livery", info.livery);
-      if (info.depot) addInfo("Depot", info.depot);
-      if (info.bodyNumber) addInfo("Body Number", info.bodyNumber);
+      if (info.vehicleDetail) addInfo("Vehicle", info.vehicleDetail);
       if (!info.isRailRoute && info.stopStatus) addInfo("Stop status", info.stopStatus);
       addInfo("Status", info.scheduleStatus || "Status unavailable", getScheduleStatusClass(info.scheduleStatus));
       return popup;
@@ -2180,15 +2161,7 @@ if (operatorLinks) {
 
       addInfo("Route", info.routeName || info.routeId || "");
       if (info.destination) addInfo("Destination", info.destination);
-      if (info.registration) addInfo("Registration", info.registration);
-      if (info.operator) addInfo("Operator", info.operator);
-      addInfo("Vehicle Type", info.vehicleDetail || "Not recorded");
-      if (info.bodyBuilder) addInfo("Body Builder", info.bodyBuilder);
-      if (info.year) addInfo("Year", info.year);
-      if (info.seating) addInfo("Seating", info.seating);
-      if (info.livery) addInfo("Livery", info.livery);
-      if (info.depot) addInfo("Depot", info.depot);
-      if (info.bodyNumber) addInfo("Body Number", info.bodyNumber);
+      if (info.vehicleDetail) addInfo("Vehicle", info.vehicleDetail);
       if (!info.isRailRoute && info.stopStatus) addInfo("Stop status", info.stopStatus);
       addInfo("Status", info.scheduleStatus || "Status unavailable", getScheduleStatusClass(info.scheduleStatus));
       return content;
