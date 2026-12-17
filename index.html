@@ -1933,8 +1933,7 @@ if (operatorLinks) {
       addInfo("Route", route || "Not available");
       if (destination) addInfo("Destination", destination);
       if (!info.isRailRoute && info.stopStatus) addInfo("Stop status", info.stopStatus);
-      if (!info.isRailRoute && info.scheduleStatus) addInfo("Schedule", info.scheduleStatus);
-      if (!info.isRailRoute && info.scheduleStatus) addInfo("Schedule", info.scheduleStatus);
+      if (!info.isRailRoute) addInfo("Schedule", info.scheduleStatus || "Schedule status unavailable");
       return popup;
     }
 
@@ -1957,6 +1956,7 @@ if (operatorLinks) {
       addInfo("Route", info.routeName || info.routeId || "");
       if (info.destination) addInfo("Destination", info.destination);
       if (!info.isRailRoute && info.stopStatus) addInfo("Stop status", info.stopStatus);
+      if (!info.isRailRoute) addInfo("Schedule", info.scheduleStatus || "Schedule status unavailable");
       return content;
     }
 
@@ -2431,14 +2431,21 @@ if (operatorLinks) {
               const stopUpdates = tripUpdate.stop_time_update ?? tripUpdate.stopTimeUpdate ?? [];
               const currentStopIdForDelay = String(vehicle?.stop_id || "").trim();
               const matchingStopUpdate = Array.isArray(stopUpdates)
-                ? stopUpdates.find(update => String(update?.stop_id ?? "") === currentStopIdForDelay)
+                ? stopUpdates.find(update => String(update?.stop_id ?? "").trim() === currentStopIdForDelay)
                 : null;
-              const delayEvent = matchingStopUpdate?.departure ?? matchingStopUpdate?.arrival ??
-                (Array.isArray(stopUpdates) ? stopUpdates.find(update => update?.departure?.delay != null || update?.arrival?.delay != null)?.departure ??
-                  stopUpdates.find(update => update?.arrival?.delay != null)?.arrival : null);
+              // Prefer a delay for this vehicle's current stop. If that stop has
+              // no delay value, use the first stop update that actually supplies one.
+              const candidateEvents = [
+                matchingStopUpdate?.departure,
+                matchingStopUpdate?.arrival,
+                ...(Array.isArray(stopUpdates) ? stopUpdates.flatMap(update => [update?.departure, update?.arrival]) : [])
+              ];
+              const delayEvent = candidateEvents.find(event =>
+                event?.delay !== undefined && event?.delay !== null && Number.isFinite(Number(event.delay))
+              );
               const rawDelay = delayEvent?.delay ?? tripUpdate.delay;
               const delaySeconds = Number(rawDelay);
-              if (rawDelay != null && Number.isFinite(delaySeconds)) {
+              if (rawDelay !== undefined && rawDelay !== null && Number.isFinite(delaySeconds)) {
                 const delayMinutes = Math.round(Math.abs(delaySeconds) / 60);
                 if (Math.abs(delaySeconds) < 60) {
                   scheduleStatus = "On time";
