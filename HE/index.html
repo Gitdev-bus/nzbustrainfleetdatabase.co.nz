@@ -21,12 +21,6 @@
     :root[data-theme="dark"] .operator-live-status{background:#293d46;color:#c6d5dc}
     :root[data-theme="dark"] .operator-live-status.is-live{background:#174a36;color:#a8edc4}
     @media(max-width:600px){#operatorLiveMap{height:260px}.operator-live-tracker{padding:14px}}
-    .operator-search-group{display:flex;align-items:stretch;gap:12px;min-width:0}
-    .operator-search-group input{flex:1;min-width:0;width:100%}
-    .operator-search-group #operatorEngineProblemsFilter{flex:none;min-height:54px;padding:0 18px;background:var(--operator-page-colour);border:1px solid var(--operator-page-colour);color:#fff;font-weight:800;white-space:nowrap}
-    .operator-search-group #operatorEngineProblemsFilter:hover{background:var(--operator-page-colour-dark);border-color:var(--operator-page-colour-dark);color:#fff}
-    @media(max-width:700px){.operator-search-group{flex-wrap:wrap}.operator-search-group input{flex-basis:100%}.operator-search-group #operatorEngineProblemsFilter{width:100%;min-height:48px}}
-
   </style>
   <script src="../theme.js" defer></script>
 </head>
@@ -54,10 +48,7 @@
     <span><strong>Fleet prefix: HE</strong></span>
   </div>
   <div class="operator-controls">
-    <div class="operator-search-group">
       <input id="operatorSearch" type="search" placeholder="Search fleet number, category or vehicle type..." aria-label="Search Howick & Eastern records">
-      <button class="button secondary" id="operatorEngineProblemsFilter" type="button" aria-pressed="false">Engine Problems</button>
-    </div>
     <a href="../">← Back to main database</a>
   </div>
   <div id="operatorResults" class="results"></div>
@@ -306,16 +297,11 @@ function mergeFleetRecords(list) {
 
 records.splice(0, records.length, ...mergeFleetRecords(records));
 
-let showEngineProblemsOnly = false;
-const engineProblemsFilter = document.getElementById("operatorEngineProblemsFilter");
-
 function render() {
   const q = search.value.trim().toLowerCase();
   const filtered = records.filter(r => {
     const matchesSearch = `${r.fleet} ${r.category} ${r.detail}`.toLowerCase().includes(q);
-    const matchesEngineProblems = !showEngineProblemsOnly ||
-      r.categories.some(category => String(category).trim().toLowerCase() === "engine problems");
-    return matchesSearch && matchesEngineProblems;
+    return matchesSearch;
   });
 
   count.textContent = `${filtered.length} Record${filtered.length === 1 ? "" : "s"}`;
@@ -351,12 +337,6 @@ function render() {
 }
 
 search.addEventListener("input", render);
-engineProblemsFilter.addEventListener("click", () => {
-  showEngineProblemsOnly = !showEngineProblemsOnly;
-  engineProblemsFilter.setAttribute("aria-pressed", String(showEngineProblemsOnly));
-  engineProblemsFilter.textContent = showEngineProblemsOnly ? "Show All Records" : "Engine Problems";
-  render();
-});
 render();
 </script>
 
