@@ -1589,8 +1589,44 @@ if (operatorLinks) {
       touchZoom: true,
       bounceAtZoomLimits: false
     }).setView([-36.8485, 174.7633], 11);
-    // Keep clear, touch-friendly zoom buttons visible on the map.
-    L.control.zoom({ position: "topright" }).addTo(map);
+    // Keep clear, touch-friendly zoom buttons on the left side of the map.
+    L.control.zoom({ position: "topleft" }).addTo(map);
+
+    // Add a dedicated fullscreen toggle underneath the zoom controls.
+    const FullscreenControl = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        const button = L.DomUtil.create("button", "leaflet-control-fullscreen");
+        button.type = "button";
+        button.textContent = "⛶";
+        button.title = "View map fullscreen";
+        button.setAttribute("aria-label", "View map fullscreen");
+        button.setAttribute("aria-pressed", "false");
+        L.DomEvent.disableClickPropagation(button);
+        L.DomEvent.on(button, "click", () => {
+          const isFullscreen = document.fullscreenElement === mapEl || document.webkitFullscreenElement === mapEl;
+          if (isFullscreen) {
+            if (document.exitFullscreen) document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          } else {
+            const request = mapEl.requestFullscreen || mapEl.webkitRequestFullscreen;
+            if (request) request.call(mapEl);
+          }
+        });
+        const updateFullscreenButton = () => {
+          const active = document.fullscreenElement === mapEl || document.webkitFullscreenElement === mapEl;
+          button.textContent = active ? "⤢" : "⛶";
+          button.title = active ? "Exit fullscreen" : "View map fullscreen";
+          button.setAttribute("aria-label", button.title);
+          button.setAttribute("aria-pressed", String(active));
+          window.setTimeout(() => map.invalidateSize({ pan: false }), 100);
+        };
+        document.addEventListener("fullscreenchange", updateFullscreenButton);
+        document.addEventListener("webkitfullscreenchange", updateFullscreenButton);
+        return button;
+      }
+    });
+    new FullscreenControl().addTo(map);
     // OpenStreetMap raster tiles do not require an API key.
     // The dark option applies a filter to the same tiles, so both modes work
     // without a third-party basemap key.
