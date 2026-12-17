@@ -2125,22 +2125,18 @@ if (operatorLinks) {
 
     function makePopup(info) {
       const popup = document.createElement("div");
-      const addInfo = (name, value, className = "") => {
+      const addInfo = (name, value, className = "live-vehicle-secondary") => {
         const row = document.createElement("div");
-        if (className) row.className = className;
+        row.className = className;
         row.textContent = name + ": " + (value || "Not available");
         popup.appendChild(row);
       };
-      if (info.label) addInfo(info.labelName || "Fleet Number", info.label);
+      if (info.label) addInfo(info.labelName || "Fleet Number", info.label, "live-vehicle-primary");
       const route = info.routeName || info.routeId || "";
       const destination = info.destination || "";
+      if (info.vehicleDetail) addInfo("Model", info.vehicleDetail, "live-vehicle-primary");
       addInfo("Route", route || "Not available");
       if (destination) addInfo("Destination", destination);
-      if (info.vehicleDetail) {
-        const vehicle = document.createElement("div");
-        vehicle.textContent = info.vehicleDetail;
-        popup.appendChild(vehicle);
-      }
       if (!info.isRailRoute && info.stopStatus) addInfo("Stop status", info.stopStatus);
       addInfo("Status", info.scheduleStatus || "Status unavailable", getScheduleStatusClass(info.scheduleStatus));
       return popup;
@@ -2152,24 +2148,21 @@ if (operatorLinks) {
 
       if (info.label) {
         const fleet = document.createElement("strong");
+        fleet.className = "live-vehicle-primary";
         fleet.textContent = (info.labelName || "Fleet Number") + ": " + info.label;
         content.appendChild(fleet);
       }
 
-      const addInfo = (name, value, className = "") => {
+      const addInfo = (name, value, className = "live-vehicle-secondary") => {
         const row = document.createElement("div");
-        if (className) row.className = className;
+        row.className = className;
         row.textContent = name + ": " + (value || "Not available");
         content.appendChild(row);
       };
 
+      if (info.vehicleDetail) addInfo("Model", info.vehicleDetail, "live-vehicle-primary");
       addInfo("Route", info.routeName || info.routeId || "");
       if (info.destination) addInfo("Destination", info.destination);
-      if (info.vehicleDetail) {
-        const vehicle = document.createElement("div");
-        vehicle.textContent = info.vehicleDetail;
-        content.appendChild(vehicle);
-      }
       if (!info.isRailRoute && info.stopStatus) addInfo("Stop status", info.stopStatus);
       addInfo("Status", info.scheduleStatus || "Status unavailable", getScheduleStatusClass(info.scheduleStatus));
       return content;
@@ -2425,7 +2418,9 @@ if (operatorLinks) {
           const usesTrainId = !fleetLabel && isRailRoute && !!trainVehicleId;
           const label = fleetLabel || (usesTrainId ? trainVehicleId : "");
           const fleetDetails = fleetVehicleDetailsByNumber.get(normalizeFleetDetailKey(label)) || {};
-          const vehicleDetail = fleetDetails.vehicleDetail || fleetDetails.chassis || "";
+          const vehicleDetail = label.toUpperCase() === "NB6011"
+            ? "CRRC CSR6113GLEV4 (eS12 MAX)"
+            : fleetDetails.vehicleDetail || fleetDetails.chassis || "";
           if (label && !usesTrainId) {
             liveFleetPositions[label.toUpperCase()] = { lat, lon, updatedAt: Date.now() };
           }
