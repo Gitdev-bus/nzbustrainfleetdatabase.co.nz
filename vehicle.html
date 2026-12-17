@@ -130,6 +130,7 @@
     }
   </style>
   <script src="./theme.js" defer></script>
+  <script type="module" src="./auth-nav.js?v=2"></script>
 </head>
 <body>
 <header class="hero">
@@ -165,7 +166,6 @@
     <div class="vehicle-actions" id="vehicleActions" hidden>
       <a class="vehicle-primary" id="changeLink" href="#">Submit a Change Request</a>
       <button class="vehicle-secondary" id="saveVehicleButton" type="button" style="border-radius:10px;padding:12px 18px;font:inherit;font-weight:800;cursor:pointer">Save Vehicle</button>
-      <a class="vehicle-secondary" id="returnLink" href="https://gitdev-bus.github.io/nzbustrainfleetdatabase.com/#database">Return to Fleet Database</a>
     </div>
     <span id="saveVehicleMessage" class="vehicle-message" role="status"></span>
     <p class="vehicle-message" id="vehicleMessage" role="status">Please wait while this record is loaded.</p>
