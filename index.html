@@ -1822,13 +1822,15 @@ if (operatorLinks) {
       .catch(error => console.warn("Unable to load live-map vehicle details:", error));
     // Load the six Australian Bus Fleet Lists through the cached Supabase lookup.
     // The lookup only enriches clicked live-map vehicles; it never controls positions or routes.
+    // Source fleet numbers do not all use the same prefix format.
+    // Kinetic's list already distinguishes G and NB fleets: only G numbers
+    // need the GB alias used by NZBTFD. Never alias a Kinetic G number to NB.
     const fleetListSourcePrefixes = {
-      KNZ: ["GB", "G", "NB"],
-      RIT: ["RT"],
-      TZT: ["TR"],
-      HOW: ["HE"],
-      WAI: ["WB"],
-      BAY: ["BA"]
+      RIT: "RT",
+      TZT: "TR",
+      HOW: "HE",
+      WAI: "WB",
+      BAY: "BA"
     };
     const loadAustralianFleetListDetails = async () => {
       try {
@@ -1847,9 +1849,13 @@ if (operatorLinks) {
           const rawFleet = String(record.fleetNumber || "").trim();
           if (!rawFleet) continue;
           addCandidate(rawFleet, record);
-          const sourcePrefixes = fleetListSourcePrefixes[record.source] || [];
           const numberPart = rawFleet.replace(/^[A-Z]+/i, "");
-          for (const prefix of sourcePrefixes) addCandidate(prefix + numberPart, record);
+          if (record.source === "KNZ") {
+            if (/^G\\d/i.test(rawFleet)) addCandidate("GB" + numberPart, record);
+          } else {
+            const prefix = fleetListSourcePrefixes[record.source];
+            if (prefix && /^\\d+$/.test(rawFleet)) addCandidate(prefix + numberPart, record);
+          }
         }
         let matchedRecords = 0;
         for (const [key, matches] of candidates) {
