@@ -26,6 +26,9 @@
     .account-field input:focus { border-color:#087a8f; box-shadow:0 0 0 2px rgba(8,122,143,.13); }
     .account-submit { width:100%; border:0; border-radius:999px; background:#087a8f; color:#fff; padding:14px 20px; font-size:15px; font-weight:750; cursor:pointer; margin-top:5px; }
     .account-submit:disabled { cursor:wait; opacity:.65; }
+    .account-resend { width:100%; border:1px solid #087a8f; border-radius:999px; background:#fff; color:#087a8f; padding:12px 18px; font-size:14px; font-weight:750; cursor:pointer; margin-top:12px; }
+    .account-resend:disabled { cursor:wait; opacity:.65; }
+    .account-resend[hidden] { display:none; }
     .account-divider { display:flex; align-items:center; gap:12px; color:#777; font-size:12px; margin:22px 0; }
     .account-divider:before,.account-divider:after { content:""; height:1px; background:#e3e3e3; flex:1; }
     .account-switch { text-align:center; color:#555; font-size:14px; margin:22px 0 0; }
@@ -79,6 +82,7 @@
       <button class="account-submit" id="signup-submit" type="submit">Create account</button>
     </form>
     <p class="account-notice" id="signup-message" role="status" aria-live="polite"></p>
+    <button class="account-resend" id="signup-resend" type="button" hidden>Resend confirmation email</button>
     <div class="account-divider">MEMBERSHIP</div>
     <p class="account-switch">Already have an account? <a href="../sign-in/">Log in</a></p>
     <a class="account-back" href="../">← Back to the fleet database</a>
@@ -100,11 +104,37 @@
   const form = document.getElementById("signup-form");
   const button = document.getElementById("signup-submit");
   const message = document.getElementById("signup-message");
+  const resendButton = document.getElementById("signup-resend");
+  let pendingConfirmationEmail = "";
+
+  resendButton.addEventListener("click", async () => {
+    if (!pendingConfirmationEmail) return;
+    resendButton.disabled = true;
+    resendButton.textContent = "Sending…";
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: pendingConfirmationEmail,
+        options: {
+          emailRedirectTo: "https://gitdev-bus.github.io/nzbustrainfleetdatabase.com/sign-in/"
+        }
+      });
+      if (error) throw error;
+      message.textContent = "A new confirmation email has been requested. Check your inbox and spam folder.";
+    } catch (error) {
+      message.textContent = error.message || "We couldn't resend the confirmation email. Please try again later.";
+    } finally {
+      resendButton.disabled = false;
+      resendButton.textContent = "Resend confirmation email";
+    }
+  });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     message.textContent = "";
     const email = document.getElementById("signup-email").value.trim();
+    pendingConfirmationEmail = email;
+    resendButton.hidden = true;
     const username = document.getElementById("signup-username").value.trim();
     const password = document.getElementById("signup-password").value;
     const confirm = document.getElementById("signup-confirm").value;
@@ -135,7 +165,8 @@
         message.textContent = "Your account is ready. Opening your dashboard…";
         window.setTimeout(() => window.location.replace("../account/"), 700);
       } else {
-        message.textContent = "Almost there! Check your email for the confirmation link to finish creating your account.";
+        message.textContent = "Almost there! Check your email for the confirmation link to finish creating your account. If it doesn't arrive, use the button below to request another.";
+        resendButton.hidden = false;
         form.reset();
       }
     } catch (error) {
