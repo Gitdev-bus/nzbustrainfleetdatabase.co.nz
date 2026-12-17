@@ -2170,7 +2170,7 @@ if (operatorLinks) {
       addInfo("Route", info.routeName || info.routeId || "");
       if (info.destination) addInfo("Destination", info.destination);
       if (!info.isRailRoute && info.stopStatus) addInfo("Stop status", info.stopStatus);
-      addInfo("Status", info.scheduleStatus || "Status unavailable", getScheduleStatusClass(info.scheduleStatus));
+      addInfo("Status", info.scheduleStatus || "Status unavailable", "live-vehicle-status " + getScheduleStatusClass(info.scheduleStatus));
       return content;
     }
 
