@@ -1040,6 +1040,11 @@ const categoryNames = [
   "Engine Problems",
   "Glitching Mobitec Displays (REAR)",
   "Non Functional Mobitec Displays (REAR)"
+  {"fleet":"HE501","category":"Engine Problems","detail":"2016 Alexander Dennis Enviro500 MMC - Kiwi Bus Builders","rego":"JPH48","notes":"VIN: SFD66DJR5FGTN4401"},
+  {"fleet":"HE507","category":"Engine Problems","detail":"2016 Alexander Dennis Enviro500 MMC - Kiwi Bus Builders","rego":"JRM165","notes":"VIN: SFD66DJR5FGTN4407"},
+  {"fleet":"HE510","category":"Engine Problems","detail":"2016 Alexander Dennis Enviro500 MMC - Kiwi Bus Builders","rego":"JYS382","notes":"VIN: SFD66DJR5FGTN4409"},
+  {"fleet":"HE514","category":"Engine Problems","detail":"2016 Alexander Dennis Enviro500 MMC - Kiwi Bus Builders","rego":"JZJ824","notes":"VIN: SFD66DJR5FMTN5087"},
+  {"fleet":"HE505","category":"Engine Problems","detail":"2016 Alexander Dennis Enviro500 MMC - Kiwi Bus / ADL","rego":"JQU706"},
 ];
 
 const typeCards = [
@@ -1702,7 +1707,6 @@ if (operatorLinks) {
         "paradice ice skating": "Te Reti Kōpaka o Paradice",
         "botany super clinic": "Te Pokapū Mātanga o Botany",
         "cockle bay school": "Te Kura Cockle Bay",
-        "howick village": "Te Kāinga o Howick",
         "howick village": "Te Kāinga o Howick"
       };
       const translatePart = part => {
@@ -1716,6 +1720,8 @@ if (operatorLinks) {
         if (match) return "Te Kura Tuarua o " + match[1].trim();
         match = cleaned.match(/^(.+?)\s+Shops?$/i);
         if (match) return "Ngā Toa o " + match[1].trim();
+        match = cleaned.match(/^(.+?)\\s+Village$/i);
+        if (match) return "Te Kāinga o " + match[1].trim();
         match = cleaned.match(/^(.+?)\s+Town Centre$/i);
         if (match) return "Te Pokapū Tāone o " + match[1].trim();
         match = cleaned.match(/^(.+?)\s+(Street|St|Road|Rd|Avenue|Ave|Drive|Dr|Lane|Ln|Boulevard|Blvd|Place|Pl|Parade|Pde|Plaza|Park)$/i);
