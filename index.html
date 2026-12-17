@@ -1811,6 +1811,8 @@ if (operatorLinks) {
             if (namedTranslation) return namedTranslation;
             const collegeMatch = cleaned.match(/^(.+?)\s+College$/i);
             if (collegeMatch) return "Te Kura Tuarua o " + collegeMatch[1].trim();
+            const shopsMatch = cleaned.match(/^(.+?)\s+Shops?$/i);
+            if (shopsMatch) return "Ngā Toa o " + shopsMatch[1].trim();
             const townCentreMatch = cleaned.match(/^(.+?)\s+Town Centre$/i);
             if (townCentreMatch) return "Te Pokapū Tāone o " + townCentreMatch[1].trim();
             const match = cleaned.match(/^(.+?)\s+(Street|St|Road|Rd|Avenue|Ave|Drive|Dr|Lane|Ln|Boulevard|Blvd|Place|Pl|Parade|Pde|Plaza|Park)$/i);
