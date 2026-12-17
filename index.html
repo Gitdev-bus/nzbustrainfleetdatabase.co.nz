@@ -2381,8 +2381,8 @@ if (operatorLinks) {
           let stopStatus = "";
           if (!isRailRoute) {
             const currentStopId = String(vehicle?.stop_id || "").trim();
-            const currentStop = busStopDataById.get(currentStopId);
-            const currentStopName = String(
+            let currentStop = busStopDataById.get(currentStopId) || null;
+            let currentStopName = String(
               currentStop?.stop_name || stopNames[currentStopId] || ""
             ).trim();
             const currentStatus = vehicle?.current_status;
@@ -2390,20 +2390,43 @@ if (operatorLinks) {
             const isStoppedAt = currentStatus === 1 || currentStatusText === "STOPPED_AT";
             const isIncomingAt = currentStatus === 0 || currentStatusText === "INCOMING_AT";
             const isInTransitTo = currentStatus === 2 || currentStatusText === "IN_TRANSIT_TO";
-            let distanceToStop = Infinity;
-            if (currentStop) {
-              const stopLat = Number(currentStop.stop_lat);
-              const stopLon = Number(currentStop.stop_lon);
-              if (Number.isFinite(stopLat) && Number.isFinite(stopLon)) {
-                const toRad = value => value * Math.PI / 180;
-                const dLat = toRad(stopLat - lat);
-                const dLon = toRad(stopLon - lon);
-                const a = Math.sin(dLat / 2) ** 2 +
-                  Math.cos(toRad(lat)) * Math.cos(toRad(stopLat)) *
-                  Math.sin(dLon / 2) ** 2;
-                distanceToStop = 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            const toRad = value => value * Math.PI / 180;
+            const getStopDistance = stop => {
+              const stopLat = Number(stop?.stop_lat);
+              const stopLon = Number(stop?.stop_lon);
+              if (!Number.isFinite(stopLat) || !Number.isFinite(stopLon)) return Infinity;
+              const dLat = toRad(stopLat - lat);
+              const dLon = toRad(stopLon - lon);
+              const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(toRad(lat)) * Math.cos(toRad(stopLat)) *
+                Math.sin(dLon / 2) ** 2;
+              return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            };
+            let distanceToStop = currentStop ? getStopDistance(currentStop) : Infinity;
+
+            // Some AT vehicle records omit stop_id. Fall back to the closest
+            // mapped bus stop so the live map can still show a useful distance.
+            if (!Number.isFinite(distanceToStop) || !currentStopName) {
+              let nearestStop = null;
+              let nearestDistance = Infinity;
+              for (const stop of busStopsData) {
+                const stopLat = Number(stop?.stop_lat);
+                const stopLon = Number(stop?.stop_lon);
+                if (!Number.isFinite(stopLat) || !Number.isFinite(stopLon)) continue;
+                if (Math.abs(stopLat - lat) > 0.006 || Math.abs(stopLon - lon) > 0.009) continue;
+                const distance = getStopDistance(stop);
+                if (distance < nearestDistance) {
+                  nearestDistance = distance;
+                  nearestStop = stop;
+                }
+              }
+              if (nearestStop && nearestDistance < distanceToStop) {
+                currentStop = nearestStop;
+                currentStopName = String(nearestStop.stop_name || "").trim();
+                distanceToStop = nearestDistance;
               }
             }
+
             const namedStop = currentStopName ? " " + currentStopName : "";
             if (Number.isFinite(distanceToStop) && currentStopName) {
               if (isStoppedAt || distanceToStop <= 10) {
