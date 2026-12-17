@@ -3288,3 +3288,40 @@ body:has(.settings-page) .settings-page {
     font-size: 28px;
   }
 }
+
+
+/* Fullscreen control sits directly below the left-side zoom buttons. */
+#live-vehicle-map .leaflet-control-fullscreen {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  color: #075467;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .28);
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+#live-vehicle-map .leaflet-control-fullscreen:hover {
+  color: #0b1f33;
+  background: #eaf5f6;
+}
+#live-vehicle-map:fullscreen,
+#live-vehicle-map:-webkit-full-screen {
+  width: 100%;
+  height: 100%;
+  background: #fff;
+}
+@media (max-width: 700px), (pointer: coarse) {
+  #live-vehicle-map .leaflet-control-fullscreen {
+    width: 48px;
+    height: 48px;
+    font-size: 27px;
+  }
+}
