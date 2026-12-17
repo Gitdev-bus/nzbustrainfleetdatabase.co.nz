@@ -26,6 +26,8 @@
     .account-field input:focus { border-color:#087a8f; box-shadow:0 0 0 2px rgba(8,122,143,.13); }
     .account-submit { width:100%; border:0; border-radius:999px; background:#087a8f; color:#fff; padding:14px 20px; font-size:15px; font-weight:750; cursor:pointer; opacity:1; margin-top:5px; }
     .account-submit:disabled { cursor:wait; opacity:.65; }
+    .account-resend { width:100%; border:1px solid #087a8f; border-radius:999px; background:#fff; color:#087a8f; padding:12px 18px; font-size:14px; font-weight:750; cursor:pointer; margin-top:12px; }
+    .account-resend:disabled { cursor:wait; opacity:.65; }
     .account-divider { display:flex; align-items:center; gap:12px; color:#777; font-size:12px; margin:22px 0; }
     .account-divider:before,.account-divider:after { content:""; height:1px; background:#e3e3e3; flex:1; }
     .account-switch { text-align:center; color:#555; font-size:14px; margin:22px 0 0; }
@@ -70,6 +72,7 @@
       </div>
       <button class="account-submit" id="signin-submit" type="submit">Log in</button>
     </form>
+    <button class="account-resend" id="signin-resend" type="button">Resend confirmation email</button>
     <p class="account-notice" id="signin-message" role="status" aria-live="polite"></p>
     <div class="account-divider">MEMBERSHIP</div>
     <p class="account-switch">Don't have an account? <a href="../sign-up/">Sign up</a></p>
@@ -92,6 +95,36 @@
   const form = document.getElementById("signin-form");
   const button = document.getElementById("signin-submit");
   const message = document.getElementById("signin-message");
+  const resendButton = document.getElementById("signin-resend");
+
+  resendButton.addEventListener("click", async () => {
+    const email = document.getElementById("signin-email").value.trim();
+    if (!email) {
+      message.textContent = "Enter your email address first, then request a new confirmation email.";
+      document.getElementById("signin-email").focus();
+      return;
+    }
+
+    resendButton.disabled = true;
+    resendButton.textContent = "Sending…";
+    message.textContent = "";
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email,
+        options: {
+          emailRedirectTo: "https://gitdev-bus.github.io/nzbustrainfleetdatabase.com/sign-in/"
+        }
+      });
+      if (error) throw error;
+      message.textContent = "A new confirmation email has been requested. Check your inbox and spam folder.";
+    } catch (error) {
+      message.textContent = error.message || "We couldn't resend the confirmation email. Please try again later.";
+    } finally {
+      resendButton.disabled = false;
+      resendButton.textContent = "Resend confirmation email";
+    }
+  });
 
   // Supabase processes the confirmation tokens in the URL when this client
   // starts. Check the resulting session and show a clear confirmation result.
@@ -136,9 +169,16 @@
         email: document.getElementById("signin-email").value.trim(),
         password: document.getElementById("signin-password").value
       });
-      if (error) throw error;
-      message.textContent = "Signed in successfully. Opening your account…";
-      window.setTimeout(() => window.location.replace("../account/"), 500);
+      if (error) {
+        if (/email not confirmed/i.test(error.message || "")) {
+          message.textContent = "Your email address hasn't been confirmed yet. Use the button below to request a new confirmation email.";
+        } else {
+          throw error;
+        }
+      } else {
+        message.textContent = "Signed in successfully. Opening your account…";
+        window.setTimeout(() => window.location.replace("../account/"), 500);
+      }
     } catch (error) {
       message.textContent = error.message || "We couldn't sign you in. Please check your details and try again.";
     } finally {
