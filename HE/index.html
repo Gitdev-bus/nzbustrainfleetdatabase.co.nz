@@ -239,7 +239,7 @@ const records = [
   {"fleet":"HE507","category":"Engine Problems","detail":"2016 Alexander Dennis Enviro500 MMC - Kiwi Bus Builders","rego":"JRM165","notes":"VIN: SFD66DJR5FGTN4407"},
   {"fleet":"HE510","category":"Engine Problems","detail":"2016 Alexander Dennis Enviro500 MMC - Kiwi Bus Builders","rego":"JYS382","notes":"VIN: SFD66DJR5FGTN4409"},
   {"fleet":"HE514","category":"Engine Problems","detail":"2016 Alexander Dennis Enviro500 MMC - Kiwi Bus Builders","rego":"JZJ824","notes":"VIN: SFD66DJR5FMTN5087"},
-  {"fleet":"HE505","category":"Engine Problems","detail":"2016 Alexander Dennis Enviro500 MMC - Kiwi Bus / ADL","rego":"JQU706"},
+
 ];
 
 records.sort((a, b) => {
@@ -308,6 +308,7 @@ function render() {
 
   results.innerHTML = filtered.map(r => {
     const types = [...new Set(r.categories.map(category => {
+      if (/engine/i.test(category)) return "ENGINE PROBLEMS";
       if (/Hanover|Mobitec/i.test(category)) return "DISPLAY";
       if (/Audio/i.test(category)) return "AUDIO";
       if (/Refurbished/i.test(category)) return "REFURBISHMENT";
