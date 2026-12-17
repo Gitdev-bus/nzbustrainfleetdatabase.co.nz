@@ -475,7 +475,6 @@
   <option value="15">Glitching Mobitec Displays (REAR)</option>
   <option value="16">Non Functional Mobitec Displays (REAR)</option>
 </select>
-      <button id="engineProblemsQuickFilter" class="button secondary" type="button">Engine Problems</button>
     </div>
   </div>
 
@@ -1470,13 +1469,6 @@ window.addEventListener("nzbftd-live-positions-updated", updateVehicleLiveStatus
 
 search.addEventListener("input", render);
 category.addEventListener("change", render);
-document.getElementById("engineProblemsQuickFilter").addEventListener("click", () => {
-  const engineOption = [...category.options].find(option =>
-    option.textContent.trim().toLowerCase() === "engine problems"
-  );
-  if (engineOption) category.value = engineOption.value;
-  render();
-});
 
 // Clear filters.
 
