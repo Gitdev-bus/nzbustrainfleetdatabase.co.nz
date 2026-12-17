@@ -68,6 +68,14 @@
     .account-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:stretch; }
     [hidden] { display:none !important; }
     .account-panel[hidden] { display:none !important; }
+    /* Admin-only dashboard areas must never appear for ordinary accounts,
+       even if another account-panel display rule or script changes visibility. */
+    body:not(.nzbftfd-admin) #adminInboxPanel,
+    body:not(.nzbftfd-admin) #broadcastComposerPanel,
+    body:not(.nzbftfd-admin) #adminManagerPanel,
+    body:not(.nzbftfd-admin) #addFleetRecordPanel {
+      display:none !important;
+    }
     .account-panel {
       background:
         radial-gradient(ellipse at 100% 0%, rgba(16,160,167,.055), transparent 42%),
@@ -733,6 +741,8 @@
     const isOwner=currentUser.id==="1000fefa-309f-46a1-9fe9-a534538ca0d1";
     const {data:adminRecord,error:adminLookupError}=await supabase.from("admin_users").select("*").eq("user_id",currentUser.id).maybeSingle();
     const permissions=isOwner?{can_view_fleet_records:true,can_add_fleet_records:true,can_edit_fleet_records:true,can_delete_fleet_records:true,can_verify_fleet_records:true,can_bulk_import:true,can_view_history:true,can_manage_inbox:true,can_send_messages:true}:adminRecord||{};
+    const hasAdminAccess=isOwner||(!adminLookupError&&!!adminRecord&&Object.values(adminRecord).some((value)=>value===true));
+    document.body.classList.toggle("nzbftfd-admin",hasAdminAccess);
     window.NZBTFD_ADMIN_PERMISSIONS=permissions;
     const canAccessFleetList=!!(permissions.can_view_fleet_records||permissions.can_edit_fleet_records||permissions.can_delete_fleet_records||permissions.can_verify_fleet_records);
     if(!adminLookupError&&adminRecord?.can_manage_inbox||isOwner)$("adminInboxPanel").hidden=false;
