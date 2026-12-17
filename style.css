@@ -3253,3 +3253,38 @@ body:has(.settings-page) .settings-page {
     box-sizing: border-box;
   }
 }
+
+
+/* Clear, touch-friendly live map zoom controls. */
+#live-vehicle-map .leaflet-control-zoom {
+  border: 0 !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .28) !important;
+}
+#live-vehicle-map .leaflet-control-zoom a {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  line-height: 1;
+  color: #075467;
+  background: #fff;
+  font-size: 26px;
+  font-weight: 700;
+  text-decoration: none;
+}
+#live-vehicle-map .leaflet-control-zoom a:hover {
+  background: #eaf5f6;
+  color: #0b1f33;
+}
+#live-vehicle-map .leaflet-control-zoom-in {
+  border-bottom: 1px solid #d7e0e5 !important;
+}
+@media (max-width: 700px), (pointer: coarse) {
+  #live-vehicle-map .leaflet-control-zoom a {
+    width: 48px;
+    height: 48px;
+    font-size: 28px;
+  }
+}
