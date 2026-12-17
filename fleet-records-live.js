@@ -30,7 +30,7 @@ const makeDetailUrl = row => {
   return rootPrefix + "vehicle.html?" + params.toString();
 };
 const makeTypes = category => {
-  if (/engine/i.test(category)) return "ENGINE";
+  if (/engine/i.test(category)) return "Engine Problems";
   if (/(problem|fault|defect|broken|non.?functional|glitch)/i.test(category)) return "FAULT";
   if (/Hanover|Mobitec/i.test(category)) return "DISPLAY";
   if (/Audio/i.test(category)) return "AUDIO";
@@ -76,7 +76,7 @@ function operatorPage(records) {
   const prefixSet = segment === "AT" ? ["AM","AT"] : [segment];
   const matching = records.filter(row => {
     const prefix = classify(row);
-    const typeOk = segment === "AT" ? row.vehicle_type === "train" : row.vehicle_type === "bus";
+    const typeOk = segment === "AT" ? row.vehicle_type === "train" : row.vehicle_type !== "train";
     return typeOk && prefixSet.includes(prefix);
   }).sort((a,b) => {
     const na = Number((String(a.fleet_number).match(/\d+/) || ["0"])[0]);
