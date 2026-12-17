@@ -1810,6 +1810,69 @@ if (operatorLinks) {
         }
       })
       .catch(error => console.warn("Unable to load live-map vehicle details:", error));
+    // Load the six Australian Bus Fleet Lists through the cached Supabase lookup.
+    // The lookup only enriches clicked live-map vehicles; it never controls positions or routes.
+    const fleetListSourcePrefixes = {
+      KNZ: ["GB", "G", "NB"],
+      RIT: ["RT"],
+      TZT: ["TR"],
+      HOW: ["HE"],
+      WAI: ["WB"],
+      BAY: ["BA"]
+    };
+    const loadAustralianFleetListDetails = async () => {
+      try {
+        const { data, error } = await supabase.functions.invoke("fleet-list-details");
+        if (error) throw error;
+        if (!Array.isArray(data?.records)) throw new Error("Fleet list response did not contain records");
+        const candidates = new Map();
+        const addCandidate = (key, record) => {
+          const normalized = normalizeFleetDetailKey(key);
+          if (!normalized) return;
+          const existing = candidates.get(normalized) || [];
+          existing.push(record);
+          candidates.set(normalized, existing);
+        };
+        for (const record of data.records) {
+          const rawFleet = String(record.fleetNumber || "").trim();
+          if (!rawFleet) continue;
+          addCandidate(rawFleet, record);
+          const sourcePrefixes = fleetListSourcePrefixes[record.source] || [];
+          const numberPart = rawFleet.replace(/^[A-Z]+/i, "");
+          for (const prefix of sourcePrefixes) addCandidate(prefix + numberPart, record);
+        }
+        let matchedRecords = 0;
+        for (const [key, matches] of candidates) {
+          // Never guess when a fleet number is duplicated in a source list.
+          if (matches.length !== 1) continue;
+          const record = matches[0];
+          addFleetVehicleDetail(key, {
+            vehicleDetail: [record.chassis, record.bodyBuilder].filter(Boolean).join(" - "),
+            registration: record.registration || "",
+            operator: record.operator || "",
+            chassis: record.chassis || "",
+            bodyBuilder: record.bodyBuilder || "",
+            vin: record.vin || "",
+            bodyNumber: record.bodyNumber || "",
+            year: record.year || "",
+            seating: record.seating || "",
+            livery: record.livery || "",
+            depot: record.depot || "",
+            fleetListSource: record.source || ""
+          }, true);
+          matchedRecords++;
+        }
+        console.info("Loaded Australian fleet-list details for live map:", {
+          sourceLists: data.sources || [],
+          uniqueFleetKeys: matchedRecords,
+          updatedAt: data.updatedAt || ""
+        });
+      } catch (error) {
+        console.warn("Unable to load Australian fleet-list details for live map:", error);
+      }
+    };
+    loadAustralianFleetListDetails();
+
     const refreshButton = document.getElementById("live-map-refresh");
     let userLocationMarker = null;
 
@@ -2051,7 +2114,17 @@ if (operatorLinks) {
       const destination = info.destination || "";
       addInfo("Route", route || "Not available");
       if (destination) addInfo("Destination", destination);
+      if (info.registration) addInfo("Registration", info.registration);
+      if (info.operator) addInfo("Operator", info.operator);
       addInfo("Vehicle Type", info.vehicleDetail || "Not recorded");
+      if (info.bodyBuilder) addInfo("Body Builder", info.bodyBuilder);
+      if (info.year) addInfo("Year", info.year);
+      if (info.seating) addInfo("Seating", info.seating);
+      if (info.livery) addInfo("Livery", info.livery);
+      if (info.depot) addInfo("Depot", info.depot);
+      if (info.vin) addInfo("VIN", info.vin);
+      if (info.bodyNumber) addInfo("Body Number", info.bodyNumber);
+      if (info.chassis && info.chassis !== info.vehicleDetail) addInfo("Chassis", info.chassis);
       if (!info.isRailRoute && info.stopStatus) addInfo("Stop status", info.stopStatus);
       addInfo("Status", info.scheduleStatus || "Status unavailable", getScheduleStatusClass(info.scheduleStatus));
       return popup;
@@ -2079,6 +2152,13 @@ if (operatorLinks) {
       if (info.registration) addInfo("Registration", info.registration);
       if (info.operator) addInfo("Operator", info.operator);
       addInfo("Vehicle Type", info.vehicleDetail || "Not recorded");
+      if (info.bodyBuilder) addInfo("Body Builder", info.bodyBuilder);
+      if (info.year) addInfo("Year", info.year);
+      if (info.seating) addInfo("Seating", info.seating);
+      if (info.livery) addInfo("Livery", info.livery);
+      if (info.depot) addInfo("Depot", info.depot);
+      if (info.vin) addInfo("VIN", info.vin);
+      if (info.bodyNumber) addInfo("Body Number", info.bodyNumber);
       if (info.chassis && info.chassis !== info.vehicleDetail) addInfo("Chassis", info.chassis);
       if (!info.isRailRoute && info.stopStatus) addInfo("Stop status", info.stopStatus);
       addInfo("Status", info.scheduleStatus || "Status unavailable", getScheduleStatusClass(info.scheduleStatus));
@@ -2716,6 +2796,13 @@ if (operatorLinks) {
             registration: fleetDetails.registration || "",
             operator: fleetDetails.operator || "",
             chassis: fleetDetails.chassis || "",
+            bodyBuilder: fleetDetails.bodyBuilder || "",
+            year: fleetDetails.year || "",
+            seating: fleetDetails.seating || "",
+            livery: fleetDetails.livery || "",
+            depot: fleetDetails.depot || "",
+            vin: fleetDetails.vin || "",
+            bodyNumber: fleetDetails.bodyNumber || "",
             isRailRoute,
             stopStatus,
             scheduleStatus
