@@ -2767,15 +2767,8 @@ if (operatorLinks) {
       
     }
 
-    // Refresh once after a zoom gesture so fleet labels appear/disappear
-    // immediately at the correct zoom level, without waiting for the 30s poll.
-    let zoomRefreshTimer = null;
-    map.on("zoomend", () => {
-      window.clearTimeout(zoomRefreshTimer);
-      zoomRefreshTimer = window.setTimeout(() => {
-        if (!document.hidden) refreshVehicles();
-      }, 150);
-    });
+    // Avoid another full live-feed request every time the user zooms.
+    // Fleet labels are refreshed on the regular vehicle poll instead.
 
     findButton?.addEventListener("click", findLiveVehicle);
     findInput?.addEventListener("keydown", event => {
@@ -2790,7 +2783,7 @@ if (operatorLinks) {
     // Avoid background polling while the tab is hidden; refresh as soon as it is visible again.
     window.setInterval(() => {
       if (!document.hidden) refreshVehicles();
-    }, 10000);
+    }, 20000);
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
         map.invalidateSize({ pan: false });
