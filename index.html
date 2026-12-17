@@ -1862,6 +1862,35 @@ if (operatorLinks) {
           }, true);
           matchedRecords++;
         }
+        // Apply newly loaded details to markers that were already on the map.
+        // The live feed may have created them before the fleet-list request finished.
+        for (const marker of markerById.values()) {
+          if (!marker?._liveInfo?.label) continue;
+          const details = fleetVehicleDetailsByNumber.get(
+            normalizeFleetDetailKey(marker._liveInfo.label)
+          );
+          if (!details) continue;
+          Object.assign(marker._liveInfo, {
+            vehicleDetail: details.chassis || details.vehicleDetail || marker._liveInfo.vehicleDetail || "",
+            registration: details.registration || marker._liveInfo.registration || "",
+            operator: details.operator || marker._liveInfo.operator || "",
+            chassis: details.chassis || marker._liveInfo.chassis || "",
+            bodyBuilder: details.bodyBuilder || marker._liveInfo.bodyBuilder || "",
+            year: details.year || marker._liveInfo.year || "",
+            seating: details.seating || marker._liveInfo.seating || "",
+            livery: details.livery || marker._liveInfo.livery || "",
+            depot: details.depot || marker._liveInfo.depot || "",
+            vin: details.vin || marker._liveInfo.vin || "",
+            bodyNumber: details.bodyNumber || marker._liveInfo.bodyNumber || ""
+          });
+          if (map._liveHoverMarker === marker && map._liveSharedHoverTooltip) {
+            map._liveSharedHoverTooltip.setContent(makeHoverTooltip(marker._liveInfo));
+          }
+          if (map._activeVehicleCardMarker === marker && map._activeVehicleCard) {
+            map._activeVehicleCard.setContent(makeHoverTooltip(marker._liveInfo));
+          }
+        }
+
         console.info("Loaded Australian fleet-list details for live map:", {
           sourceLists: data.sources || [],
           uniqueFleetKeys: matchedRecords,
