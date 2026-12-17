@@ -1834,7 +1834,7 @@ if (operatorLinks) {
             : stopName;
           const id = document.createElement("div");
           const stopNumber = stopId.split("-")[0].match(/^\d{4}/)?.[0] || stopId.split("-")[0];
-          name.textContent = "Tūnga " + stopNumber + " – " + maoriStopName + " (" + stopName + ")";
+          name.textContent = maoriStopName + " - " + stopName;
           id.textContent = "Stop Number: " + stopNumber;
           popup.append(name, id);
           stopMarker.bindPopup(popup);
