@@ -49,6 +49,7 @@
   </div>
   <div class="operator-controls">
     <input id="operatorSearch" type="search" placeholder="Search fleet number, category or vehicle type..." aria-label="Search Kinetic (Kinetic (Go Bus)) records">
+    <button class="button secondary" id="operatorEngineProblemsFilter" type="button" aria-pressed="false">Engine Problems</button>
     <a href="../">← Back to main database</a>
   </div>
   <div id="operatorResults" class="results"></div>
@@ -233,11 +234,17 @@ function mergeFleetRecords(list) {
 
 records.splice(0, records.length, ...mergeFleetRecords(records));
 
+let showEngineProblemsOnly = false;
+const engineProblemsFilter = document.getElementById("operatorEngineProblemsFilter");
+
 function render() {
   const q = search.value.trim().toLowerCase();
-  const filtered = records.filter(r =>
-    `${r.fleet} ${r.category} ${r.detail}`.toLowerCase().includes(q)
-  );
+  const filtered = records.filter(r => {
+    const matchesSearch = `${r.fleet} ${r.category} ${r.detail}`.toLowerCase().includes(q);
+    const matchesEngineProblems = !showEngineProblemsOnly ||
+      r.categories.some(category => String(category).trim().toLowerCase() === "engine problems");
+    return matchesSearch && matchesEngineProblems;
+  });
 
   count.textContent = `${filtered.length} Record${filtered.length === 1 ? "" : "s"}`;
 
@@ -272,6 +279,12 @@ function render() {
 }
 
 search.addEventListener("input", render);
+engineProblemsFilter.addEventListener("click", () => {
+  showEngineProblemsOnly = !showEngineProblemsOnly;
+  engineProblemsFilter.setAttribute("aria-pressed", String(showEngineProblemsOnly));
+  engineProblemsFilter.textContent = showEngineProblemsOnly ? "Show All Records" : "Engine Problems";
+  render();
+});
 render();
 </script>
 
