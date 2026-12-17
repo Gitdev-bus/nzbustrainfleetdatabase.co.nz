@@ -1830,7 +1830,7 @@ if (operatorLinks) {
           const normalized = normalizeFleetDetailKey(key);
           if (!normalized) return;
           const existing = candidates.get(normalized) || [];
-          existing.push(record);
+          if (!existing.includes(record)) existing.push(record);
           candidates.set(normalized, existing);
         };
         for (const record of data.records) {
