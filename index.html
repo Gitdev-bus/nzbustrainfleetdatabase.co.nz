@@ -1825,7 +1825,7 @@ if (operatorLinks) {
             return type ? type.prefix + " " + match[1].trim() : "";
           };
           const intersectionParts = stopName.split(/\s*(?:\/|&|\band\b)\s*/i).filter(Boolean);
-          const translatedParts = intersectionParts.map(translateStopPart);
+          const translatedParts = intersectionParts.map(part => translateStopPart(part).replace(/\s+Bay$/i, ""));
           const hasTranslation = translatedParts.length > 0 && translatedParts.every(Boolean);
           const maoriStopName = hasTranslation
             ? translatedParts.length === 1
