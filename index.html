@@ -1920,10 +1920,22 @@ if (operatorLinks) {
       });
     });
 
+    function getScheduleStatusClass(status) {
+      const value = String(status || "").trim().toLowerCase();
+      if (value === "on time") return "schedule-status-on-time";
+      if (value.includes("early")) return "schedule-status-early";
+      if (value.includes("late")) {
+        const minutes = Number(value.match(/(\\d+)\\s*min/)?.[1] || 0);
+        return minutes <= 1 ? "schedule-status-late-one" : "schedule-status-late";
+      }
+      return "";
+    }
+
     function makePopup(info) {
       const popup = document.createElement("div");
-      const addInfo = (name, value) => {
+      const addInfo = (name, value, className = "") => {
         const row = document.createElement("div");
+        if (className) row.className = className;
         row.textContent = name + ": " + (value || "Not available");
         popup.appendChild(row);
       };
@@ -1933,7 +1945,7 @@ if (operatorLinks) {
       addInfo("Route", route || "Not available");
       if (destination) addInfo("Destination", destination);
       if (!info.isRailRoute && info.stopStatus) addInfo("Stop status", info.stopStatus);
-      if (!info.isRailRoute) addInfo("Status", info.scheduleStatus || "Status unavailable");
+      if (!info.isRailRoute) addInfo("Status", info.scheduleStatus || "Status unavailable", getScheduleStatusClass(info.scheduleStatus));
       return popup;
     }
 
@@ -1947,8 +1959,9 @@ if (operatorLinks) {
         content.appendChild(fleet);
       }
 
-      const addInfo = (name, value) => {
+      const addInfo = (name, value, className = "") => {
         const row = document.createElement("div");
+        if (className) row.className = className;
         row.textContent = name + ": " + (value || "Not available");
         content.appendChild(row);
       };
@@ -1956,7 +1969,7 @@ if (operatorLinks) {
       addInfo("Route", info.routeName || info.routeId || "");
       if (info.destination) addInfo("Destination", info.destination);
       if (!info.isRailRoute && info.stopStatus) addInfo("Stop status", info.stopStatus);
-      if (!info.isRailRoute) addInfo("Status", info.scheduleStatus || "Status unavailable");
+      if (!info.isRailRoute) addInfo("Status", info.scheduleStatus || "Status unavailable", getScheduleStatusClass(info.scheduleStatus));
       return content;
     }
 
