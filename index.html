@@ -2459,7 +2459,7 @@ if (operatorLinks) {
           // Delay values are seconds; positive means late and negative means early.
           let scheduleStatus = "";
           const vehicleTripId = String(vehicle?.trip?.trip_id || "").trim();
-          const tripUpdate = tripUpdatesById.get(vehicleTripId);
+          // Reuse the trip update already resolved above for this same trip ID.
           if (tripUpdate) {
             const stopUpdates = tripUpdate.stop_time_update ?? tripUpdate.stopTimeUpdate ?? [];
             const currentStopIdForDelay = String(vehicle?.stop_id || "").trim();
