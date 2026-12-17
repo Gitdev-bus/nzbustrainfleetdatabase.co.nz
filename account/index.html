@@ -241,10 +241,16 @@
   </section>
   <section class="account-panel" id="adminManagerPanel" style="grid-column:1/-1" hidden>
     <h2>Admin Access</h2>
-    <p class="panel-intro">Only the site owner can grant or remove administrator access. Enter the Supabase user UUID of an existing NZBTFD account.</p>
+    <p class="panel-intro">Search for an existing NZBTFD account by username or registered email, then select the correct person. Only the site owner can grant or remove administrator access.</p>
+    <div class="account-form" style="align-items:end">
+      <div class="account-field"><label for="adminUserSearch">Search by username or email</label><input id="adminUserSearch" type="search" autocomplete="off" placeholder="e.g. username or email address"></div>
+      <button class="account-button" id="adminUserSearchButton" type="button">Search Accounts</button>
+    </div>
+    <div class="account-list" id="adminUserSearchResults" aria-live="polite"></div>
+    <p class="status-message" id="adminSelectedUser" role="status">No account selected.</p>
     <form class="account-form" id="grantAdminForm">
-      <div class="account-field"><label for="adminUserUuid">User UUID</label><input id="adminUserUuid" autocomplete="off" spellcheck="false" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" required></div>
-      <button class="account-button" type="submit">Grant Admin Access</button>
+      <input id="adminUserUuid" type="hidden">
+      <button class="account-button" id="grantAdminButton" type="submit" disabled>Grant Admin Access</button>
     </form>
     <p class="status-message" id="adminManagerStatus" role="status"></p>
     <div class="account-list" id="adminUsersList"><p class="empty-state">Loading administrators…</p></div>
@@ -497,16 +503,49 @@
     return String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
   }
 
+  async function searchAdminUserAccounts() {
+    const query=$("adminUserSearch").value.trim();
+    const results=$("adminUserSearchResults");
+    $("adminUserUuid").value="";
+    $("adminSelectedUser").textContent="No account selected.";
+    $("grantAdminButton").disabled=true;
+    results.replaceChildren();
+    if(query.length<2){addText(results,"p","Enter at least 2 characters to search.","empty-state");return;}
+    const button=$("adminUserSearchButton");button.disabled=true;button.textContent="Searching…";
+    const {data,error}=await supabase.functions.invoke("search-nzbftd-users",{body:{query}});
+    button.disabled=false;button.textContent="Search Accounts";
+    if(error||data?.error){addText(results,"p",data?.error||error.message||"Could not search accounts.","empty-state");return;}
+    const matches=Array.isArray(data?.users)?data.users:[];
+    if(!matches.length){addText(results,"p","No matching registered accounts found.","empty-state");return;}
+    matches.forEach(user=>{
+      const item=document.createElement("div");item.className="account-item";item.style.flexWrap="wrap";
+      const main=document.createElement("div");main.className="account-item-main";main.style.flex="1 1 220px";
+      const username=user.username?("@"+user.username):"Username not set";
+      addText(main,"strong",username);
+      addText(main,"small",user.email||"No email address available");
+      const select=document.createElement("button");select.type="button";select.className="small-button";select.textContent="Select";
+      select.addEventListener("click",()=>{
+        $("adminUserUuid").value=user.id;
+        $("adminSelectedUser").textContent="Selected: "+username+(user.email?" · "+user.email:"");
+        $("grantAdminButton").disabled=false;
+        results.querySelectorAll("button").forEach(b=>{b.disabled=true;});
+        select.textContent="Selected";
+      });
+      item.append(main,select);results.append(item);
+    });
+  }
+
   async function grantAdminAccess(event) {
     event.preventDefault();
-    const input = $("adminUserUuid");
-    const userId = input.value.trim();
-    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-    if (!uuidPattern.test(userId)) { $("adminManagerStatus").textContent = "Enter a valid Supabase user UUID."; return; }
-    if (userId === "1000fefa-309f-46a1-9fe9-a534538ca0d1") { $("adminManagerStatus").textContent = "This account is already the site owner."; return; }
-    const { error } = await supabase.from("admin_users").insert({user_id:userId,granted_by:currentUser.id});
-    $("adminManagerStatus").textContent = error ? (error.code === "23503" ? "That UUID does not match an existing account." : error.message) : "Administrator access granted.";
-    if (!error) { input.value = ""; await loadAdminUsers(); }
+    const input=$("adminUserUuid");
+    const userId=input.value.trim();
+    if(!userId){$("adminManagerStatus").textContent="Search for an account and select it first.";return;}
+    if(userId==="1000fefa-309f-46a1-9fe9-a534538ca0d1"){$("adminManagerStatus").textContent="This account is already the site owner.";return;}
+    const button=$("grantAdminButton");button.disabled=true;
+    const {error}=await supabase.from("admin_users").insert({user_id:userId,granted_by:currentUser.id});
+    $("adminManagerStatus").textContent=error?(error.code==="23505"?"That account is already an administrator.":error.code==="23503"?"That account could not be found.":error.message):"Administrator access granted.";
+    if(!error){input.value="";$("adminUserSearch").value="";$("adminUserSearchResults").replaceChildren();$("adminSelectedUser").textContent="No account selected.";await loadAdminUsers();}
+    else button.disabled=false;
   }
 
   function fleetField(label, key, value) {
@@ -761,7 +800,7 @@
       if(permissions.can_bulk_import&&permissions.can_add_fleet_records)$("importFleetCsvButton").addEventListener("click",importFleetCsv);
     }
     await loadMemberMessages();
-    if(isOwner){$("adminManagerPanel").hidden=false;await loadAdminUsers();$("grantAdminForm").addEventListener("submit",grantAdminAccess);}
+    if(isOwner){$("adminManagerPanel").hidden=false;await loadAdminUsers();$("grantAdminForm").addEventListener("submit",grantAdminAccess);$("adminUserSearchButton").addEventListener("click",searchAdminUserAccounts);$("adminUserSearch").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();searchAdminUserAccounts();}});$("adminUserSearch").addEventListener("input",()=>{$("adminUserUuid").value="";$("adminSelectedUser").textContent="No account selected.";$("grantAdminButton").disabled=true;});}
     if(isOwner||adminRecord?.can_send_messages)$("broadcastComposerPanel").hidden=false;
     return true;
   }
