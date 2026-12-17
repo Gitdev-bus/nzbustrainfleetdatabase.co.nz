@@ -1679,7 +1679,7 @@ if (operatorLinks) {
       if (!translated.length || translated.some(part => !part)) return "";
       return translated.length === 1
         ? translated[0]
-        : translated.slice(0, -1).join(", ") + " me " + translated[translated.length - 1];
+        : translated.slice(0, -1).join(" ") + " mā " + translated[translated.length - 1];
     }
     let busStopsData = [];
     let busStopsLoaded = false;
@@ -1912,7 +1912,7 @@ if (operatorLinks) {
           const maoriStopName = hasTranslation
             ? translatedParts.length === 1
               ? translatedParts[0]
-              : translatedParts.slice(0, -1).join(", ") + " me " + translatedParts[translatedParts.length - 1]
+              : translatedParts.slice(0, -1).join(" ") + " mā " + translatedParts[translatedParts.length - 1]
             : stopName;
           const id = document.createElement("div");
           const stopNumber = stopId.split("-")[0].match(/^\d{4}/)?.[0] || stopId.split("-")[0];
