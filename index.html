@@ -1537,37 +1537,36 @@ if (operatorLinks) {
 
   // Keep the homepage navigation in sync with the Supabase login session.
   const accountNav = document.querySelector(".navlinks");
-  async function updateAccountNavigation(session) {
-    if (!accountNav) return;
-    const signInLink = accountNav.querySelector('a[href*="sign-in"]');
-    const signUpLink = accountNav.querySelector('a[href*="sign-up"]');
+  const signInLink = accountNav?.querySelector('a[href*="sign-in"], a[href*="account"]');
+  const signUpLink = accountNav?.querySelector('a[href*="sign-up"]');
+  function updateAccountNavigation(session) {
+    if (!accountNav || !signInLink) return;
     if (session) {
-      if (signInLink) {
-        signInLink.href = "./account/";
-        signInLink.textContent = "My Account";
-        signInLink.setAttribute("aria-label", "Open your account");
-      }
-      if (signUpLink) signUpLink.remove();
-    } else if (signInLink) {
+      signInLink.href = "./account/";
+      signInLink.textContent = "My Account";
+      signInLink.setAttribute("aria-label", "Open your account");
+      signUpLink?.remove();
+    } else {
       signInLink.href = "./sign-in/";
       signInLink.textContent = "Sign In";
       signInLink.removeAttribute("aria-label");
       if (signUpLink && !signUpLink.isConnected) {
-        accountNav.appendChild(signUpLink);
+        signInLink.insertAdjacentElement("afterend", signUpLink);
       }
     }
   }
 
-  // Do not let Supabase session restoration block the live map startup.
-  // Listen for auth changes immediately, then restore the current session in
-  // the background while the map and its controls initialise.
+  // Restore the current session without blocking live-map startup. If an auth
+  // event arrives first, do not let a late getSession result overwrite it.
+  let authEventReceived = false;
   supabase.auth.onAuthStateChange((_event, session) => {
+    authEventReceived = true;
     updateAccountNavigation(session);
   });
   supabase.auth.getSession()
     .then(({ data, error }) => {
       if (error) throw error;
-      updateAccountNavigation(data?.session ?? null);
+      if (!authEventReceived) updateAccountNavigation(data?.session ?? null);
     })
     .catch(error => {
       console.warn("Unable to restore the account session:", error);
