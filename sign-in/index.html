@@ -103,7 +103,12 @@
     || hashParams.get("error");
 
   if (authError) {
-    message.textContent = "Email confirmation could not be completed: " + authError.replace(/\+/g, " ");
+    const readableError = authError.replace(/\+/g, " ");
+    if (/one-time token not found|invalid or has expired|otp_expired/i.test(readableError)) {
+      message.textContent = "This confirmation link has already been used or has expired. Try signing in first; if your email is not verified yet, request a new confirmation email.";
+    } else {
+      message.textContent = "Email confirmation could not be completed: " + readableError;
+    }
   } else {
     const { data: { session } } = await supabase.auth.getSession();
     if (session) {
