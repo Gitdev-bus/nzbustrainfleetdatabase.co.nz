@@ -475,6 +475,7 @@
   <option value="15">Glitching Mobitec Displays (REAR)</option>
   <option value="16">Non Functional Mobitec Displays (REAR)</option>
 </select>
+      <button id="engineProblemsQuickFilter" class="button secondary" type="button">Engine Problems</button>
     </div>
   </div>
 
@@ -1290,6 +1291,9 @@ function getFleetOperatorPrefix(fleet) {
 function render() {
   const q = search.value.trim().toLowerCase();
   const cat = category.value;
+  const selectedCategoryName = cat === "all"
+    ? ""
+    : (category.options[category.selectedIndex]?.textContent || "").trim();
 
   const groupedRecords = new Map();
   for (const record of records) {
@@ -1308,7 +1312,9 @@ function render() {
   }
   const combinedRecords = [...groupedRecords.values()];
   const filtered = combinedRecords.filter(r => {
-    const matchesCategory = cat === "all" || r.categories.includes(categoryNames[Number(cat)]);
+    const matchesCategory = !selectedCategoryName || r.categories.some(name =>
+      String(name).trim().toLowerCase() === selectedCategoryName.toLowerCase()
+    );
     const operatorPrefix = getFleetOperatorPrefix(r.fleet);
     const operatorAlias = operatorPrefix ? `${operatorPrefix}${String(r.fleet).trim()}` : "";
     const text = `${r.fleet} ${operatorAlias} ${r.categories.join(" ")} ${r.detail || ""} ${r.rego || ""} ${r.chassis || ""} ${r.livery || ""} ${r.notes || ""} ${r.operator || ""}`.toLowerCase();
@@ -1464,6 +1470,13 @@ window.addEventListener("nzbftd-live-positions-updated", updateVehicleLiveStatus
 
 search.addEventListener("input", render);
 category.addEventListener("change", render);
+document.getElementById("engineProblemsQuickFilter").addEventListener("click", () => {
+  const engineOption = [...category.options].find(option =>
+    option.textContent.trim().toLowerCase() === "engine problems"
+  );
+  if (engineOption) category.value = engineOption.value;
+  render();
+});
 
 // Clear filters.
 
