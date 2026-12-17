@@ -1632,6 +1632,7 @@ if (operatorLinks) {
     const busStopsLayer = L.layerGroup().addTo(map);
     const busStopRenderer = L.canvas({ padding: 0.5 });
     const busStopMarkerById = new Map();
+    const busStopDataById = new Map();
     let busStopsData = [];
     let busStopsLoaded = false;
     const vehicleRenderer = L.canvas({ padding: 0.5 });
@@ -1888,6 +1889,7 @@ if (operatorLinks) {
       const destination = info.destination || "";
       addInfo("Route", route || "Not available");
       if (destination) addInfo("Destination", destination);
+      if (!info.isRailRoute && info.stopStatus) addInfo("Stop status", info.stopStatus);
       return popup;
     }
 
@@ -1909,6 +1911,7 @@ if (operatorLinks) {
 
       addInfo("Route", info.routeName || info.routeId || "");
       if (info.destination) addInfo("Destination", info.destination);
+      if (!info.isRailRoute && info.stopStatus) addInfo("Stop status", info.stopStatus);
       return content;
     }
 
@@ -2098,6 +2101,11 @@ if (operatorLinks) {
         if (error) throw error;
         if (!busStopsLoaded && Array.isArray(data?.busStops) && data.busStops.length) {
           renderBusStops(data.busStops);
+          busStopDataById.clear();
+          for (const stop of data.busStops) {
+            const stopId = String(stop?.stop_id || "").trim();
+            if (stopId) busStopDataById.set(stopId, stop);
+          }
           busStopsLoaded = true;
         }
         const feed = data?.response ?? data;
@@ -2368,12 +2376,56 @@ if (operatorLinks) {
             destination = "Auckland Museum";
           }
 
+          // Use GTFS-RT current_status and the vehicle's referenced stop to
+          // distinguish stopped, approaching, nearby and between-stop buses.
+          let stopStatus = "";
+          if (!isRailRoute) {
+            const currentStopId = String(vehicle?.stop_id || "").trim();
+            const currentStop = busStopDataById.get(currentStopId);
+            const currentStopName = String(
+              currentStop?.stop_name || stopNames[currentStopId] || ""
+            ).trim();
+            const currentStatus = vehicle?.current_status;
+            const currentStatusText = String(currentStatus ?? "").toUpperCase();
+            const isStoppedAt = currentStatus === 1 || currentStatusText === "STOPPED_AT";
+            const isIncomingAt = currentStatus === 0 || currentStatusText === "INCOMING_AT";
+            const isInTransitTo = currentStatus === 2 || currentStatusText === "IN_TRANSIT_TO";
+            let distanceToStop = Infinity;
+            if (currentStop) {
+              const stopLat = Number(currentStop.stop_lat);
+              const stopLon = Number(currentStop.stop_lon);
+              if (Number.isFinite(stopLat) && Number.isFinite(stopLon)) {
+                const toRad = value => value * Math.PI / 180;
+                const dLat = toRad(stopLat - lat);
+                const dLon = toRad(stopLon - lon);
+                const a = Math.sin(dLat / 2) ** 2 +
+                  Math.cos(toRad(lat)) * Math.cos(toRad(stopLat)) *
+                  Math.sin(dLon / 2) ** 2;
+                distanceToStop = 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+              }
+            }
+            const namedStop = currentStopName ? " " + currentStopName : "";
+            if (isStoppedAt || (!isIncomingAt && !isInTransitTo && distanceToStop <= 30)) {
+              stopStatus = "At stop" + namedStop;
+            } else if (isIncomingAt) {
+              stopStatus = "Approaching" + namedStop;
+            } else if (Number.isFinite(distanceToStop) && distanceToStop <= 180) {
+              stopStatus = "Near stop" + namedStop;
+            } else if (isInTransitTo && currentStopName) {
+              stopStatus = "On the way to " + currentStopName;
+            } else {
+              stopStatus = "Between stops";
+            }
+          }
+
           marker._liveInfo = {
             label,
             labelName,
             routeId,
             routeName: routeName || routeId,
-            destination
+            destination,
+            isRailRoute,
+            stopStatus
           };
           marker._liveRouteLabelColors = getOperatorLabelColors(label, isRailRoute, routeName, routeId, headsign, isAirportLink);
           applyRouteLabelColor(marker);
