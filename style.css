@@ -1964,8 +1964,9 @@ body:has(.settings-page) .settings-page {
   box-shadow: 0 8px 24px rgba(9, 51, 62, .2);
 }
 .leaflet-popup.live-vehicle-click-card .leaflet-popup-content {
-  width: 190px !important;
-  margin: 10px 12px;
+  width: 290px !important;
+  max-width: min(290px, calc(100vw - 64px)) !important;
+  margin: 12px 14px;
 }
 .leaflet-popup.live-vehicle-click-card .leaflet-popup-tip {
   background: #ffffff;
@@ -1981,9 +1982,9 @@ body:has(.settings-page) .settings-page {
 }
 
 .leaflet-tooltip.live-vehicle-hover-card {
-  width: 190px;
-  max-width: 220px;
-  padding: 10px 12px !important;
+  width: 290px;
+  max-width: min(320px, calc(100vw - 48px));
+  padding: 12px 14px !important;
   border: 1px solid #cbdde2 !important;
   border-radius: 11px !important;
   background: #ffffff !important;
