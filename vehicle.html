@@ -770,6 +770,68 @@ function mergeFleetRecords(list) {
 
   let vehicleMap = null;
   let vehicleMarker = null;
+  let busStopsLoaded = false;
+  let busStopsData = [];
+  const busStopLayer = window.L ? L.layerGroup() : null;
+  const busStopRenderer = window.L ? L.canvas({ padding: 0.5 }) : null;
+  const busStopMarkers = new Map();
+
+  function renderVehicleBusStops() {
+    if (!vehicleMap || !busStopLayer) return;
+    const zoom = vehicleMap.getZoom();
+    const bounds = vehicleMap.getBounds();
+    const visible = new Set();
+    if (zoom < 13) {
+      for (const [id, marker] of busStopMarkers) {
+        busStopLayer.removeLayer(marker);
+        busStopMarkers.delete(id);
+      }
+      return;
+    }
+    let count = 0;
+    for (const stop of busStopsData) {
+      if (count >= 200) break;
+      const id = String(stop?.stop_id || "").trim();
+      const name = String(stop?.stop_name || "").trim();
+      const lat = Number(stop?.stop_lat);
+      const lon = Number(stop?.stop_lon);
+      if (!id || !name || !Number.isFinite(lat) || !Number.isFinite(lon) ||
+          !bounds.contains([lat, lon])) continue;
+      visible.add(id);
+      count++;
+      let marker = busStopMarkers.get(id);
+      if (!marker) {
+        marker = L.circleMarker([lat, lon], {
+          renderer: busStopRenderer,
+          radius: 3,
+          color: "#38566b",
+          weight: 1,
+          opacity: 0.9,
+          fillColor: "#eaf4fa",
+          fillOpacity: 1
+        });
+        const popup = document.createElement("div");
+        const stopName = document.createElement("strong");
+        stopName.textContent = name;
+        const stopNumber = document.createElement("div");
+        stopNumber.textContent = "Stop Number: " + id.split("-")[0];
+        popup.append(stopName, stopNumber);
+        marker.bindPopup(popup);
+        busStopMarkers.set(id, marker);
+        marker.addTo(busStopLayer);
+      } else {
+        marker.setLatLng([lat, lon]);
+        if (!busStopLayer.hasLayer(marker)) marker.addTo(busStopLayer);
+      }
+    }
+    for (const [id, marker] of busStopMarkers) {
+      if (!visible.has(id)) {
+        busStopLayer.removeLayer(marker);
+        busStopMarkers.delete(id);
+      }
+    }
+  }
+
   if (liveMapElement && window.L) {
     vehicleMap = L.map(liveMapElement, {
       scrollWheelZoom: true,
@@ -787,16 +849,23 @@ function mergeFleetRecords(list) {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(vehicleMap);
+    busStopLayer.addTo(vehicleMap);
+    vehicleMap.on("moveend zoomend", renderVehicleBusStops);
   }
 
   async function refreshIndividualVehiclePosition() {
     if (!targetFleet || !vehicleMap) return;
     try {
       const { data, error } = await supabase.functions.invoke("at-realtime-vehicles", {
-        body: { includeStops: false }
+        body: { includeStops: !busStopsLoaded }
       });
       if (error) throw error;
       const feed = data?.response ?? data;
+      if (!busStopsLoaded && Array.isArray(data?.busStops ?? feed?.busStops)) {
+        busStopsData = data?.busStops ?? feed?.busStops;
+        busStopsLoaded = true;
+        renderVehicleBusStops();
+      }
       const entities = Array.isArray(feed?.entity) ? feed.entity : [];
       let match = null;
       for (const item of entities) {
@@ -837,6 +906,7 @@ function mergeFleetRecords(list) {
         vehicleMap.setView(position, Math.max(vehicleMap.getZoom(), 15), { animate: true });
         vehicleMap._hasCenteredOnVehicle = true;
       }
+      renderVehicleBusStops();
       liveStatus.textContent = "Live position found. Map updates every 10 seconds.";
       setTimeout(() => vehicleMap && vehicleMap.invalidateSize(), 100);
     } catch (error) {
