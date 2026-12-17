@@ -1933,6 +1933,8 @@ if (operatorLinks) {
       addInfo("Route", route || "Not available");
       if (destination) addInfo("Destination", destination);
       if (!info.isRailRoute && info.stopStatus) addInfo("Stop status", info.stopStatus);
+      if (!info.isRailRoute && info.scheduleStatus) addInfo("Schedule", info.scheduleStatus);
+      if (!info.isRailRoute && info.scheduleStatus) addInfo("Schedule", info.scheduleStatus);
       return popup;
     }
 
@@ -2419,6 +2421,37 @@ if (operatorLinks) {
             destination = "Auckland Museum";
           }
 
+          // Read the live GTFS-Realtime trip delay for this bus.
+          // Delay values are seconds; positive means late and negative means early.
+          let scheduleStatus = "";
+          if (!isRailRoute) {
+            const vehicleTripId = String(vehicle?.trip?.trip_id || "").trim();
+            const tripUpdate = tripUpdatesById.get(vehicleTripId);
+            if (tripUpdate) {
+              const stopUpdates = tripUpdate.stop_time_update ?? tripUpdate.stopTimeUpdate ?? [];
+              const currentStopIdForDelay = String(vehicle?.stop_id || "").trim();
+              const matchingStopUpdate = Array.isArray(stopUpdates)
+                ? stopUpdates.find(update => String(update?.stop_id ?? "") === currentStopIdForDelay)
+                : null;
+              const delayEvent = matchingStopUpdate?.departure ?? matchingStopUpdate?.arrival ??
+                (Array.isArray(stopUpdates) ? stopUpdates.find(update => update?.departure?.delay != null || update?.arrival?.delay != null)?.departure ??
+                  stopUpdates.find(update => update?.arrival?.delay != null)?.arrival : null);
+              const rawDelay = delayEvent?.delay ?? tripUpdate.delay;
+              const delaySeconds = Number(rawDelay);
+              if (rawDelay != null && Number.isFinite(delaySeconds)) {
+                const delayMinutes = Math.round(Math.abs(delaySeconds) / 60);
+                if (Math.abs(delaySeconds) < 60) {
+                  scheduleStatus = "On time";
+                } else if (delaySeconds > 0) {
+                  scheduleStatus = delayMinutes + " min late";
+                } else {
+                  scheduleStatus = delayMinutes + " min early";
+                }
+              }
+            }
+            if (!scheduleStatus) scheduleStatus = "Schedule status unavailable";
+          }
+
           // Use GTFS-RT current_status and the vehicle's referenced stop to
           // distinguish stopped, approaching, nearby and between-stop buses.
           let stopStatus = "";
@@ -2497,7 +2530,8 @@ if (operatorLinks) {
             routeName: routeName || routeId,
             destination,
             isRailRoute,
-            stopStatus
+            stopStatus,
+            scheduleStatus
           };
           marker._liveRouteLabelColors = getOperatorLabelColors(label, isRailRoute, routeName, routeId, headsign, isAirportLink);
           applyRouteLabelColor(marker);
