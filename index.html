@@ -2136,7 +2136,11 @@ if (operatorLinks) {
       const destination = info.destination || "";
       addInfo("Route", route || "Not available");
       if (destination) addInfo("Destination", destination);
-      if (info.vehicleDetail) addInfo("Vehicle", info.vehicleDetail);
+      if (info.vehicleDetail) {
+        const vehicle = document.createElement("div");
+        vehicle.textContent = info.vehicleDetail;
+        popup.appendChild(vehicle);
+      }
       if (!info.isRailRoute && info.stopStatus) addInfo("Stop status", info.stopStatus);
       addInfo("Status", info.scheduleStatus || "Status unavailable", getScheduleStatusClass(info.scheduleStatus));
       return popup;
@@ -2161,7 +2165,11 @@ if (operatorLinks) {
 
       addInfo("Route", info.routeName || info.routeId || "");
       if (info.destination) addInfo("Destination", info.destination);
-      if (info.vehicleDetail) addInfo("Vehicle", info.vehicleDetail);
+      if (info.vehicleDetail) {
+        const vehicle = document.createElement("div");
+        vehicle.textContent = info.vehicleDetail;
+        content.appendChild(vehicle);
+      }
       if (!info.isRailRoute && info.stopStatus) addInfo("Stop status", info.stopStatus);
       addInfo("Status", info.scheduleStatus || "Status unavailable", getScheduleStatusClass(info.scheduleStatus));
       return content;
