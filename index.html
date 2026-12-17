@@ -1728,7 +1728,7 @@ if (operatorLinks) {
       const bounds = map.getBounds();
       const visibleIds = new Set();
       const zoom = map.getZoom();
-      const hitRadius = zoom <= 10 ? 12 : zoom <= 12 ? 10 : 7;
+      const hitRadius = zoom <= 10 ? 18 : zoom <= 12 ? 16 : 14;
 
       // Keep the map responsive at city-wide zoom levels on both desktop and phones.
       if (zoom < 13) {
@@ -1756,14 +1756,14 @@ if (operatorLinks) {
         let stopLayers = busStopMarkerById.get(stopId);
         if (!stopLayers) {
           const stopMarker = L.circleMarker([lat, lon], {
-            renderer: busStopRenderer,
+            renderer: L.svg(),
             radius: hitRadius,
             color: "#38566b",
             weight: 1,
-            opacity: 0,
+            opacity: 0.01,
             fill: true,
             fillColor: "#eaf4fa",
-            fillOpacity: 0,
+            fillOpacity: 0.01,
             bubblingMouseEvents: false,
             interactive: true
           });
