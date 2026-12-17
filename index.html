@@ -2198,7 +2198,7 @@ if (operatorLinks) {
               .select("fleet_number,vehicle_detail");
             if (fleetRecordsError) throw fleetRecordsError;
             for (const record of fleetRecords || []) {
-              const key = String(record.fleet_number || "").trim().toUpperCase().replace(/\\s+/g, "");
+              const key = String(record.fleet_number || "").trim().toUpperCase().replace(/\s+/g, "");
               const detail = String(record.vehicle_detail || "").trim();
               if (key && detail && !fleetVehicleDetailsByNumber.has(key)) {
                 fleetVehicleDetailsByNumber.set(key, detail);
@@ -2265,7 +2265,7 @@ if (operatorLinks) {
           }
           if (christmasBusFleet.includes(label.toUpperCase())) christmasBusesSeen.add(label.toUpperCase());
           const labelName = usesTrainId ? "AT Train Vehicle ID" : "Fleet Number";
-          const fleetKey = String(label || "").trim().toUpperCase().replace(/\\s+/g, "");
+          const fleetKey = String(label || "").trim().toUpperCase().replace(/\s+/g, "");
           const vehicleDetail = fleetVehicleDetailsByNumber.get(fleetKey) || "";
           const iconKey = "dot";
 
