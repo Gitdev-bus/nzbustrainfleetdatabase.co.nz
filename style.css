@@ -2016,6 +2016,13 @@ body:has(.settings-page) .settings-page {
   line-height: 1.4;
 }
 
+/* Live schedule status colours, shared by the hover and clicked vehicle cards. */
+.schedule-status-on-time { color: #15803d !important; }
+.schedule-status-early { color: #2563eb !important; }
+.schedule-status-late { color: #dc2626 !important; }
+.schedule-status-late-one { color: #ca8a04 !important; }
+
+
 /* Keep the fleet number, route and destination prominent; make the longer
    stop and timing details slightly smaller so they fit comfortably. */
 .live-vehicle-hover-info div:nth-of-type(n+3) {
