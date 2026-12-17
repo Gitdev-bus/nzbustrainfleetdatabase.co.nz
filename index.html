@@ -1713,14 +1713,34 @@ if (operatorLinks) {
     let refreshInProgress = false;
     const fleetVehicleDetailsByNumber = new Map();
     const normalizeFleetDetailKey = value => String(value || "").trim().toUpperCase().replace(/\s+/g, "");
-    // Load model names separately; this request must never hold up vehicle positions.
-    supabase.from("fleet_records").select("fleet_number,vehicle_detail")
+    const addFleetVehicleDetail = (fleetNumber, detail, overwrite = false) => {
+      const key = normalizeFleetDetailKey(fleetNumber);
+      const value = String(detail || "").trim();
+      if (key && value && (overwrite || !fleetVehicleDetailsByNumber.has(key))) {
+        fleetVehicleDetailsByNumber.set(key, value);
+      }
+    };
+
+    // Seed the live map from the fleet records already loaded on this page.
+    // These records include vehicle details researched from the NZ fleet lists.
+    for (const record of window.NZBTFDStaticRecords || []) {
+      addFleetVehicleDetail(
+        record.fleet || record.fleet_number,
+        record.detail || record.vehicle_detail || record.chassis
+      );
+    }
+
+    // Online records take priority and can fill gaps in the static fleet list.
+    // This request must never hold up vehicle positions.
+    supabase.from("fleet_records").select("fleet_number,vehicle_detail,chassis")
       .then(({ data, error }) => {
         if (error) throw error;
         for (const record of data || []) {
-          const key = normalizeFleetDetailKey(record.fleet_number);
-          const detail = String(record.vehicle_detail || "").trim();
-          if (key && detail) fleetVehicleDetailsByNumber.set(key, detail);
+          addFleetVehicleDetail(
+            record.fleet_number,
+            record.vehicle_detail || record.chassis,
+            true
+          );
         }
       })
       .catch(error => console.warn("Unable to load recorded vehicle types:", error));
