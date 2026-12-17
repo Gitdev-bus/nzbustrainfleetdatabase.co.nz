@@ -1809,6 +1809,10 @@ if (operatorLinks) {
             const cleaned = part.trim().replace(/\s+/g, " ");
             const namedTranslation = namedPlaceTranslations[cleaned.toLowerCase()];
             if (namedTranslation) return namedTranslation;
+            const intermediateMatch = cleaned.match(/^(.+?)\s+Intermediate$/i);
+            if (intermediateMatch) return "Te Kura Waenga o " + intermediateMatch[1].trim();
+            const schoolMatch = cleaned.match(/^(.+?)\s+School$/i);
+            if (schoolMatch) return "Te Kura " + schoolMatch[1].trim();
             const collegeMatch = cleaned.match(/^(.+?)\s+College$/i);
             if (collegeMatch) return "Te Kura Tuarua o " + collegeMatch[1].trim();
             const shopsMatch = cleaned.match(/^(.+?)\s+Shops?$/i);
