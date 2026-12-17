@@ -1162,7 +1162,11 @@
   });
 
   $("resendVerification").addEventListener("click",async()=>{
-    const {error}=await supabase.auth.resend({type:"signup",email:currentUser.email});
+    const {error}=await supabase.auth.resend({
+      type:"signup",
+      email:currentUser.email,
+      options:{emailRedirectTo:"https://gitdev-bus.github.io/nzbustrainfleetdatabase.com/sign-in/"}
+    });
     setMessage("securityStatus",error?error.message:"A verification email has been sent.",!!error);
   });
 
