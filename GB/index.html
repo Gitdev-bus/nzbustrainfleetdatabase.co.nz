@@ -175,7 +175,7 @@ const records = [
   {"fleet":"GB5258","category":"Non Functional Mobitec Displays (REAR)","detail":"2018 MAN 16.250 - GBV NZ Enviroline","rego":"LHR327"},
   {"fleet":"GB5419","category":"Super X Hanover Displays Type 1","detail":"2017 MAN 18.290 - GBV NZ Enviroline","rego":"KTG66"},
   {"fleet":"GB5419","category":"Non Functional Mobitec Displays (REAR)","detail":"2017 MAN 18.290 - GBV NZ Enviroline"}
-  {"fleet":"GB5605","category":"Engine Problems","detail":"2016 Volvo B7LRE - Gemilang","rego":"KEB929"},
+
 ];
 
 records.sort((a, b) => {
@@ -244,6 +244,7 @@ function render() {
 
   results.innerHTML = filtered.map(r => {
     const types = [...new Set(r.categories.map(category => {
+      if (/engine/i.test(category)) return "ENGINE PROBLEMS";
       if (/Hanover|Mobitec/i.test(category)) return "DISPLAY";
       if (/Audio/i.test(category)) return "AUDIO";
       if (/Refurbished/i.test(category)) return "REFURBISHMENT";
