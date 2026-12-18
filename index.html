@@ -1737,10 +1737,11 @@ if (operatorLinks) {
         "paradice ice skating": "Te Reti Kōpaka o Paradice",
         "botany super clinic": "Te Pokapū Mātanga o Botany",
         "cockle bay school": "Te Kura Cockle Bay",
-        "howick village": "Te Kāinga o Howick"
+        "howick village": "Te Kāinga o Howick",
+        "highland park pakuranga road": "Te Huarahi o te Papa Rēhia o Highland ki Pakūranga"
       };
       const translatePart = part => {
-        const cleaned = part.trim().replace(/\s+/g, " ");
+        const cleaned = part.trim().replace(/\bPakuranga\b/gi, "Pakūranga").replace(/\s+/g, " ");
         if (named[cleaned.toLowerCase()]) return named[cleaned.toLowerCase()];
         let match = cleaned.match(/^(.+?)\s+Intermediate$/i);
         if (match) return "Te Kura Waenga o " + match[1].trim();
@@ -2223,6 +2224,8 @@ if (operatorLinks) {
 
     // Keep a clicked vehicle card in exactly the same position and style as the hover card.
     // Clicking the same vehicle again closes it; clicking another vehicle moves the card.
+    // Use a real Leaflet popup for clicked vehicles. Tooltips are designed for
+    // hover labels and can ignore pointer interaction on some devices.
     function openVehicleCard(marker) {
       if (!marker?._liveInfo) return;
 
@@ -2231,39 +2234,40 @@ if (operatorLinks) {
       }
       map._liveHoverMarker = null;
 
-      if (marker._liveHoverTooltip) {
-        map.removeLayer(marker._liveHoverTooltip);
-        marker._liveHoverTooltip = null;
-      }
-
       if (map._activeVehicleCardMarker === marker && map._activeVehicleCard) {
-        map.removeLayer(map._activeVehicleCard);
+        map.closePopup(map._activeVehicleCard);
         map._activeVehicleCard = null;
         map._activeVehicleCardMarker = null;
         return;
       }
 
-      if (map._activeVehicleCard) map.removeLayer(map._activeVehicleCard);
+      if (map._activeVehicleCard) map.closePopup(map._activeVehicleCard);
 
-      map._activeVehicleCard = L.tooltip({
-        permanent: true,
-        interactive: true,
-        direction: "right",
-        offset: [14, 0],
-        opacity: 1,
-        className: "live-vehicle-hover-card"
+      const popup = L.popup({
+        closeButton: true,
+        autoPan: true,
+        maxWidth: 320,
+        className: "live-vehicle-click-card"
       })
         .setLatLng(marker.getLatLng())
-        .setContent(makeHoverTooltip(marker._liveInfo))
-        .addTo(map);
+        .setContent(makeHoverTooltip(marker._liveInfo));
+
+      map._activeVehicleCard = popup;
       map._activeVehicleCardMarker = marker;
+      popup.on("remove", () => {
+        if (map._activeVehicleCard === popup) {
+          map._activeVehicleCard = null;
+          map._activeVehicleCardMarker = null;
+        }
+      });
+      popup.openOn(map);
     }
 
-    // Clicking an empty area of the map closes the selected vehicle card.
-    // Marker clicks remain handled by openVehicleCard().
-    map.on("click", () => {
+    // Clicking an empty area closes the selected vehicle popup.
+    map.on("click", event => {
+      if (event.originalEvent?.target?.closest?.(".live-vehicle-click-card")) return;
       if (map._activeVehicleCard) {
-        map.removeLayer(map._activeVehicleCard);
+        map.closePopup(map._activeVehicleCard);
         map._activeVehicleCard = null;
         map._activeVehicleCardMarker = null;
       }
@@ -2823,8 +2827,9 @@ if (operatorLinks) {
             }
 
             const maoriStopName = getMaoriStopName(currentStopName);
-            const bilingualStopName = currentStopName
-              ? (maoriStopName ? maoriStopName + " - " + currentStopName : currentStopName)
+            const displayStopName = currentStopName.replace(/\bPakuranga\b/gi, "Pakūranga");
+            const bilingualStopName = displayStopName
+              ? (maoriStopName ? maoriStopName + " - " + displayStopName : displayStopName)
               : "";
             const namedStop = bilingualStopName ? " " + bilingualStopName : "";
             if (Number.isFinite(distanceToStop) && currentStopName) {
