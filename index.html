@@ -1548,6 +1548,33 @@ if (operatorLinks) {
 
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+  // Keep startup failures visible instead of leaving the map stuck on
+  // "Connecting to live vehicle feed…" with no explanation.
+  window.__NZBTFDMapBooted = false;
+  window.__NZBTFDMapBootTimer = window.setTimeout(() => {
+    if (window.__NZBTFDMapBooted) return;
+    const status = document.getElementById("live-vehicles-status");
+    if (status) {
+      status.textContent = "Live map script did not start. Reload the page; if this continues, report this message.";
+      status.dataset.state = "error";
+    }
+  }, 12000);
+  window.addEventListener("error", event => {
+    const status = document.getElementById("live-vehicles-status");
+    if (!status || window.__NZBTFDMapBooted) return;
+    status.textContent = "Live map startup error: " + (event.message || "JavaScript failed to load");
+    status.dataset.state = "error";
+  });
+  window.addEventListener("unhandledrejection", event => {
+    const status = document.getElementById("live-vehicles-status");
+    if (!status || window.__NZBTFDMapBooted) return;
+    const reason = event.reason;
+    status.textContent = "Live map startup error: " + (reason?.message || String(reason || "Unknown error"));
+    status.dataset.state = "error";
+  });
+</script>
+
 <script type="module">
   import { supabase } from "./supabase-client.js";
 
@@ -2962,6 +2989,10 @@ if (operatorLinks) {
     });
 
     refreshButton?.addEventListener("click", refreshVehicles);
+    window.__NZBTFDMapBooted = true;
+    window.clearTimeout(window.__NZBTFDMapBootTimer);
+    statusEl.textContent = "Map ready — requesting live vehicle positions…";
+    statusEl.dataset.state = "loading";
     refreshVehicles();
     // Avoid background polling while the tab is hidden; refresh as soon as it is visible again.
     window.setInterval(() => {
