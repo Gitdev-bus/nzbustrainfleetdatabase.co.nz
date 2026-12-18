@@ -2913,6 +2913,7 @@ if (operatorLinks) {
             const isStoppedAt = currentStatus === 1 || Number(currentStatus) === 1 || currentStatusText === "STOPPED_AT";
             const isIncomingAt = currentStatus === 0 || Number(currentStatus) === 0 || currentStatusText === "INCOMING_AT";
             const isInTransitTo = currentStatus === 2 || Number(currentStatus) === 2 || currentStatusText === "IN_TRANSIT_TO";
+            const isMajorStopName = name => /\\b(Britomart|Waitemat[aā]|Manukau|Botany|Newmarket|Panmure|Sylvia Park|Māngere|Otahuhu|Ōtāhuhu|Papakura|Albany|Constellation|Smales Farm|Akoranga|Takapuna|Henderson|Westgate|Airport|Onehunga|Maungawhau|Mount Eden|New Lynn|Avondale|Ōrākei|Orakei|Ellerslie|Manurewa|Papatoetoe|Glen Innes|St Heliers|Wynyard Quarter)\\b/i.test(String(name || ""));
             const toRad = value => value * Math.PI / 180;
             const getStopDistance = stop => {
               const stopLat = Number(stop?.stop_lat);
@@ -3013,14 +3014,16 @@ if (operatorLinks) {
             const numberedStop = stopNumberLabel ? stopNumberLabel + " - " : "";
             if (isStoppedAt && currentStopName) {
               stopStatus = "At " + numberedStop + bilingualStopName;
-            } else if (Number.isFinite(distanceToStop) && currentStopName) {
+            } else if (isMajorStopName(currentStopName) && Number.isFinite(distanceToStop) && currentStopName) {
               stopStatus = Math.round(distanceToStop) + " m from " + numberedStop + bilingualStopName;
             } else if (isIncomingAt && currentStopName) {
               stopStatus = "Approaching" + namedStop;
             } else if (isInTransitTo && currentStopName) {
               stopStatus = "On the way to " + bilingualStopName;
+            } else if (currentStopName) {
+              stopStatus = "Next stop: " + numberedStop + bilingualStopName;
             } else {
-              stopStatus = "Stop distance unavailable";
+              stopStatus = "Stop information unavailable";
             }
           }
 
@@ -3040,7 +3043,7 @@ if (operatorLinks) {
               const sequence = Number(stopUpdate?.stop_sequence);
               if (!stopId || !stop || !Number.isFinite(sequence)) return null;
               const stopName = String(stop.stop_name || stopNames[stopId] || "").trim().replace(/\\bPakuranga\\b/gi, "Pakūranga");
-              const isMajorStop = /\\b(Britomart|Waitemat[aā]|Manukau|Botany|Newmarket|Panmure|Sylvia Park|Māngere|Otahuhu|Ōtāhuhu|Papakura|Albany|Constellation|Smales Farm|Akoranga|Takapuna|Henderson|Westgate|Airport|Onehunga|Maungawhau|Mount Eden|New Lynn|Avondale|Ōrākei|Orakei|Ellerslie|Manurewa|Papatoetoe|Ōtāhuhu|Glen Innes|St Heliers|Wynyard Quarter)\\b/i.test(stopName);
+              const isMajorStop = isMajorStopName(stopName);
               return {
                 stopId,
                 name: stopName,
