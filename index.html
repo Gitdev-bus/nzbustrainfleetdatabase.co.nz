@@ -1738,7 +1738,7 @@ if (operatorLinks) {
         "botany super clinic": "Te Pokapū Mātanga o Botany",
         "cockle bay school": "Te Kura Cockle Bay",
         "howick village": "Te Kāinga o Howick",
-        "highland park pakuranga road": "Te Huarahi o te Papa Rēhia o Highland ki Pakūranga"
+        "highland park pakūranga road": "Te Huarahi o te Papa Rēhia o Highland ki Pakūranga"
       };
       const translatePart = part => {
         const cleaned = part.trim().replace(/\bPakuranga\b/gi, "Pakūranga").replace(/\s+/g, " ");
@@ -2019,7 +2019,7 @@ if (operatorLinks) {
       for (const stop of busStopsData) {
         if (renderedStops >= stopLimit) break;
         const stopId = String(stop?.stop_id || "").trim();
-        const stopName = String(stop?.stop_name || "").trim();
+        const stopName = String(stop?.stop_name || "").trim().replace(/\bPakuranga\b/gi, "Pakūranga");
         const lat = Number(stop?.stop_lat);
         const lon = Number(stop?.stop_lon);
         if (!stopId || !stopName || !Number.isFinite(lat) || !Number.isFinite(lon) ||
@@ -2858,7 +2858,7 @@ if (operatorLinks) {
                   if (!stopId || !stop || !Number.isFinite(sequence)) return null;
                   return {
                     stopId,
-                    name: String(stop.stop_name || stopNames[stopId] || "").trim(),
+                    name: String(stop.stop_name || stopNames[stopId] || "").trim().replace(/\bPakuranga\b/gi, "Pakūranga"),
                     lat: Number(stop.stop_lat),
                     lon: Number(stop.stop_lon),
                     sequence
