@@ -1770,33 +1770,46 @@ if (operatorLinks) {
     let busStopsData = [];
     let busStopsLoaded = false;
     const cachedTripStopSequences = Object.create(null);
+    const pendingTripStopSequenceIds = new Set();
     let lastTripSequenceFetch = 0;
     let tripSequenceFetchInProgress = false;
 
     async function loadGtfsTripStopSequences(tripIds) {
       const uniqueTripIds = [...new Set((tripIds || []).map(id => String(id || "").trim()).filter(Boolean))];
-      const missingTripIds = uniqueTripIds.filter(id =>
-        !Array.isArray(cachedTripStopSequences[id]) || cachedTripStopSequences[id].length === 0
-      );
+      for (const tripId of uniqueTripIds) {
+        if (!Array.isArray(cachedTripStopSequences[tripId]) || cachedTripStopSequences[tripId].length === 0) {
+          pendingTripStopSequenceIds.add(tripId);
+        }
+      }
+
       const shouldFetchStops = !busStopsLoaded;
-      if (tripSequenceFetchInProgress || (!shouldFetchStops && !missingTripIds.length) ||
+      if (tripSequenceFetchInProgress || (!shouldFetchStops && !pendingTripStopSequenceIds.size) ||
           (Date.now() - lastTripSequenceFetch < 60000 && !shouldFetchStops)) return;
+
+      // The Edge Function accepts at most 3,000 trip IDs per request.
+      // Keep the rest queued rather than silently dropping IDs from newer polls.
+      const tripIdsToFetch = [...pendingTripStopSequenceIds].slice(0, 3000);
+      if (!shouldFetchStops && !tripIdsToFetch.length) return;
+
       tripSequenceFetchInProgress = true;
       lastTripSequenceFetch = Date.now();
       try {
         const { data, error } = await supabase.functions.invoke("at-gtfs-trip-stops", {
-          body: { tripIds: uniqueTripIds }
+          body: { tripIds: tripIdsToFetch }
         });
         if (error) throw error;
         if (data?.tripStopSequences && typeof data.tripStopSequences === "object") {
-          // Only cache actual stop sequences. Empty arrays mean the trip ID
-          // was not resolved and should be eligible for a later retry.
+          // Only cache actual stop sequences. Empty arrays remain eligible for a later retry.
           for (const [tripId, stops] of Object.entries(data.tripStopSequences)) {
             if (Array.isArray(stops) && stops.length > 0) {
               cachedTripStopSequences[tripId] = stops;
             }
           }
         }
+        // Remove only the IDs included in this successful request. Any IDs
+        // added while it was running stay queued for the next polling cycle.
+        for (const tripId of tripIdsToFetch) pendingTripStopSequenceIds.delete(tripId);
+
         if (Array.isArray(data?.busStops) && data.busStops.length) {
           busStopsData = data.busStops;
           busStopDataById.clear();
