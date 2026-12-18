@@ -1769,6 +1769,43 @@ if (operatorLinks) {
     }
     let busStopsData = [];
     let busStopsLoaded = false;
+    const cachedTripStopSequences = Object.create(null);
+    let lastTripSequenceFetch = 0;
+    let tripSequenceFetchInProgress = false;
+
+    async function loadGtfsTripStopSequences(tripIds) {
+      const uniqueTripIds = [...new Set((tripIds || []).map(id => String(id || "").trim()).filter(Boolean))];
+      const missingTripIds = uniqueTripIds.filter(id => !Array.isArray(cachedTripStopSequences[id]));
+      const shouldFetchStops = !busStopsLoaded;
+      if (tripSequenceFetchInProgress || (!shouldFetchStops && !missingTripIds.length) ||
+          (Date.now() - lastTripSequenceFetch < 300000 && !shouldFetchStops)) return;
+      tripSequenceFetchInProgress = true;
+      lastTripSequenceFetch = Date.now();
+      try {
+        const { data, error } = await supabase.functions.invoke("at-gtfs-trip-stops", {
+          body: { tripIds: uniqueTripIds }
+        });
+        if (error) throw error;
+        if (data?.tripStopSequences && typeof data.tripStopSequences === "object") {
+          Object.assign(cachedTripStopSequences, data.tripStopSequences);
+        }
+        if (Array.isArray(data?.busStops) && data.busStops.length) {
+          busStopsData = data.busStops;
+          busStopDataById.clear();
+          for (const stop of data.busStops) {
+            const stopId = String(stop?.stop_id || "").trim();
+            if (stopId) busStopDataById.set(stopId, stop);
+          }
+          busStopsLoaded = true;
+          renderBusStops(busStopsData);
+        }
+      } catch (error) {
+        console.warn("Unable to load cached AT GTFS trip-stop sequences:", error);
+        lastTripSequenceFetch = 0;
+      } finally {
+        tripSequenceFetchInProgress = false;
+      }
+    }
     const vehicleRenderer = L.canvas({ padding: 0.5 });
     const markers = L.layerGroup().addTo(map);
     const markerById = new Map();
@@ -2421,12 +2458,15 @@ if (operatorLinks) {
         }
         const feed = data?.response ?? data;
         const entities = Array.isArray(feed?.entity) ? feed.entity : [];
+        const activeTripIds = entities.map(item => String(item?.vehicle?.trip?.trip_id || "").trim()).filter(Boolean);
+        // Timetable lookups run separately and never delay live vehicle positions.
+        loadGtfsTripStopSequences(activeTripIds);
         const tripUpdateFeed = data?.tripUpdates?.response ?? data?.tripUpdates ?? {};
         const stopNames = data?.stopNames && typeof data.stopNames === "object" ? data.stopNames : {};
         const routeNames = data?.routeNames && typeof data.routeNames === "object" ? data.routeNames : {};
         const routeTypes = data?.routeTypes && typeof data.routeTypes === "object" ? data.routeTypes : {};
         const tripHeadsigns = data?.tripHeadsigns && typeof data.tripHeadsigns === "object" ? data.tripHeadsigns : {};
-        const tripStopSequences = data?.tripStopSequences && typeof data.tripStopSequences === "object" ? data.tripStopSequences : {};
+        const tripStopSequences = { ...cachedTripStopSequences, ...(data?.tripStopSequences && typeof data.tripStopSequences === "object" ? data.tripStopSequences : {}) };
         const tripUpdateEntities = Array.isArray(tripUpdateFeed?.entity) ? tripUpdateFeed.entity : [];
         const tripUpdatesById = new Map();
         for (const entity of tripUpdateEntities) {
