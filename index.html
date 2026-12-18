@@ -2843,8 +2843,15 @@ if (operatorLinks) {
           }
           if (!scheduleStatus) scheduleStatus = "Status unavailable";
 
+          // Share the vehicle's current stop sequence with both bus distance
+          // handling and the selected-route overlay (including train records).
+          const rawCurrentStopSequence = vehicle?.current_stop_sequence ?? vehicle?.currentStopSequence;
+          const hasCurrentSequence = rawCurrentStopSequence !== undefined &&
+            rawCurrentStopSequence !== null && Number.isFinite(Number(rawCurrentStopSequence));
+          const currentSequence = hasCurrentSequence ? Number(rawCurrentStopSequence) : NaN;
+
           // Use GTFS-RT current_status and the vehicle's referenced stop to
-          // distinguish stopped, approaching, nearby and between-stop buses.
+          // distinguish stopped, approaching and between-stop buses.
           let stopStatus = "";
           if (!isRailRoute) {
             const currentStopId = String((vehicle?.stop_id ?? vehicle?.stopId) || "").trim();
@@ -2852,9 +2859,9 @@ if (operatorLinks) {
             let currentStopName = String(currentStop?.stop_name || stopNames[currentStopId] || "").trim();
             const currentStatus = vehicle?.current_status ?? vehicle?.currentStatus;
             const currentStatusText = String(currentStatus ?? "").toUpperCase();
-            const isStoppedAt = currentStatus === 1 || currentStatusText === "STOPPED_AT";
-            const isIncomingAt = currentStatus === 0 || currentStatusText === "INCOMING_AT";
-            const isInTransitTo = currentStatus === 2 || currentStatusText === "IN_TRANSIT_TO";
+            const isStoppedAt = currentStatus === 1 || Number(currentStatus) === 1 || currentStatusText === "STOPPED_AT";
+            const isIncomingAt = currentStatus === 0 || Number(currentStatus) === 0 || currentStatusText === "INCOMING_AT";
+            const isInTransitTo = currentStatus === 2 || Number(currentStatus) === 2 || currentStatusText === "IN_TRANSIT_TO";
             const toRad = value => value * Math.PI / 180;
             const getStopDistance = stop => {
               const stopLat = Number(stop?.stop_lat);
@@ -2874,12 +2881,6 @@ if (operatorLinks) {
             const scheduledStops = Array.isArray(tripStopSequences[tripId])
               ? tripStopSequences[tripId].slice().sort((a, b) => Number(a?.stop_sequence) - Number(b?.stop_sequence))
               : [];
-            const hasCurrentSequence = vehicle?.current_stop_sequence !== undefined &&
-              vehicle?.current_stop_sequence !== null &&
-              Number.isFinite(Number(vehicle.current_stop_sequence ?? vehicle.currentStopSequence));
-            const currentSequence = hasCurrentSequence
-              ? Number(vehicle.current_stop_sequence ?? vehicle.currentStopSequence)
-              : NaN;
             const stopUpdates = Array.isArray(stopTimeUpdates) ? stopTimeUpdates
               .map(update => ({
                 stopId: String(update?.stop_id ?? update?.stopId ?? "").trim(),
