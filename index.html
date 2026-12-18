@@ -1333,13 +1333,12 @@ function fleetRecordIdentity(record) {
   const combinedDetail = !detail
     ? chassis
     : (!chassis || detail.includes(chassis) ? detail : detail + " " + chassis);
+  // Livery, notes and registration can be filled in differently by each
+  // source. Fleet, category and vehicle/chassis identity are the stable match.
   return [
     record.fleet,
     record.category,
-    combinedDetail,
-    record.rego || record.registration,
-    record.livery,
-    record.notes
+    combinedDetail || normalizeDetail(record.rego || record.registration)
   ].map(value => String(value || "").trim().toLowerCase()).join("|");
 }
 
