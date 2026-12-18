@@ -1770,6 +1770,7 @@ if (operatorLinks) {
     let busStopsData = [];
     let busStopsLoaded = false;
     const cachedTripStopSequences = Object.create(null);
+    const cachedTripRouteShapes = Object.create(null);
     let lastTripSequenceFetch = 0;
     let tripSequenceFetchInProgress = false;
 
@@ -1778,8 +1779,11 @@ if (operatorLinks) {
       const missingTripIds = uniqueTripIds.filter(id =>
         !Array.isArray(cachedTripStopSequences[id]) || cachedTripStopSequences[id].length === 0
       );
+      const missingShapeTripIds = uniqueTripIds.filter(id =>
+        !Array.isArray(cachedTripRouteShapes[id]) || cachedTripRouteShapes[id].length === 0
+      );
       const shouldFetchStops = !busStopsLoaded;
-      if (tripSequenceFetchInProgress || (!shouldFetchStops && !missingTripIds.length) ||
+      if (tripSequenceFetchInProgress || (!shouldFetchStops && !missingTripIds.length && !missingShapeTripIds.length) ||
           (Date.now() - lastTripSequenceFetch < 60000 && !shouldFetchStops)) return;
       tripSequenceFetchInProgress = true;
       lastTripSequenceFetch = Date.now();
@@ -1788,6 +1792,11 @@ if (operatorLinks) {
           body: { tripIds: uniqueTripIds }
         });
         if (error) throw error;
+        if (data?.routeShapePoints && typeof data.routeShapePoints === "object") {
+          for (const [tripId, points] of Object.entries(data.routeShapePoints)) {
+            if (Array.isArray(points) && points.length > 1) cachedTripRouteShapes[tripId] = points;
+          }
+        }
         if (data?.tripStopSequences && typeof data.tripStopSequences === "object") {
           // Only cache actual stop sequences. Empty arrays mean the trip ID
           // was not resolved and should be eligible for a later retry.
@@ -2251,11 +2260,36 @@ if (operatorLinks) {
       });
       if (!remainingStops.length) return;
 
-      const points = [];
-      if (Number.isFinite(Number(info.vehicleLat)) && Number.isFinite(Number(info.vehicleLon))) {
-        points.push([Number(info.vehicleLat), Number(info.vehicleLon)]);
+      const vehiclePoint = [Number(info.vehicleLat), Number(info.vehicleLon)];
+      const hasVehiclePoint = Number.isFinite(vehiclePoint[0]) && Number.isFinite(vehiclePoint[1]);
+      const shape = Array.isArray(info.routeShape) ? info.routeShape
+        .map(point => [Number(point.lat), Number(point.lon)])
+        .filter(point => Number.isFinite(point[0]) && Number.isFinite(point[1])) : [];
+      let points = [];
+
+      // Use the shape belonging to this exact GTFS trip. Clip the travelled
+      // section by starting at the shape point nearest the live vehicle.
+      if (shape.length > 1 && hasVehiclePoint) {
+        const toRad = value => value * Math.PI / 180;
+        const distanceSquared = point => {
+          const dy = toRad(point[0] - vehiclePoint[0]);
+          const dx = toRad(point[1] - vehiclePoint[1]) * Math.cos(toRad(vehiclePoint[0]));
+          return dx * dx + dy * dy;
+        };
+        let nearestIndex = 0;
+        let nearestDistance = Infinity;
+        for (let i = 0; i < shape.length; i++) {
+          const distance = distanceSquared(shape[i]);
+          if (distance < nearestDistance) {
+            nearestDistance = distance;
+            nearestIndex = i;
+          }
+        }
+        points = [vehiclePoint, ...shape.slice(nearestIndex + 1)];
+      } else if (hasVehiclePoint) {
+        // Fallback only when AT has not supplied a shape for this trip.
+        points = [vehiclePoint, ...remainingStops.map(stop => [stop.lat, stop.lon])];
       }
-      for (const stop of remainingStops) points.push([stop.lat, stop.lon]);
       if (points.length < 2) return;
 
       const layer = L.layerGroup();
@@ -2266,14 +2300,28 @@ if (operatorLinks) {
         lineCap: "round",
         lineJoin: "round"
       }).addTo(layer);
+      const toRad = value => value * Math.PI / 180;
+      const distanceFromVehicle = stop => {
+        if (!hasVehiclePoint) return null;
+        const dLat = toRad(stop.lat - vehiclePoint[0]);
+        const dLon = toRad(stop.lon - vehiclePoint[1]);
+        const a = Math.sin(dLat / 2) ** 2 +
+          Math.cos(toRad(vehiclePoint[0])) * Math.cos(toRad(stop.lat)) *
+          Math.sin(dLon / 2) ** 2;
+        return Math.round(6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+      };
       for (const stop of remainingStops) {
+        const tooltip = String(stop.sequence) + ". " + stop.name +
+          (stop.isMajorStop ? " · " + (distanceFromVehicle(stop) >= 1000
+            ? (distanceFromVehicle(stop) / 1000).toFixed(1) + " km"
+            : distanceFromVehicle(stop) + " m") : "");
         L.circleMarker([stop.lat, stop.lon], {
           radius: 4,
           color: "#075467",
           weight: 2,
           fillColor: "#ffffff",
           fillOpacity: 1
-        }).bindTooltip(String(stop.sequence) + ". " + stop.name).addTo(layer);
+        }).bindTooltip(tooltip).addTo(layer);
       }
       layer.addTo(map);
       map._activeVehicleRouteLayer = layer;
@@ -2991,12 +3039,15 @@ if (operatorLinks) {
               const stop = busStopDataById.get(stopId);
               const sequence = Number(stopUpdate?.stop_sequence);
               if (!stopId || !stop || !Number.isFinite(sequence)) return null;
+              const stopName = String(stop.stop_name || stopNames[stopId] || "").trim().replace(/\\bPakuranga\\b/gi, "Pakūranga");
+              const isMajorStop = /\\b(Britomart|Waitemat[aā]|Manukau|Botany|Newmarket|Panmure|Sylvia Park|Māngere|Otahuhu|Ōtāhuhu|Papakura|Albany|Constellation|Smales Farm|Akoranga|Takapuna|Henderson|Westgate|Airport|Onehunga|Maungawhau|Mount Eden|New Lynn|Avondale|Ōrākei|Orakei|Ellerslie|Manurewa|Papatoetoe|Ōtāhuhu|Glen Innes|St Heliers|Wynyard Quarter)\\b/i.test(stopName);
               return {
                 stopId,
-                name: String(stop.stop_name || stopNames[stopId] || "").trim().replace(/\\bPakuranga\\b/gi, "Pakūranga"),
+                name: stopName,
                 lat: Number(stop.stop_lat),
                 lon: Number(stop.stop_lon),
-                sequence
+                sequence,
+                isMajorStop
               };
             })
             .filter(stop => stop && stop.name && Number.isFinite(stop.lat) && Number.isFinite(stop.lon))
@@ -3007,6 +3058,7 @@ if (operatorLinks) {
             labelName,
             routeId,
             routeStops,
+            routeShape: Array.isArray(cachedTripRouteShapes[tripId]) ? cachedTripRouteShapes[tripId] : [],
             routePassedSequence: lastDepartedStopSequence,
             routeCurrentStopSequence: hasCurrentSequence ? currentSequence : NaN,
             vehicleLat: lat,
