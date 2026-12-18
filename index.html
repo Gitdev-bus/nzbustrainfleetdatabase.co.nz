@@ -1879,10 +1879,10 @@ if (operatorLinks) {
           addCandidate(rawFleet, record);
           const numberPart = rawFleet.replace(/^[A-Z]+/i, "");
           if (record.source === "KNZ") {
-            if (/^G\\d/i.test(rawFleet)) addCandidate("GB" + numberPart, record);
+            if (/^G\d/i.test(rawFleet)) addCandidate("GB" + numberPart, record);
           } else {
             const prefix = fleetListSourcePrefixes[record.source];
-            if (prefix && /^\\d+$/.test(rawFleet)) addCandidate(prefix + numberPart, record);
+            if (prefix && /^\d+$/.test(rawFleet)) addCandidate(prefix + numberPart, record);
           }
         }
         let matchedRecords = 0;
