@@ -2204,14 +2204,14 @@ if (operatorLinks) {
       if (info.vehicleDetail) addInfo("Model", info.vehicleDetail, "live-vehicle-primary");
       addInfo("Route", info.routeName || info.routeId || "");
       if (Array.isArray(info.routeStops) && info.routeStops.length) {
-        addInfo("Stops in live trip update", info.routeStops.length + (info.routeStops.length === 1 ? " stop" : " stops"));
+        addInfo("Stops in scheduled trip", info.routeStops.length + (info.routeStops.length === 1 ? " stop" : " stops"));
         const stopList = document.createElement("div");
         stopList.className = "live-vehicle-secondary";
         stopList.textContent = "Stop sequence: " + info.routeStops.map(stop => stop.name).join(" → ");
         content.appendChild(stopList);
         const note = document.createElement("div");
         note.className = "live-vehicle-secondary";
-        note.textContent = "Live trip data may contain only part of the route.";
+        note.textContent = "Full scheduled stop sequence from AT GTFS.";
         content.appendChild(note);
       } else {
         addInfo("Route stops", "Not supplied by the live trip feed");
@@ -2425,6 +2425,7 @@ if (operatorLinks) {
         const routeNames = data?.routeNames && typeof data.routeNames === "object" ? data.routeNames : {};
         const routeTypes = data?.routeTypes && typeof data.routeTypes === "object" ? data.routeTypes : {};
         const tripHeadsigns = data?.tripHeadsigns && typeof data.tripHeadsigns === "object" ? data.tripHeadsigns : {};
+        const tripStopSequences = data?.tripStopSequences && typeof data.tripStopSequences === "object" ? data.tripStopSequences : {};
         const tripUpdateEntities = Array.isArray(tripUpdateFeed?.entity) ? tripUpdateFeed.entity : [];
         const tripUpdatesById = new Map();
         for (const entity of tripUpdateEntities) {
@@ -2768,6 +2769,17 @@ if (operatorLinks) {
             // (for example, Gillet Place for a 72C travelling to Panmure).
             if (!Number.isFinite(distanceToStop) || !currentStopName) {
               const tripStopCandidates = new Map();
+              const scheduledStops = Array.isArray(tripStopSequences[tripId]) ? tripStopSequences[tripId] : [];
+              for (const scheduled of scheduledStops) {
+                const sequence = Number(scheduled?.stop_sequence);
+                const candidateId = String(scheduled?.stop_id || "").trim();
+                if (!candidateId || (Number.isFinite(progressSequence) && sequence <= progressSequence)) continue;
+                const candidate = busStopDataById.get(candidateId);
+                if (candidate) {
+                  tripStopCandidates.set(candidateId, { ...candidate, _tripSequence: sequence });
+                  break;
+                }
+              }
               if (Array.isArray(stopTimeUpdates)) {
                 for (const update of stopTimeUpdates) {
                   const candidateId = String((update?.stop_id ?? update?.stopId) || "").trim();
@@ -2786,7 +2798,7 @@ if (operatorLinks) {
               // Only infer a vehicle's next stop from stops explicitly attached
               // to its own live trip update. Never fall back to every Auckland
               // stop: that can select a stop which is not served by this route.
-              const fallbackStops = [...tripStopCandidates.values()];
+              const fallbackStops = [...tripStopCandidates.values()].sort((a, b) => Number(a._tripSequence ?? Infinity) - Number(b._tripSequence ?? Infinity));
               let nearestStop = null;
               let nearestDistance = Infinity;
               const bearingToStop = stop => {
@@ -2805,7 +2817,7 @@ if (operatorLinks) {
                 if (!Number.isFinite(stopLat) || !Number.isFinite(stopLon)) continue;
                 if (Math.abs(stopLat - lat) > 0.004 || Math.abs(stopLon - lon) > 0.006) continue;
                 const distance = getStopDistance(stop);
-                if (distance > 350) continue;
+                if (!Number.isFinite(stop._tripSequence) && distance > 350) continue;
                 // When moving, avoid selecting a stop directly behind the bus.
                 if (Number.isFinite(displayBearing) && distance > 12) {
                   const angle = Math.abs(((bearingToStop(stop) - displayBearing + 540) % 360) - 180);
@@ -2847,26 +2859,31 @@ if (operatorLinks) {
             }
           }
 
-          // Keep only stops named in this vehicle's own GTFS-Realtime trip
-          // update. This list may be partial; do not invent missing route stops.
-          const routeStops = Array.isArray(stopTimeUpdates)
-            ? stopTimeUpdates
-                .map(update => {
-                  const stopId = String((update?.stop_id ?? update?.stopId) || "").trim();
-                  const stop = busStopDataById.get(stopId);
-                  const sequence = Number(update?.stop_sequence ?? update?.stopSequence);
-                  if (!stopId || !stop || !Number.isFinite(sequence)) return null;
-                  return {
-                    stopId,
-                    name: String(stop.stop_name || stopNames[stopId] || "").trim().replace(/\bPakuranga\b/gi, "Pakūranga"),
-                    lat: Number(stop.stop_lat),
-                    lon: Number(stop.stop_lon),
-                    sequence
-                  };
-                })
-                .filter(stop => stop && stop.name && Number.isFinite(stop.lat) && Number.isFinite(stop.lon))
-                .sort((a, b) => a.sequence - b.sequence)
-            : [];
+          // Prefer the complete scheduled GTFS stop sequence. Realtime updates
+          // are only a fallback because AT may supply a partial list.
+          const scheduledTripStops = Array.isArray(tripStopSequences[tripId]) ? tripStopSequences[tripId] : [];
+          const routeStopSource = scheduledTripStops.length
+            ? scheduledTripStops
+            : (Array.isArray(stopTimeUpdates) ? stopTimeUpdates.map(update => ({
+                stop_id: update?.stop_id ?? update?.stopId,
+                stop_sequence: update?.stop_sequence ?? update?.stopSequence
+              })) : []);
+          const routeStops = routeStopSource
+            .map(stopUpdate => {
+              const stopId = String(stopUpdate?.stop_id || "").trim();
+              const stop = busStopDataById.get(stopId);
+              const sequence = Number(stopUpdate?.stop_sequence);
+              if (!stopId || !stop || !Number.isFinite(sequence)) return null;
+              return {
+                stopId,
+                name: String(stop.stop_name || stopNames[stopId] || "").trim().replace(/\\bPakuranga\\b/gi, "Pakūranga"),
+                lat: Number(stop.stop_lat),
+                lon: Number(stop.stop_lon),
+                sequence
+              };
+            })
+            .filter(stop => stop && stop.name && Number.isFinite(stop.lat) && Number.isFinite(stop.lon))
+            .sort((a, b) => a.sequence - b.sequence);
 
           marker._liveInfo = {
             label,
