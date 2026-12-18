@@ -508,9 +508,11 @@
   async function searchAdminUserAccounts() {
     const query=$("adminUserSearch").value.trim();
     const results=$("adminUserSearchResults");
+    selectedAdminUser=null;
     $("adminUserUuid").value="";
     $("adminSelectedUser").textContent="No account selected.";
     $("grantAdminButton").disabled=true;
+    $("deleteAdminUserButton").disabled=true;
     results.replaceChildren();
     if(query.length<2){addText(results,"p","Enter at least 2 characters to search.","empty-state");return;}
     const button=$("adminUserSearchButton");button.disabled=true;button.textContent="Searching…";
