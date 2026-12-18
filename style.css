@@ -220,7 +220,7 @@ h1 {
 .quick-stats {
   width: 100%;
   max-width: 1500px;
-  margin: 35px auto 0;
+  margin: 35px auto 38px;
   padding: 0 40px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -759,6 +759,7 @@ footer span {
   .quick-stats {
     grid-template-columns: minmax(0, 1fr);
     margin-top: 12px;
+    margin-bottom: 26px;
     padding: 0 20px;
   }
 
