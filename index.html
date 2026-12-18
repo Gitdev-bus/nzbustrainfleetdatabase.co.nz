@@ -1775,10 +1775,12 @@ if (operatorLinks) {
 
     async function loadGtfsTripStopSequences(tripIds) {
       const uniqueTripIds = [...new Set((tripIds || []).map(id => String(id || "").trim()).filter(Boolean))];
-      const missingTripIds = uniqueTripIds.filter(id => !Array.isArray(cachedTripStopSequences[id]));
+      const missingTripIds = uniqueTripIds.filter(id =>
+        !Array.isArray(cachedTripStopSequences[id]) || cachedTripStopSequences[id].length === 0
+      );
       const shouldFetchStops = !busStopsLoaded;
       if (tripSequenceFetchInProgress || (!shouldFetchStops && !missingTripIds.length) ||
-          (Date.now() - lastTripSequenceFetch < 300000 && !shouldFetchStops)) return;
+          (Date.now() - lastTripSequenceFetch < 60000 && !shouldFetchStops)) return;
       tripSequenceFetchInProgress = true;
       lastTripSequenceFetch = Date.now();
       try {
@@ -1787,7 +1789,13 @@ if (operatorLinks) {
         });
         if (error) throw error;
         if (data?.tripStopSequences && typeof data.tripStopSequences === "object") {
-          Object.assign(cachedTripStopSequences, data.tripStopSequences);
+          // Only cache actual stop sequences. Empty arrays mean the trip ID
+          // was not resolved and should be eligible for a later retry.
+          for (const [tripId, stops] of Object.entries(data.tripStopSequences)) {
+            if (Array.isArray(stops) && stops.length > 0) {
+              cachedTripStopSequences[tripId] = stops;
+            }
+          }
         }
         if (Array.isArray(data?.busStops) && data.busStops.length) {
           busStopsData = data.busStops;
@@ -2220,6 +2228,54 @@ if (operatorLinks) {
       return popup;
     }
 
+    function updateSelectedVehicleRoute(marker) {
+      if (map._activeVehicleRouteLayer) {
+        map.removeLayer(map._activeVehicleRouteLayer);
+        map._activeVehicleRouteLayer = null;
+      }
+      const info = marker?._liveInfo;
+      if (!info || !Array.isArray(info.routeStops) || !info.routeStops.length) return;
+
+      const hasCurrent = Number.isFinite(Number(info.routeCurrentStopSequence));
+      const currentSequence = Number(info.routeCurrentStopSequence);
+      const passedSequence = Number(info.routePassedSequence);
+      const remainingStops = info.routeStops.filter(stop => {
+        const sequence = Number(stop.sequence);
+        if (!Number.isFinite(sequence)) return false;
+        if (hasCurrent) return sequence >= currentSequence;
+        if (Number.isFinite(passedSequence)) return sequence > passedSequence;
+        return true;
+      });
+      if (!remainingStops.length) return;
+
+      const points = [];
+      if (Number.isFinite(Number(info.vehicleLat)) && Number.isFinite(Number(info.vehicleLon))) {
+        points.push([Number(info.vehicleLat), Number(info.vehicleLon)]);
+      }
+      for (const stop of remainingStops) points.push([stop.lat, stop.lon]);
+      if (points.length < 2) return;
+
+      const layer = L.layerGroup();
+      L.polyline(points, {
+        color: "#087a8f",
+        weight: 5,
+        opacity: 0.88,
+        lineCap: "round",
+        lineJoin: "round"
+      }).addTo(layer);
+      for (const stop of remainingStops) {
+        L.circleMarker([stop.lat, stop.lon], {
+          radius: 4,
+          color: "#075467",
+          weight: 2,
+          fillColor: "#ffffff",
+          fillOpacity: 1
+        }).bindTooltip(String(stop.sequence) + ". " + stop.name).addTo(layer);
+      }
+      layer.addTo(map);
+      map._activeVehicleRouteLayer = layer;
+    }
+
     function makeHoverTooltip(info) {
       const content = document.createElement("div");
       content.className = "live-vehicle-hover-info";
@@ -2292,12 +2348,17 @@ if (operatorLinks) {
       map._activeVehicleCard = popup;
       map._activeVehicleCardMarker = marker;
       popup.on("remove", () => {
+        if (map._activeVehicleRouteLayer) {
+          map.removeLayer(map._activeVehicleRouteLayer);
+          map._activeVehicleRouteLayer = null;
+        }
         if (map._activeVehicleCard === popup) {
           map._activeVehicleCard = null;
           map._activeVehicleCardMarker = null;
         }
       });
       popup.openOn(map);
+      updateSelectedVehicleRoute(marker);
     }
 
     // Clicking an empty area closes the selected vehicle popup.
@@ -2675,16 +2736,22 @@ if (operatorLinks) {
           // Find the furthest stop whose live arrival/departure event has occurred.
           const nowSeconds = Date.now() / 1000;
           let lastPassedStopSequence = Number.NEGATIVE_INFINITY;
+          let lastDepartedStopSequence = Number.NEGATIVE_INFINITY;
           if (Array.isArray(stopTimeUpdates)) {
             for (const update of stopTimeUpdates) {
               const sequence = Number(update?.stop_sequence ?? update?.stopSequence);
               if (!Number.isFinite(sequence)) continue;
               const arrivalTime = Number(update?.arrival?.time);
               const departureTime = Number(update?.departure?.time);
-              const eventHasOccurred = [arrivalTime, departureTime]
-                .some(time => Number.isFinite(time) && time > 0 && time <= nowSeconds);
-              if (eventHasOccurred) {
+              const arrivalHasOccurred = Number.isFinite(arrivalTime) && arrivalTime > 0 && arrivalTime <= nowSeconds;
+              const departureHasOccurred = Number.isFinite(departureTime) && departureTime > 0 && departureTime <= nowSeconds;
+              if (arrivalHasOccurred || departureHasOccurred) {
                 lastPassedStopSequence = Math.max(lastPassedStopSequence, sequence);
+              }
+              // Keep the current stop on the route line until the bus has
+              // actually departed it.
+              if (departureHasOccurred) {
+                lastDepartedStopSequence = Math.max(lastDepartedStopSequence, sequence);
               }
             }
           }
@@ -2782,10 +2849,8 @@ if (operatorLinks) {
           if (!isRailRoute) {
             const currentStopId = String((vehicle?.stop_id ?? vehicle?.stopId) || "").trim();
             let currentStop = busStopDataById.get(currentStopId) || null;
-            let currentStopName = String(
-              currentStop?.stop_name || stopNames[currentStopId] || ""
-            ).trim();
-            const currentStatus = (vehicle?.current_status ?? vehicle?.currentStatus);
+            let currentStopName = String(currentStop?.stop_name || stopNames[currentStopId] || "").trim();
+            const currentStatus = vehicle?.current_status ?? vehicle?.currentStatus;
             const currentStatusText = String(currentStatus ?? "").toUpperCase();
             const isStoppedAt = currentStatus === 1 || currentStatusText === "STOPPED_AT";
             const isIncomingAt = currentStatus === 0 || currentStatusText === "INCOMING_AT";
@@ -2802,81 +2867,89 @@ if (operatorLinks) {
                 Math.sin(dLon / 2) ** 2;
               return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
             };
-            let distanceToStop = currentStop ? getStopDistance(currentStop) : Infinity;
 
-            // If AT omits stop_id, only infer a stop that belongs to this
-            // vehicle's actual GTFS trip. A simple nearest-stop lookup can select
-            // a stop on the opposite side of the road or on a different route
-            // (for example, Gillet Place for a 72C travelling to Panmure).
-            if (!Number.isFinite(distanceToStop) || !currentStopName) {
-              const tripStopCandidates = new Map();
-              const scheduledStops = Array.isArray(tripStopSequences[tripId]) ? tripStopSequences[tripId] : [];
-              for (const scheduled of scheduledStops) {
-                const sequence = Number(scheduled?.stop_sequence);
-                const candidateId = String(scheduled?.stop_id || "").trim();
-                if (!candidateId || (Number.isFinite(progressSequence) && sequence <= progressSequence)) continue;
-                const candidate = busStopDataById.get(candidateId);
-                if (candidate) {
-                  tripStopCandidates.set(candidateId, { ...candidate, _tripSequence: sequence });
-                  break;
-                }
-              }
-              if (Array.isArray(stopTimeUpdates)) {
-                for (const update of stopTimeUpdates) {
-                  const candidateId = String((update?.stop_id ?? update?.stopId) || "").trim();
-                  const sequence = Number(update?.stop_sequence ?? update?.stopSequence);
-                  if (!candidateId) continue;
-                  // Do not consider stops already passed when the vehicle's
-                  // current sequence is available.
-                  if (Number.isFinite(currentStopSequence) &&
-                      Number.isFinite(sequence) &&
-                      sequence < currentStopSequence) continue;
-                  const candidate = busStopDataById.get(candidateId);
-                  if (candidate) tripStopCandidates.set(candidateId, candidate);
-                }
+            // Resolve the next stop from this vehicle's own trip. Prefer AT's
+            // vehicle stop_id, then its realtime Trip Update, then its scheduled
+            // GTFS sequence. Never substitute an unrelated nearby stop.
+            const scheduledStops = Array.isArray(tripStopSequences[tripId])
+              ? tripStopSequences[tripId].slice().sort((a, b) => Number(a?.stop_sequence) - Number(b?.stop_sequence))
+              : [];
+            const hasCurrentSequence = vehicle?.current_stop_sequence !== undefined &&
+              vehicle?.current_stop_sequence !== null &&
+              Number.isFinite(Number(vehicle.current_stop_sequence ?? vehicle.currentStopSequence));
+            const currentSequence = hasCurrentSequence
+              ? Number(vehicle.current_stop_sequence ?? vehicle.currentStopSequence)
+              : NaN;
+            const stopUpdates = Array.isArray(stopTimeUpdates) ? stopTimeUpdates
+              .map(update => ({
+                stopId: String(update?.stop_id ?? update?.stopId ?? "").trim(),
+                sequence: Number(update?.stop_sequence ?? update?.stopSequence),
+                arrival: Number(update?.arrival?.time),
+                departure: Number(update?.departure?.time)
+              }))
+              .filter(update => update.stopId)
+              .sort((a, b) => (Number.isFinite(a.sequence) ? a.sequence : Infinity) -
+                              (Number.isFinite(b.sequence) ? b.sequence : Infinity))
+              : [];
+
+            const chooseNextTripStop = () => {
+              const findStop = stopId => busStopDataById.get(String(stopId || "").trim()) || null;
+              // A supplied stop_id is authoritative: IN_TRANSIT_TO/INCOMING_AT
+              // refers to the stop the vehicle is approaching; STOPPED_AT is
+              // the stop it is currently serving.
+              if (currentStopId) {
+                const suppliedStop = findStop(currentStopId);
+                if (suppliedStop) return suppliedStop;
               }
 
-              // Only use stops confirmed as part of this vehicle's trip.
-              // Never guess from nearby Auckland stops: a bus may not serve them.
-              const fallbackStops = [...tripStopCandidates.values()].sort((a, b) => Number(a._tripSequence ?? Infinity) - Number(b._tripSequence ?? Infinity));
-              let nearestStop = null;
-              let nearestDistance = Infinity;
-              const bearingToStop = stop => {
-                const stopLat = toRad(Number(stop?.stop_lat));
-                const stopLon = toRad(Number(stop?.stop_lon));
-                const vehicleLat = toRad(lat);
-                const vehicleLon = toRad(lon);
-                const y = Math.sin(stopLon - vehicleLon) * Math.cos(stopLat);
-                const x = Math.cos(vehicleLat) * Math.sin(stopLat) -
-                  Math.sin(vehicleLat) * Math.cos(stopLat) * Math.cos(stopLon - vehicleLon);
-                return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+              const chooseBySequence = (items, getId, getSequence) => {
+                let candidates = items.filter(item => getId(item) && Number.isFinite(getSequence(item)));
+                if (hasCurrentSequence) {
+                  const atOrAfter = candidates.filter(item => getSequence(item) >= currentSequence);
+                  const after = candidates.filter(item => getSequence(item) > currentSequence);
+                  candidates = isStoppedAt ? (atOrAfter.length ? atOrAfter : after) : (atOrAfter.length ? atOrAfter : after);
+                } else if (Number.isFinite(lastPassedStopSequence)) {
+                  candidates = candidates.filter(item => getSequence(item) > lastPassedStopSequence);
+                }
+                for (const item of candidates) {
+                  const found = findStop(getId(item));
+                  if (found) return found;
+                }
+                return null;
               };
-              for (const stop of fallbackStops) {
-                const stopLat = Number(stop?.stop_lat);
-                const stopLon = Number(stop?.stop_lon);
-                if (!Number.isFinite(stopLat) || !Number.isFinite(stopLon)) continue;
-                if (Math.abs(stopLat - lat) > 0.004 || Math.abs(stopLon - lon) > 0.006) continue;
-                const distance = getStopDistance(stop);
-                // When moving, avoid selecting a stop directly behind the bus.
-                if (Number.isFinite(displayBearing) && distance > 12) {
-                  const angle = Math.abs(((bearingToStop(stop) - displayBearing + 540) % 360) - 180);
-                  if (angle > 105) continue;
-                }
-                if (distance < nearestDistance) {
-                  nearestDistance = distance;
-                  nearestStop = stop;
-                }
-              }
-              if (nearestStop && nearestDistance < distanceToStop) {
-                currentStop = nearestStop;
-                currentStopName = String(nearestStop.stop_name || "").trim();
-                distanceToStop = nearestDistance;
+
+              const realtimeStop = chooseBySequence(
+                stopUpdates,
+                item => item.stopId,
+                item => item.sequence
+              );
+              if (realtimeStop) return realtimeStop;
+
+              const scheduledStop = chooseBySequence(
+                scheduledStops,
+                item => item.stop_id,
+                item => Number(item.stop_sequence)
+              );
+              if (scheduledStop) return scheduledStop;
+
+              // If AT supplies a stop ID but its coordinates have not loaded,
+              // retain its name for the status rather than guessing another stop.
+              return null;
+            };
+
+            if (!currentStop || !currentStopName) {
+              currentStop = chooseNextTripStop();
+              if (currentStop) {
+                currentStopName = String(currentStop.stop_name || "").trim();
               } else if (!currentStopName) {
-                currentStop = null;
-                distanceToStop = Infinity;
+                const nextUpdate = stopUpdates.find(update => update.stopId &&
+                  (!Number.isFinite(lastPassedStopSequence) || !Number.isFinite(update.sequence) ||
+                   update.sequence > lastPassedStopSequence));
+                currentStopName = nextUpdate ? String(stopNames[nextUpdate.stopId] || "").trim() : "";
               }
             }
 
+            const distanceToStop = currentStop ? getStopDistance(currentStop) : Infinity;
             const maoriStopName = getMaoriStopName(currentStopName);
             const displayStopName = currentStopName.replace(/\bPakuranga\b/gi, "Pakūranga");
             const bilingualStopName = displayStopName
@@ -2886,13 +2959,11 @@ if (operatorLinks) {
             const stopNumberLabel = stopNumber ? "Stop " + stopNumber : "";
             const namedStop = bilingualStopName ? " " + bilingualStopName : "";
             const numberedStop = stopNumberLabel ? stopNumberLabel + " - " : "";
-            if (Number.isFinite(distanceToStop) && currentStopName) {
-              if (isStoppedAt || distanceToStop <= 10) {
-                stopStatus = "At " + numberedStop + bilingualStopName;
-              } else {
-                stopStatus = Math.round(distanceToStop) + " m from " + numberedStop + bilingualStopName;
-              }
-            } else if (isIncomingAt) {
+            if (isStoppedAt && currentStopName) {
+              stopStatus = "At " + numberedStop + bilingualStopName;
+            } else if (Number.isFinite(distanceToStop) && currentStopName) {
+              stopStatus = Math.round(distanceToStop) + " m from " + numberedStop + bilingualStopName;
+            } else if (isIncomingAt && currentStopName) {
               stopStatus = "Approaching" + namedStop;
             } else if (isInTransitTo && currentStopName) {
               stopStatus = "On the way to " + bilingualStopName;
@@ -2932,6 +3003,10 @@ if (operatorLinks) {
             labelName,
             routeId,
             routeStops,
+            routePassedSequence: lastDepartedStopSequence,
+            routeCurrentStopSequence: hasCurrentSequence ? currentSequence : NaN,
+            vehicleLat: lat,
+            vehicleLon: lon,
             routeName: displayRouteLabel || routeId,
             destination,
             vehicleDetail,
@@ -2949,7 +3024,14 @@ if (operatorLinks) {
             stopStatus,
             scheduleStatus
           };
-          marker._liveRouteLabelColors = getOperatorLabelColors(label, isRailRoute, routeName, routeId, headsign, isAirportLink);
+          if (map._activeVehicleCardMarker === marker) {
+            updateSelectedVehicleRoute(marker);
+            if (map._activeVehicleCard) {
+              map._activeVehicleCard.setLatLng([lat, lon]);
+              map._activeVehicleCard.setContent(makeHoverTooltip(marker._liveInfo));
+            }
+          }
+                    marker._liveRouteLabelColors = getOperatorLabelColors(label, isRailRoute, routeName, routeId, headsign, isAirportLink);
           applyRouteLabelColor(marker);
 
           // Keep permanent map labels to fleet numbers only; destinations stay in the popup.
