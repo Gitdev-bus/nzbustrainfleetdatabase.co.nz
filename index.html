@@ -2796,21 +2796,9 @@ if (operatorLinks) {
                 }
               }
 
-              // Prefer stops explicitly attached to this trip. If AT omits its
-              // stop-time updates, use the nearest geographically plausible stop
-              // from the GTFS stop table, constrained by distance and direction.
-              // This keeps stop distance available for buses whose trip update is
-              // missing, without selecting stops several kilometres away.
+              // Only use stops confirmed as part of this vehicle's trip.
+              // Never guess from nearby Auckland stops: a bus may not serve them.
               const fallbackStops = [...tripStopCandidates.values()].sort((a, b) => Number(a._tripSequence ?? Infinity) - Number(b._tripSequence ?? Infinity));
-              if (!fallbackStops.length && busStopDataById.size) {
-                for (const candidate of busStopDataById.values()) {
-                  const candidateLat = Number(candidate?.stop_lat);
-                  const candidateLon = Number(candidate?.stop_lon);
-                  if (!Number.isFinite(candidateLat) || !Number.isFinite(candidateLon)) continue;
-                  if (Math.abs(candidateLat - lat) > 0.004 || Math.abs(candidateLon - lon) > 0.006) continue;
-                  fallbackStops.push(candidate);
-                }
-              }
               let nearestStop = null;
               let nearestDistance = Infinity;
               const bearingToStop = stop => {
@@ -2829,7 +2817,6 @@ if (operatorLinks) {
                 if (!Number.isFinite(stopLat) || !Number.isFinite(stopLon)) continue;
                 if (Math.abs(stopLat - lat) > 0.004 || Math.abs(stopLon - lon) > 0.006) continue;
                 const distance = getStopDistance(stop);
-                if (!Number.isFinite(stop._tripSequence) && distance > 350) continue;
                 // When moving, avoid selecting a stop directly behind the bus.
                 if (Number.isFinite(displayBearing) && distance > 12) {
                   const angle = Math.abs(((bearingToStop(stop) - displayBearing + 540) % 360) - 180);
@@ -2855,12 +2842,15 @@ if (operatorLinks) {
             const bilingualStopName = displayStopName
               ? (maoriStopName ? maoriStopName + " - " + displayStopName : displayStopName)
               : "";
+            const stopNumber = String(currentStop?.stop_code || "").trim();
+            const stopNumberLabel = stopNumber ? "Stop " + stopNumber : "";
             const namedStop = bilingualStopName ? " " + bilingualStopName : "";
+            const numberedStop = stopNumberLabel ? stopNumberLabel + " - " : "";
             if (Number.isFinite(distanceToStop) && currentStopName) {
               if (isStoppedAt || distanceToStop <= 10) {
-                stopStatus = "At stop" + namedStop;
+                stopStatus = "At " + numberedStop + bilingualStopName;
               } else {
-                stopStatus = Math.round(distanceToStop) + " m from " + bilingualStopName;
+                stopStatus = Math.round(distanceToStop) + " m from " + numberedStop + bilingualStopName;
               }
             } else if (isIncomingAt) {
               stopStatus = "Approaching" + namedStop;
