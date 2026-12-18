@@ -115,20 +115,20 @@
 
 <main>
 
-<section class="quick-stats">
+<section class="quick-stats" aria-label="Fleet database statistics">
   <div class="stat">
-    <strong id="vehicleCount">0</strong>
-    <span>Fleet Records</span>
+    <strong id="busRecordCount">0</strong>
+    <span>Bus Fleet Records</span>
   </div>
 
   <div class="stat">
-    <strong id="categoryCount">0</strong>
-    <span>Categories</span>
+    <strong id="trainRecordCount">0</strong>
+    <span>Train Fleet Records</span>
   </div>
 
   <div class="stat">
-    <strong>NZ</strong>
-    <span>New Zealand & Auckland Focus</span>
+    <strong id="operatorCount">10</strong>
+    <span>Operators Listed</span>
   </div>
 </section>
 
@@ -1155,8 +1155,15 @@ function scheduleRecentRefresh() {
 refreshRecentSections();
 scheduleRecentRefresh();
 
-document.getElementById("vehicleCount").textContent = records.length;
-document.getElementById("categoryCount").textContent = categoryNames.length;
+function updateFleetStatistics() {
+  const trainRecords = records.filter(record => /^AM\d/i.test(String(record.fleet || ""))).length;
+  const busRecords = records.length - trainRecords;
+
+  document.getElementById("busRecordCount").textContent = busRecords.toLocaleString();
+  document.getElementById("trainRecordCount").textContent = trainRecords.toLocaleString();
+}
+
+updateFleetStatistics();
 
 // Search and filtering.
 
@@ -1365,8 +1372,7 @@ window.NZBTFDAddOnlineFleetRecords = onlineRows => {
     const categoryOrder = String(a.category).localeCompare(String(b.category), "en", {sensitivity:"base"});
     return categoryOrder || String(a.detail).localeCompare(String(b.detail), "en", {sensitivity:"base"});
   });
-  document.getElementById("vehicleCount").textContent = records.length.toLocaleString();
-  document.getElementById("categoryCount").textContent = categoryNames.length;
+  updateFleetStatistics();
   window.NZBTFDStaticRecords = records;
   render();
 };
