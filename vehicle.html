@@ -182,7 +182,8 @@ document.addEventListener("DOMContentLoaded", function () {
   const category = (params.get("category") || "").trim();
   const returnPage = (params.get("return") || "").trim();
   if (returnPage === "HE/") {
-    document.getElementById("returnLink").href = "./HE/";
+    const returnLink = document.getElementById("returnLink");
+    if (returnLink) returnLink.href = "./HE/";
   }
   const title = document.getElementById("vehicleFleet");
   const summary = document.getElementById("vehicleSummary");
