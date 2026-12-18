@@ -1772,15 +1772,13 @@ if (operatorLinks) {
     const cachedTripStopSequences = Object.create(null);
     let lastTripSequenceFetch = 0;
     let tripSequenceFetchInProgress = false;
-    let gtfsDataReadyForRefresh = false;
 
     async function loadGtfsTripStopSequences(tripIds) {
       const uniqueTripIds = [...new Set((tripIds || []).map(id => String(id || "").trim()).filter(Boolean))];
       const missingTripIds = uniqueTripIds.filter(id => !Array.isArray(cachedTripStopSequences[id]));
       const shouldFetchStops = !busStopsLoaded;
-      // Fetch whenever a newly active trip is missing; do not hold new routes
-      // behind a five-minute throttle. The in-flight guard prevents duplicates.
-      if (tripSequenceFetchInProgress || (!shouldFetchStops && !missingTripIds.length)) return;
+      if (tripSequenceFetchInProgress || (!shouldFetchStops && !missingTripIds.length) ||
+          (Date.now() - lastTripSequenceFetch < 300000 && !shouldFetchStops)) return;
       tripSequenceFetchInProgress = true;
       lastTripSequenceFetch = Date.now();
       try {
@@ -1800,13 +1798,6 @@ if (operatorLinks) {
           }
           busStopsLoaded = true;
           renderBusStops(busStopsData);
-        }
-        // The current vehicle pass may already have rendered using the old cache.
-        // Ask it to process the same live feed again now that GTFS data is ready.
-        gtfsDataReadyForRefresh = true;
-        if (!refreshInProgress) {
-          gtfsDataReadyForRefresh = false;
-          window.setTimeout(() => refreshVehicles(), 0);
         }
       } catch (error) {
         console.warn("Unable to load cached AT GTFS trip-stop sequences:", error);
@@ -2475,11 +2466,7 @@ if (operatorLinks) {
         const routeNames = data?.routeNames && typeof data.routeNames === "object" ? data.routeNames : {};
         const routeTypes = data?.routeTypes && typeof data.routeTypes === "object" ? data.routeTypes : {};
         const tripHeadsigns = data?.tripHeadsigns && typeof data.tripHeadsigns === "object" ? data.tripHeadsigns : {};
-        // Cached scheduled GTFS sequences take priority over partial realtime updates.
-        const tripStopSequences = {
-          ...(data?.tripStopSequences && typeof data.tripStopSequences === "object" ? data.tripStopSequences : {}),
-          ...cachedTripStopSequences
-        };
+        const tripStopSequences = { ...cachedTripStopSequences, ...(data?.tripStopSequences && typeof data.tripStopSequences === "object" ? data.tripStopSequences : {}) };
         const tripUpdateEntities = Array.isArray(tripUpdateFeed?.entity) ? tripUpdateFeed.entity : [];
         const tripUpdatesById = new Map();
         for (const entity of tripUpdateEntities) {
@@ -3045,10 +3032,6 @@ if (operatorLinks) {
         if (refreshButton) {
           refreshButton.disabled = false;
           refreshButton.textContent = "Refresh now";
-        }
-        if (gtfsDataReadyForRefresh) {
-          gtfsDataReadyForRefresh = false;
-          window.setTimeout(() => refreshVehicles(), 0);
         }
       }
     }
