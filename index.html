@@ -2939,6 +2939,70 @@ if (operatorLinks) {
       }
     }
 
+    // Reconcile fleet-number labels with the current viewport after a pan or zoom.
+    // Vehicle positions are already cached in markerById, so this does not request
+    // the live feed again just because the user moved the map.
+    let fleetLabelRenderFrame = 0;
+    function updateVisibleFleetLabels() {
+      const bounds = map.getBounds();
+      const shouldShowLabels = map.getZoom() >= 10;
+      let rendered = 0;
+      for (const marker of markerById.values()) {
+        const info = marker._liveInfo;
+        const label = String(info?.label || "").trim();
+        const visible = shouldShowLabels && label && bounds.contains(marker.getLatLng()) &&
+          rendered < fleetLabelLimit;
+        if (!visible) {
+          if (marker.getTooltip()) marker.unbindTooltip();
+          continue;
+        }
+        rendered++;
+        const mapLabel = marker._liveMapLabel || makeFleetLabelContent(label, marker._liveBearing);
+        if (!marker.getTooltip()) {
+          marker.on("tooltipopen", event => {
+            applyRouteLabelColor(marker, event.tooltip);
+            const element = event.tooltip.getElement();
+            if (element && !element.dataset.popupClickBound) {
+              element.dataset.popupClickBound = "true";
+              element.style.pointerEvents = "auto";
+              element.style.cursor = "pointer";
+              element.setAttribute("role", "button");
+              element.setAttribute("tabindex", "0");
+              element.setAttribute("aria-label", "Open vehicle details for " + (marker._liveInfo?.label || "this vehicle"));
+              const openVehicleDetails = clickEvent => {
+                L.DomEvent.stopPropagation(clickEvent);
+                if (marker._liveInfo) openVehicleCard(marker);
+              };
+              element.addEventListener("click", openVehicleDetails);
+              element.addEventListener("keydown", keyEvent => {
+                if (keyEvent.key === "Enter" || keyEvent.key === " ") {
+                  keyEvent.preventDefault();
+                  openVehicleDetails(keyEvent);
+                }
+              });
+            }
+          });
+          marker.bindTooltip(mapLabel, {
+            permanent: true,
+            interactive: true,
+            direction: "top",
+            offset: [0, -10],
+            className: "live-vehicle-fleet-label" + (info.isRailRoute ? " live-vehicle-rail-label" : "")
+          });
+          applyRouteLabelColor(marker);
+        } else if (marker._liveMapLabel !== mapLabel) {
+          marker.setTooltipContent(mapLabel);
+        }
+      }
+    }
+    map.on("moveend zoomend", () => {
+      if (fleetLabelRenderFrame) window.cancelAnimationFrame(fleetLabelRenderFrame);
+      fleetLabelRenderFrame = window.requestAnimationFrame(() => {
+        fleetLabelRenderFrame = 0;
+        updateVisibleFleetLabels();
+      });
+    });
+
     function findLiveVehicle() {
       const query = String(findInput?.value || "").trim().toUpperCase().replace(/\s+/g, "");
       if (!query) {
