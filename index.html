@@ -2992,7 +2992,7 @@ if (operatorLinks) {
     refreshButton?.addEventListener("click", refreshVehicles);
     window.__NZBTFDMapBooted = true;
     window.clearTimeout(window.__NZBTFDMapBootTimer);
-    statusEl.textContent = "Map ready — requesting live vehicle positions…";
+    statusEl.textContent = "Loading live vehicle positions…";
     statusEl.dataset.state = "loading";
     refreshVehicles();
     // Avoid background polling while the tab is hidden; refresh as soon as it is visible again.
