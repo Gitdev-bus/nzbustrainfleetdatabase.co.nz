@@ -1322,8 +1322,25 @@ function render() {
 }
 
 function fleetRecordIdentity(record) {
-  return [record.fleet,record.category,record.detail || record.chassis,record.rego,record.livery,record.notes]
-    .map(value => String(value || "").trim().toLowerCase()).join("|");
+  const normalizeDetail = value => String(value || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+  const detail = normalizeDetail(record.detail || record.vehicle_detail);
+  const chassis = normalizeDetail(record.chassis);
+  // Online records may store the chassis separately, while static records
+  // may already include it in the vehicle description. Match both formats.
+  const combinedDetail = !detail
+    ? chassis
+    : (!chassis || detail.includes(chassis) ? detail : detail + " " + chassis);
+  return [
+    record.fleet,
+    record.category,
+    combinedDetail,
+    record.rego || record.registration,
+    record.livery,
+    record.notes
+  ].map(value => String(value || "").trim().toLowerCase()).join("|");
 }
 
 window.NZBTFDAddOnlineFleetRecords = onlineRows => {
