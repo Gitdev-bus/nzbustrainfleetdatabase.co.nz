@@ -3319,3 +3319,18 @@ body:has(.settings-page) .settings-page {
     font-size: 27px;
   }
 }
+
+/* Homepage: let the hero fit its content instead of forcing a full screen of empty space. */
+body:has(.quick-stats) .hero {
+  min-height: 0;
+  padding-bottom: 0;
+}
+
+body:has(.quick-stats) .hero-inner {
+  padding-bottom: 25px;
+}
+
+body:has(.quick-stats) .quick-stats {
+  margin-top: 20px;
+}
+
