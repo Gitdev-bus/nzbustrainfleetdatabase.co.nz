@@ -2811,21 +2811,21 @@ if (operatorLinks) {
               }
             }
 
-            const namedStop = currentStopName ? " " + currentStopName : "";
+            const maoriStopName = getMaoriStopName(currentStopName);
+            const bilingualStopName = currentStopName
+              ? (maoriStopName ? maoriStopName + " - " + currentStopName : currentStopName)
+              : "";
+            const namedStop = bilingualStopName ? " " + bilingualStopName : "";
             if (Number.isFinite(distanceToStop) && currentStopName) {
               if (isStoppedAt || distanceToStop <= 10) {
                 stopStatus = "At stop" + namedStop;
               } else {
-                const maoriStopName = getMaoriStopName(currentStopName);
-                const bilingualStopName = maoriStopName
-                  ? maoriStopName + " - " + currentStopName
-                  : currentStopName;
                 stopStatus = Math.round(distanceToStop) + " m from " + bilingualStopName;
               }
             } else if (isIncomingAt) {
               stopStatus = "Approaching" + namedStop;
             } else if (isInTransitTo && currentStopName) {
-              stopStatus = "On the way to " + currentStopName;
+              stopStatus = "On the way to " + bilingualStopName;
             } else {
               stopStatus = "Stop distance unavailable";
             }
