@@ -2909,8 +2909,8 @@ if (operatorLinks) {
                   const atOrAfter = candidates.filter(item => getSequence(item) >= currentSequence);
                   const after = candidates.filter(item => getSequence(item) > currentSequence);
                   candidates = isStoppedAt ? (atOrAfter.length ? atOrAfter : after) : (atOrAfter.length ? atOrAfter : after);
-                } else if (Number.isFinite(lastPassedStopSequence)) {
-                  candidates = candidates.filter(item => getSequence(item) > lastPassedStopSequence);
+                } else if (Number.isFinite(lastDepartedStopSequence)) {
+                  candidates = candidates.filter(item => getSequence(item) > lastDepartedStopSequence);
                 }
                 for (const item of candidates) {
                   const found = findStop(getId(item));
@@ -2944,8 +2944,8 @@ if (operatorLinks) {
                 currentStopName = String(currentStop.stop_name || "").trim();
               } else if (!currentStopName) {
                 const nextUpdate = stopUpdates.find(update => update.stopId &&
-                  (!Number.isFinite(lastPassedStopSequence) || !Number.isFinite(update.sequence) ||
-                   update.sequence > lastPassedStopSequence));
+                  (!Number.isFinite(lastDepartedStopSequence) || !Number.isFinite(update.sequence) ||
+                   update.sequence > lastDepartedStopSequence));
                 currentStopName = nextUpdate ? String(stopNames[nextUpdate.stopId] || "").trim() : "";
               }
             }
