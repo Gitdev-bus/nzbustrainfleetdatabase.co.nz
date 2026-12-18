@@ -2594,13 +2594,13 @@ if (operatorLinks) {
             /international.*(?:airport|terminal)|(?:airport|terminal).*international/i.test(String(stopName || ""));
           const domesticUpdate = Array.isArray(stopTimeUpdates)
             ? stopTimeUpdates.find(update => {
-                const stopId = String(update?.stop_id || "");
+                const stopId = String((update?.stop_id ?? update?.stopId) || "");
                 return isDomesticAirportStop(stopId, stopNames[stopId] || "");
               })
             : null;
           const internationalUpdate = Array.isArray(stopTimeUpdates)
             ? stopTimeUpdates.find(update => {
-                const stopId = String(update?.stop_id || "");
+                const stopId = String((update?.stop_id ?? update?.stopId) || "");
                 return isInternationalAirportStop(stopId, stopNames[stopId] || "");
               })
             : null;
@@ -2646,12 +2646,12 @@ if (operatorLinks) {
               }
             }
           }
-          const currentStopSequence = Number(vehicle?.current_stop_sequence);
+          const currentStopSequence = Number((vehicle?.current_stop_sequence ?? vehicle?.currentStopSequence));
           const progressSequence = Math.max(
             Number.isFinite(currentStopSequence) ? currentStopSequence : Number.NEGATIVE_INFINITY,
             lastPassedStopSequence
           );
-          const currentStopId = String(vehicle?.stop_id || "");
+          const currentStopId = String((vehicle?.stop_id ?? vehicle?.stopId) || "");
           const currentStopName = stopNames[currentStopId] || "";
           const isAtDomesticStop = isDomesticAirportStop(currentStopId, currentStopName);
           const isAtInternationalStop = isInternationalAirportStop(currentStopId, currentStopName);
@@ -2705,7 +2705,7 @@ if (operatorLinks) {
           // Reuse the trip update already resolved above for this same trip ID.
           if (tripUpdate) {
             const stopUpdates = tripUpdate.stop_time_update ?? tripUpdate.stopTimeUpdate ?? [];
-            const currentStopIdForDelay = String(vehicle?.stop_id || "").trim();
+            const currentStopIdForDelay = String((vehicle?.stop_id ?? vehicle?.stopId) || "").trim();
             const matchingStopUpdate = Array.isArray(stopUpdates)
               ? stopUpdates.find(update => String(update?.stop_id ?? "").trim() === currentStopIdForDelay)
               : null;
@@ -2738,12 +2738,12 @@ if (operatorLinks) {
           // distinguish stopped, approaching, nearby and between-stop buses.
           let stopStatus = "";
           if (!isRailRoute) {
-            const currentStopId = String(vehicle?.stop_id || "").trim();
+            const currentStopId = String((vehicle?.stop_id ?? vehicle?.stopId) || "").trim();
             let currentStop = busStopDataById.get(currentStopId) || null;
             let currentStopName = String(
               currentStop?.stop_name || stopNames[currentStopId] || ""
             ).trim();
-            const currentStatus = vehicle?.current_status;
+            const currentStatus = (vehicle?.current_status ?? vehicle?.currentStatus);
             const currentStatusText = String(currentStatus ?? "").toUpperCase();
             const isStoppedAt = currentStatus === 1 || currentStatusText === "STOPPED_AT";
             const isIncomingAt = currentStatus === 0 || currentStatusText === "INCOMING_AT";
@@ -2770,7 +2770,7 @@ if (operatorLinks) {
               const tripStopCandidates = new Map();
               if (Array.isArray(stopTimeUpdates)) {
                 for (const update of stopTimeUpdates) {
-                  const candidateId = String(update?.stop_id || "").trim();
+                  const candidateId = String((update?.stop_id ?? update?.stopId) || "").trim();
                   const sequence = Number(update?.stop_sequence ?? update?.stopSequence);
                   if (!candidateId) continue;
                   // Do not consider stops already passed when the vehicle's
@@ -2852,7 +2852,7 @@ if (operatorLinks) {
           const routeStops = Array.isArray(stopTimeUpdates)
             ? stopTimeUpdates
                 .map(update => {
-                  const stopId = String(update?.stop_id || "").trim();
+                  const stopId = String((update?.stop_id ?? update?.stopId) || "").trim();
                   const stop = busStopDataById.get(stopId);
                   const sequence = Number(update?.stop_sequence ?? update?.stopSequence);
                   if (!stopId || !stop || !Number.isFinite(sequence)) return null;
