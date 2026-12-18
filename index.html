@@ -2242,6 +2242,9 @@ if (operatorLinks) {
       const remainingStops = info.routeStops.filter(stop => {
         const sequence = Number(stop.sequence);
         if (!Number.isFinite(sequence)) return false;
+        if (hasCurrent && Number.isFinite(passedSequence)) {
+          return sequence >= currentSequence && sequence > passedSequence;
+        }
         if (hasCurrent) return sequence >= currentSequence;
         if (Number.isFinite(passedSequence)) return sequence > passedSequence;
         return true;
