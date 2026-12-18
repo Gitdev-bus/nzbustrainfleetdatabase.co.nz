@@ -1775,10 +1775,14 @@ if (operatorLinks) {
 
     async function loadGtfsTripStopSequences(tripIds) {
       const uniqueTripIds = [...new Set((tripIds || []).map(id => String(id || "").trim()).filter(Boolean))];
-      const missingTripIds = uniqueTripIds.filter(id => !Array.isArray(cachedTripStopSequences[id]));
+      // An empty array means the lookup did not find this trip in GTFS.
+      // Do not treat it as a successful cached sequence: retry it later.
+      const missingTripIds = uniqueTripIds.filter(id =>
+        !Array.isArray(cachedTripStopSequences[id]) || cachedTripStopSequences[id].length === 0
+      );
       const shouldFetchStops = !busStopsLoaded;
       if (tripSequenceFetchInProgress || (!shouldFetchStops && !missingTripIds.length) ||
-          (Date.now() - lastTripSequenceFetch < 300000 && !shouldFetchStops)) return;
+          (Date.now() - lastTripSequenceFetch < 60000 && !shouldFetchStops)) return;
       tripSequenceFetchInProgress = true;
       lastTripSequenceFetch = Date.now();
       try {
@@ -1787,7 +1791,13 @@ if (operatorLinks) {
         });
         if (error) throw error;
         if (data?.tripStopSequences && typeof data.tripStopSequences === "object") {
-          Object.assign(cachedTripStopSequences, data.tripStopSequences);
+          // Cache only real sequences. Empty results are unresolved lookups and
+          // must remain eligible for a later retry when the live trip changes.
+          for (const [tripId, stops] of Object.entries(data.tripStopSequences)) {
+            if (Array.isArray(stops) && stops.length > 0) {
+              cachedTripStopSequences[tripId] = stops;
+            }
+          }
         }
         if (Array.isArray(data?.busStops) && data.busStops.length) {
           busStopsData = data.busStops;
