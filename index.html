@@ -2406,7 +2406,8 @@ if (operatorLinks) {
       }
       try {
         const { data, error } = await supabase.functions.invoke("at-realtime-vehicles", {
-          body: { includeStops: !busStopsLoaded }
+          // Keep asking until the GTFS stop lookup has actually arrived.
+          body: { includeStops: true }
         });
         if (error) throw error;
         if (!busStopsLoaded && Array.isArray(data?.busStops) && data.busStops.length) {
@@ -2795,10 +2796,21 @@ if (operatorLinks) {
                 }
               }
 
-              // Only infer a vehicle's next stop from stops explicitly attached
-              // to its own live trip update. Never fall back to every Auckland
-              // stop: that can select a stop which is not served by this route.
+              // Prefer stops explicitly attached to this trip. If AT omits its
+              // stop-time updates, use the nearest geographically plausible stop
+              // from the GTFS stop table, constrained by distance and direction.
+              // This keeps stop distance available for buses whose trip update is
+              // missing, without selecting stops several kilometres away.
               const fallbackStops = [...tripStopCandidates.values()].sort((a, b) => Number(a._tripSequence ?? Infinity) - Number(b._tripSequence ?? Infinity));
+              if (!fallbackStops.length && busStopDataById.size) {
+                for (const candidate of busStopDataById.values()) {
+                  const candidateLat = Number(candidate?.stop_lat);
+                  const candidateLon = Number(candidate?.stop_lon);
+                  if (!Number.isFinite(candidateLat) || !Number.isFinite(candidateLon)) continue;
+                  if (Math.abs(candidateLat - lat) > 0.004 || Math.abs(candidateLon - lon) > 0.006) continue;
+                  fallbackStops.push(candidate);
+                }
+              }
               let nearestStop = null;
               let nearestDistance = Infinity;
               const bearingToStop = stop => {
